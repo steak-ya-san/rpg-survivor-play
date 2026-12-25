@@ -288,7 +288,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 //  ID は「ID@下の文字」という形のメールアドレスとして登録する（メールは一度も送らない）。
 //  データは saves/<ユーザー番号>/kv/<キー> に {k,v,t}。本人しか読み書きできないルールを Firebase 側で設定する。
 // ============================================================
-const FB_CFG=Object.assign({apiKey:'',projectId:''},window.__FBCFG||{});/* __FBCFG はテスト用 */
+const FB_CFG=Object.assign({apiKey:'AIzaSyBmEdlEDUFKVrBR_D1WnAWKM1WO6mRVDtg',projectId:'rpg-survivor'},window.__FBCFG||{});/* __FBCFG はテスト用 */
 const FB={tok:null,rt:null,uid:null,exp:0,id:'',err:'',MAIL:'@player.rpg-survivor.invalid',
   on(){return!!(FB_CFG.apiKey&&FB_CFG.projectId)},
   saved(){if(!this.on()||!KV.ls)return false;try{const o=JSON.parse(KV.ls.getItem('dotsurv_fb')||'null');if(o&&o.rt){this.rt=o.rt;this.id=o.id;this.uid=o.uid;return true}}catch(e){}return false},
