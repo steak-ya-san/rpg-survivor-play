@@ -67,6 +67,10 @@ nav button .dot{display:inline-block;width:8px;height:8px;background:var(--acc);
 .r14{border-color:#ff60ff;background:linear-gradient(135deg,#ffe8ff,#e8d0ff,#d0f0ff);box-shadow:0 0 20px #ff60ff;animation:rb .9s linear infinite}
 .r15{border-color:#fff;background:linear-gradient(135deg,#ffe0e0,#fff8d0,#e0ffe8,#e0f4ff,#f0e0ff);box-shadow:0 0 24px #fff,0 0 8px #ff60c0;animation:rb .6s linear infinite}
 @keyframes ex2{to{filter:brightness(1.12)}}
+/* v5.6：SPEX（16） */
+.t16{background:linear-gradient(90deg,#c07000,#e0a000,#ff6000,#c07000);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:bold;text-shadow:none}
+.r16{border-color:#ffd700;background:linear-gradient(135deg,#fff8c0,#ffffff,#ffe080);box-shadow:0 0 28px #ffd700,0 0 10px #fff inset;animation:ex2 .5s ease-in-out infinite alternate}
+#ovTut .tbox{background:#fffbe8;color:#222;border:4px solid #000;max-width:560px;padding:16px 20px;font-size:17px;line-height:1.6;text-align:left}#ovTut h2{margin:0 0 8px}
 .card .qg{position:absolute;right:3px;top:2px;font-size:12px;font-weight:bold;text-shadow:1px 1px 0 #000}.card .enm{position:absolute;left:3px;bottom:2px;font-size:11px;color:#a040e0}
 .ench{color:#a040e0}
 .ov.gfx{animation:gfx 1s ease-out}@keyframes gfx{0%{background:var(--gc)}100%{background:rgba(6,3,14,.8)}}
@@ -203,6 +207,7 @@ input[type=range]{width:260px;accent-color:#ffc93c}
 <div class="ov" id="ovPz"><div class="ovbox"><h2>一時停止</h2><div class="ptab" id="ptab"></div><div id="pzc"></div><div class="row" style="justify-content:center;margin-top:10px"><button class="btn gr" data-a="resume">再開 (Esc)</button><button class="btn" data-a="restart">最初から再戦</button><button class="btn r" data-a="retreat">撤退してホームへ</button></div></div></div>
 <div class="ov" id="ovRs"><div class="ovbox"><h2 id="rsT">GAME OVER</h2><p id="rsM" class="help"></p><div class="kv" id="rsK"></div><div class="row" style="justify-content:center"><button class="btn gr" data-a="restart">もう一度 (Wave1から)</button><button class="btn g" data-a="gohome">ホームへ</button></div></div></div>
 <div class="ov" id="ovInv"><div class="ovbox" style="max-width:900px"><h2>持ち物（特殊武器）</h2><div id="invC"></div></div></div>
+<div class="ov" id="ovTut"></div>
 <div class="ov" id="ovGa"><div id="gaBig"></div><h2 id="gaT">ガチャ結果</h2><div class="gres" id="gaR"></div><button class="btn g" data-a="gaclose">OK</button></div>
 <div id="title"><canvas id="tcv" width="960" height="640"></canvas><div id="tlogo"><h1><span>THE</span>RPG SURVIVOR</h1></div><div id="tpress">クリック または スペースキーでスタート</div><button id="tmode" class="btn" data-a="tmode" style="position:absolute;right:16px;bottom:16px;font-size:14px"></button></div>
 <div class="ov" id="ovSt"><div class="stbox"><canvas id="stC" width="600" height="180"></canvas><h2 id="stT"></h2><p id="stP"></p><div class="row" style="justify-content:space-between;margin-top:10px"><span class="help" id="stN"></span><span><button class="btn g" data-a="stnext">次へ（スペース）</button> <button class="btn" data-a="stskip">スキップ</button></span></div></div></div>
@@ -1088,8 +1093,10 @@ const BPATN={radial:'全方位弾',aimed:'ねらい撃ち',spiral:'うずまき�
 RAR.push({n:'MR',name:'ミシックレア',m:26},{n:'LR',name:'レジェンドレア',m:38},{n:'CR',name:'セレスティアル',m:55},{n:'AR',name:'アストラル',m:80},{n:'DR',name:'ディバイン',m:115},{n:'OR',name:'オリジン',m:165},{n:'ZR',name:'ゼニス',m:240});
 RAR[7].m=400;
 RCOL.push('#ff9040','#ff3030','#60e0ff','#a080ff','#ffe0a0','#ff60ff','#ffffff');
+// v5.6：SPEX（16）＝隠し実績の最難関3つでだけ手に入る。EXよりさらに上
+RAR.push({n:'SPEX',name:'スペシャルEX',m:700});RCOL.push('#ffd700');
 // 強さの順番：C R SR SSR UR HR GR MR LR CR AR DR OR ZR EX（チートは別枠）
-const RORD=[0,1,2,3,4,5,6,9,10,11,12,13,14,15,7];
+const RORD=[0,1,2,3,4,5,6,9,10,11,12,13,14,15,7,16];
 const RK=r=>r===8?99:RORD.indexOf(r);
 const RNEXT=r=>RORD[Math.min(13,RORD.indexOf(r)+1)];
 const RAT=k=>RORD[clamp(k,0,14)];
@@ -1232,6 +1239,10 @@ const BOOK_PRICE=[20000,80000,300000,1200000,5000000];
 const ENCH_SLOTS=it=>{const k=RK(it.r);return it.r===8?1:k>=7?3:k>=3?2:1};
 
 // ---- チャーム（ティア1〜5、最大3個装備） ----
+// v5.6：チャームの能力。通常（よく出る）とレア（出にくい）に分けた。'S.' で始まるものは戦闘中の特別な能力
+const CH_NORM=[['crit',.008],['critd',.06],['dmgM',.025],['spdP',.015],['aspd',.025],['cdmM',.015],['skm',.03],['area',.025],['sarea',.025],['atk',.03],['hpP',.03],['regen',.25],['xp',.03],['coin',.04],['magP',.06],['bossd',.04],['wpm',.03],['def',3]];
+const CH_RARE=[['dodge',.008],['S.kbm',.12],['S.dsave',.012],['charmR',.06],['vamp',.0015],['dr',.008],['luck',.025],['matm',.05],['S.exe',.005],['S.dbl',.02],['healm',.06],['S.first',.05],['petm',.06],['waveb',.05]];
+const CH_RARE_P=.18;// 1つの能力がレアになる確率
 const CH_ST=[['atk',.03],['aspd',.025],['crit',.008],['critd',.06],['hpP',.03],['def',3],['regen',.25],['spdP',.015],['xp',.03],['coin',.04],['luck',.025],['dr',.008],['bossd',.04],['skm',.03],['dodge',.008]];
 const CH_SP=[
  ['不死鳥の羽','やられても1回復活する','b','revive',1],['守護霊の灯','霊2体が周りを回り敵の弾を消す','S','guard',2],['時の砂時計','被弾で時間が止まる（Lv3相当）','S','sand',3],
@@ -1241,15 +1252,17 @@ const CH_SP=[
  ['覇王の威圧','周りの敵の移動速度 -20%','S','press',.2],['光輝の翼','移動速度 +15%・回避 +5%','b','spdP',.15],['宝探しの羅針盤','鍵とチャームが2倍出やすい','b','keyR',1],
 ];
 const CH_MINI={n:'遊び人のお守り',sp:['遊び人の心','コイン・経験値 +40%・ドロップ率 +20%','b','fun',1]};
-const CHARM_TIER_N=['','ティア1','ティア2','ティア3','ティア4','ティア5'];
-const CHARM_COL=['','#a0a0b0','#60c060','#4090ff','#c060ff','#ffb020'];
+const CH_SP_N=CH_SP.length;// ふつうに出る特殊能力の数（これより後ろはSPEX専用）
+CH_SP.push(['神域の心臓','全ダメージ +60%・会心率 +15%・やられても2回復活','b','spex',1]);
+const CHARM_TIER_N=['','ティア1','ティア2','ティア3','ティア4','ティア5','SPEX'];
+const CHARM_COL=['','#a0a0b0','#60c060','#4090ff','#c060ff','#ffb020','#ffd700'];
 
 // ---- 鍵の宝物庫（鍵1本で1回） ----
 const KEYREW=[['coin',30],['mat',20],['book4',15],['book5',6],['charm4',10],['charm5',4],['gear',8],['ticket',5],['kweap',1.5],['ex',.5]];
 
 // ---- 特殊ガチャ（ガチャ券専用・EX武器確定） ----
 const EXG={cost:1};
-const EXPOOL=()=>Array.from({length:10},(_,i)=>WEX0+i);// 特殊ガチャは新しいEX武器10種（隠し実績のEX武器は実績限定のまま）
+const EXPOOL=()=>Array.from({length:10},(_,i)=>WEX0+i).concat(typeof WEX2!=='undefined'?Array.from({length:10},(_,i)=>WEX2+i):[]);// 特殊ガチャは新しいEX武器10種（隠し実績のEX武器は実績限定のまま）
 
 // ---- 特殊武器を追加（13→25種） ----
 SWEP.push(
@@ -1294,6 +1307,17 @@ const ACH2=[];
  [[7,'毎日コツコツ',{coin:50000,mat:30}],[30,'皆勤賞',{coin:2e6,mat:300,ticket:1}]].forEach(([v,n,rw],i)=>add('dq'+i,n,'デイリークエストを全部クリアした日が'+v+'日','dqDays',v,rw));
 }
 
+// v5.6：実績を追加
+{const add=(id,n,d,k,v,rw)=>ACH2.push({id,n,d,k,v,rw});
+ [[10,'出撃の心得'],[100,'百戦錬磨'],[1000,'千の戦場'],[5000,'戦場の住人']].forEach(([v,n],i)=>add('runs'+i,n,'出撃を'+fmt(v)+'回する','runs',v,{mat:20*(i+1),book:i+2,ticket:i>=2?1:0}));
+ [[10,'ボスハンター'],[100,'王殺し'],[1000,'千の王冠'],[10000,'王たちの墓標']].forEach(([v,n],i)=>add('boss'+i,n,'ボスを累計'+fmt(v)+'体倒す','boss',v,{mat:30*(i+1),book:i+2,ticket:i>=2?1:0}));
+ [[50,'収集家'],[500,'倉庫番'],[5000,'武器商人の夢']].forEach(([v,n],i)=>add('items'+i,n,'武器・防具を'+fmt(v)+'個手に入れる','items',v,{mat:20*(i+1),book:i+2}));
+ [[10,'片づけ上手'],[100,'商売人'],[1000,'大商人']].forEach(([v,n],i)=>add('sold'+i,n,'武器・防具を'+fmt(v)+'個売る','sold',v,{mat:10*(i+1),book:i+2}));
+ [[7,'一週間の旅'],[30,'一か月の旅'],[100,'百日の旅']].forEach(([v,n],i)=>add('logins'+i,n,'ログインボーナスを'+v+'日受け取る','logins',v,{mat:30*(i+1),book:i+3,ticket:i>=1?1:0}));
+ [[10,'図鑑の第一歩'],[50,'魔物博士'],[100,'生き字引']].forEach(([v,n],i)=>add('dex'+i,n,'図鑑に'+v+'種類登録する','dex',v,{mat:40*(i+1),book:i+3}));
+ [[1,'はじめての交換'],[10,'交換の達人']].forEach(([v,n],i)=>add('trade'+i,n,'オンラインの部屋でほかの人と'+v+'回交換する','trade',v,{mat:30*(i+1),book:i+3}));
+ [[1,'ゼニスの輝き'],[10,'ゼニスの収集家']].forEach(([v,n],i)=>add('zr'+i,n,'ZR（ゼニス）の武器・防具を'+v+'個持つ','zr',v,{mat:100*(i+1),ticket:1}));
+}
 // v5.2：簡単な実績は報酬をごく少なく（1段目＝50コイン、段ごとに8倍）
 {const grp={};for(const x of ACH2){const g=x.id.replace(/\d+$/,'');const i=grp[g]=(grp[g]===undefined?0:grp[g]+1);
   const rw={coin:50*Math.pow(8,i)};if(i>=1&&x.rw.mat)rw.mat=Math.max(5,Math.round(x.rw.mat*(i===1?.2:.5)));if(i>=2&&x.rw.book)rw.book=x.rw.book;if(i>=2&&x.rw.ticket)rw.ticket=x.rw.ticket;if(i>=2&&x.rw.charm)rw.charm=x.rw.charm;x.rw=rw}}
@@ -1387,8 +1411,8 @@ const MAINS3=[
  ['mine2','魔導機雷','敵にくっつく機雷。少しして大爆発','bomb','#60ff90','連鎖機雷網','10個の機雷が次々に爆発',MP('mark',{cd:120,n:3,nl:2,dmg:3,R:80,delay:90}),MP('mark',{cd:80,n:10,dmg:5,R:120,delay:60,col:'#a0ffc0'})],
 ].map(s=>({id:s[0],name:s[1],d:s[2],ic:[s[3],s[4]],evo:s[5],evd:s[6],max:6,main:true,g:s[7],ge:s[8]}));
 const SUBS3=[
- ['keyhunt','鍵探し','鍵が落ちる確率 +30%',5,'key','#ffd040',[['keyS','a',.3]]],
- ['charmhunt','お守り探し','チャームが落ちる確率 +25%',5,'charm','#c060ff',[['charmS','a',.25]]],
+ ['anchor','不動の構え','立ち止まっている間、与ダメージ +7%',5,'helmet','#c0a060',[['anchor','a',.07]]],
+ ['surround','包囲突破','近くに敵が多いほど与ダメージアップ（10体以上で +6%）',5,'saw','#ff6060',[['surround','a',.06]]],
  ['frenzy','熱狂','25体以上の連続撃破中、与ダメージ +6%',5,'dagger','#ff4080',[['frenzy','a',.06]]],
  ['mirage','蜃気楼','回避ロールのあと2秒間、与ダメージ +10%',5,'boot','#80e0ff',[['mirage','a',.1]]],
  ['heataura','灼熱のオーラ','周り110pxの敵を0.5秒ごとに焼く',5,'pool','#ff6020',[['aura','a',1]]],
@@ -1416,10 +1440,49 @@ SLOTS.forEach((s,si)=>{for(let k=7;k<14;k++){const st={};const f=2.9;
   st.atk=(st.atk||0)+.15;st.hp=(st.hp||0)+40;
   EQUIPS.push({id:EQUIPS.length,slot:s.k,sn:s.n,name:SETN[k]+'の'+s.gr,icon:s.icon,col:SETS[k].col,st,tier:15,set:k})}});
 
+// ---- v5.6：EX武器を10種追加（特殊ガチャ・宝物庫に出る） ----
+const WEX2=WEAPONS.length;
+[['蒼穹裂く剣','sword','swing',380,15,{range:200,arc:2.8,wave:1,chain:1,lasers:4}],['紅蓮の神槍','spear','shot',320,9,{spd:17,pierce:99,r:15,kind:'arrow',fire:1,rain:5}],
+ ['星詠の大魔典','book','nova',360,20,{rad:320,lasers:16,freeze:1}],['疾風神弓','bow','rain',300,9,{n:16,homing:1,rain:6}],['時空の錫杖','staff','meteor',400,22,{n:7,chain:1,freeze:1}],
+ ['冥府の鎌','axe','spin',350,16,{range:240,poison:1,lasers:10}],['雷帝の大槌','hammer','nova',420,24,{rad:340,met:6,chain:1}],['光陰の双刃','sword','swing',260,7,{range:130,arc:2.2,dual:1,wave:1,chain:1}],
+ ['天穿つ魔銃','gun','laser',300,12,{len:1100,wid:38,rain:4}],['輪廻の円月輪','boomer','bounce',320,14,{spd:12,b:14,met:3}]
+].forEach(a=>WEAPONS.push(Wp(a[0],a[1],'#40ffe0',a[2],a[3],a[4],Object.assign({c2:'#e0fff8'},a[5]),7)));
+// ---- v5.6：SPEX（隠し実績の最難関3つの報酬） ----
+const WSPEX=WEAPONS.length;
+{const w=Wp('神域剣アルティメイタム','sword','#ffd700','swing',900,12,{range:260,arc:3,wave:1,chain:1,met:4,lasers:8,c2:'#fffbe0'},16);w.x='spex';WEAPONS.push(w)}
+const ESPEX=EQUIPS.length;
+SLOTS.forEach((s,si)=>{const st={};const f=6;
+  if(s.k==='head'){st.hp=8*f;st.crit=.01*f}if(s.k==='body'){st.hp=18*f;st.def=2*f}if(s.k==='hand'){st.atk=.05*f;st.aspd=.03*f}if(s.k==='foot'){st.spd=.03*f;st.hp=5*f}if(s.k==='acc'){st.atk=.04*f;st.crit=.015*f}
+  st.atk=(st.atk||0)+.1;st.hp=(st.hp||0)+20;st.regen=(st.regen||0)+.3;
+  EQUIPS.push({id:EQUIPS.length,slot:s.k,sn:s.n,name:'神域の'+ANOUN[s.k][0],icon:s.icon,col:'#ffd700',st,tier:16,set:-1,x:'spex'})});
+ACH.push(
+ {id:'spw',n:'神域の覇者',hint:'終わりなき深淵の、五百層の先へ',d:'無限モードでWAVE 500に到達',sp:'w'},
+ {id:'spa',n:'千階の王',hint:'迷宮の、千の階をすべて踏みしめよ',d:'ダンジョン1000階をクリア',sp:'a'},
+ {id:'spc',n:'完全なる者',hint:'百の世界と、すべての試練と、五つの秘密を手に',d:'ステージ100個すべてクリア・ふつうの実績をすべて達成・ほかの隠し実績5つを達成',sp:'c'});
+// ---- v5.6：ゼニス確定ガチャ（とても高い） ----
+GACHA.push({name:'ゼニス確定',cost:1e12,odds:GO({15:100}),col:'#ffffff',zr:1});
+// ---- v5.6：エンチャント台（コイン少し＋魔石たくさん。本は無料で付けられる） ----
+// tw＝ティア1〜5が出る重み、ex＝2つ目がつく確率、ex2＝3つ目がつく確率
+const ENLV=[
+ {n:'レベル1',d:'エンチャントを1つだけつける',coin:500,mat:20,tw:[60,30,10,0,0],ex:0,ex2:0},
+ {n:'レベル2',d:'1つつける。低い確率（25%）でもう1つ',coin:2000,mat:80,tw:[25,40,25,10,0],ex:.25,ex2:0},
+ {n:'レベル3',d:'1つつける。高い確率（80%）でもう1つ、35%でさらにもう1つ',coin:8000,mat:300,tw:[0,15,40,32,13],ex:.8,ex2:.35}];
+// ---- v5.6：チュートリアル ----
+const TUT=[
+ ['ようこそ！','THE RPG SURVIVOR は、次々におそってくる魔物の中で生き残るゲームです。','knight'],
+ ['うごかす','パソコン：矢印キーで移動。<br>スマホ：画面の左側をドラッグで移動。<br>攻撃は自動で出ます。','boot'],
+ ['よける','パソコン：Shiftキー、スマホ：右下のボタンで「回避ロール」。転がっている間は無敵です。<br>Qキー／ボタンで回復薬。','heart'],
+ ['レベルアップ','敵が落とす経験値の結晶を集めると、レベルアップしてスキルを1つ選べます。<br>メインスキルはLv5の次に選ぶと「進化」して強くなります。','gem'],
+ ['ボスをたおす','WAVE（波）を進むとボスが出ます。最後のボスを倒すとステージクリア。次のステージへ進めます。','dragon'],
+ ['ホームで強くなる','負けても、集めたコインと魔石は残ります。<br>ガチャ・装備・スキルツリー・エンチャント・チャームで少しずつ強くなろう。','coin'],
+ ['毎日のお楽しみ','「デイリー」タブでログインボーナスとデイリークエストの報酬をタップで受け取れます。','ticket'],
+ ['セーブ','アカウントタブの「🔑 IDとパスワード」を作ると、アプリを消しても続きから遊べます。<br>さあ、冒険に出よう！','key'],
+];
+
 
 // ================= セーブ =================
 const SKEY='dotsurv_save_v1';
-function defSave(){return{v:5,bk:0,coins:300,mat:0,inv:[{u:1,k:'w',id:0,r:0,lv:1}],uid:2,eqW:1,eq:{head:0,body:0,hand:0,foot:0,acc:0},pets:{},pet:null,clear:new Array(100).fill(0),best:new Array(100).fill(0),endless:0,cleared:false,cheat:{},runs:0,kills:0,
+function defSave(){return{v:5,dex56:1,tut:0,bk:0,coins:300,mat:0,inv:[{u:1,k:'w',id:0,r:0,lv:1}],uid:2,eqW:1,eq:{head:0,body:0,hand:0,foot:0,acc:0},pets:{},pet:null,clear:new Array(100).fill(0),best:new Array(100).fill(0),endless:0,cleared:false,cheat:{},runs:0,kills:0,
   alv:1,axp:0,pts:0,tree:{},dex:{},bdex:{},play:0,claimed:{},chars:{c0:1},char:'c0',vol:{bgm:.5,se:.6},auto:true,mode:('ontouchstart' in window||navigator.maxTouchPoints>0)?'mobile':'pc',potions:0,sw:{},swKeys:{},ach:{},dexPaid:0,story:0,storySeen:-1,adT:0,pro:0,
   books:{},charms:[],chEq:[0,0,0],keys:0,tickets:0,dgn:{best:0,first:{}},daily:{},st:{},ach2:{},shop:{},evt:{},hot:['','','','','','','','',''],cuid:1,name:'ぼうけんしゃ'}}
 function migrate(s){
@@ -1429,7 +1492,10 @@ function migrate(s){
     s.alv=Math.min(MAXLV,s.alv||1);s.tree={};s.pts=(s.alv-1)+Math.floor(s.alv/10)*2;s.story=s.clear.filter(Boolean).length;s.storySeen=s.story;s.v=3}
   if(s.v===3){s.v=4}
   if(s.v===4){(s.inv||[]).forEach(it=>{const d=it.k==='w'?WEAPONS[it.id]:EQUIPS[it.id];if(d&&d.set>=0&&it.r===6)it.r=15});s.v=5}// v5.2：セット装備はZRに// v5：ステージ100・エンチャント・チャームなど（足りない項目は下で自動補完）
+  /* v5.6：図鑑の登録が1000体に。すでに登録済み（500体以上）のものは消えないよう1000体にそろえる */
+  if(!s.dex56){const x=s.dex||{};for(const k in x)if(x[k]>=500&&x[k]<1000)x[k]=1000;s.dex56=1}
   const d=defSave();for(const k in d)if(s[k]===undefined)s[k]=d[k];
+  if(!s.tut&&s.runs>3)s.tut=1;/* 遊んだことがある人にはチュートリアルを自動で出さない */
   while(s.clear.length<100)s.clear.push(0);while(s.best.length<100)s.best.push(0);
   for(const k of['dgn','daily','st','ach2','shop','evt','books'])if(!s[k]||typeof s[k]!=='object')s[k]=d[k];if(!s.dgn.first)s.dgn.first={};
   if(!Array.isArray(s.hot)||s.hot.length!==9)s.hot=d.hot;if(!Array.isArray(s.chEq)||s.chEq.length!==3)s.chEq=[0,0,0];
@@ -1586,7 +1652,7 @@ function startRun(stage,mode,opt){
   if(TR('e11'))G.pending+=3;
   save.runs++;persist();
   extStart();G.gearK=G.mode?1:gearK(w);if(G.gearK>1)note('装備が強いので敵が強くなった（敵HP×'+G.gearK.toFixed(2)+'）');
-  v5Start();makeGimmicks();showGame();if(G.noWave){G.wave=G.wave||1;G.waveT=0;G.spawnT=0;G.wk=0;G.spawned=0;G.quota=1e9;G.biome=biome();G.rivers=makeRivers(G.biome)}else nextWave();battleBGM();
+  v5Start();evtScale();makeGimmicks();showGame();if(G.noWave){G.wave=G.wave||1;G.waveT=0;G.spawnT=0;G.wk=0;G.spawned=0;G.quota=1e9;G.biome=biome();G.rivers=makeRivers(G.biome)}else nextWave();battleBGM();
 }
 function petMax(){const pt=G.pet;return G.S.maxhp*.6*pt.d.hp*(1+.12*(pt.lv-1))*G.base.pethp}
 function recalc(){
@@ -1633,6 +1699,7 @@ function nextWave(){
   else if(G.wave>5&&Math.random()<.1)startEvent();
   if(G.wave===61&&!G.hit&&G.si>=2&&!G.mode)achieve('nodmg');
   if(G.endless&&G.wave>=300)achieve('abyss');
+  if(G.endless&&G.wave>=500)achieve('spw');
   v5Wave();
   battleBGM();persist();
 }
@@ -1670,8 +1737,10 @@ function burst(x,y,col,n,sp=3){for(let i=0;i<n;i++){if(G.parts.length>600)G.part
 function decal(x,y,r,k){if(!G)return;if(G.decals.length>140)G.decals.shift();G.decals.push({x,y,r,k,t:900,T:900,s:ri(0,9999)})}
 function addAxp(n){if(save.alv>=MAXLV)return;save.axp+=n;let need=axpNeed(save.alv);while(save.axp>=need&&save.alv<MAXLV){save.axp-=need;levelUpAccount();need=axpNeed(save.alv)}}
 function levelUpAccount(){save.alv++;const p=1+(save.alv%10===0?2:0);save.pts+=p;const t=save.alv%10===0?'　称号「'+titleOf(save.alv)+'」獲得！':'';if(G)note('冒険者レベル '+save.alv+'！ ポイント+'+p+t);else toast('冒険者レベル '+save.alv+'！ ポイント+'+p+t)}
-function achieve(id){if(save.ach[id])return;const a=ACH.find(x=>x.id===id);if(!a)return;save.ach[id]=1;addItem('w',a.w,7);persist();sfx('achieve');const m='隠し実績「'+a.n+'」達成！EX武器「'+WEAPONS[a.w].name+'」を獲得';if(G){note(m);G.banner={t:200,txt:'★実績解除★',sub:a.n}}else toast(m)}
-const DEXN=500;
+function achieve(id){if(save.ach[id])return;const a=ACH.find(x=>x.id===id);if(!a)return;save.ach[id]=1;let got;
+  if(a.sp==='w'){addItem('w',WSPEX,16);got='SPEX武器「'+WEAPONS[WSPEX].name+'」'}else if(a.sp==='a'){for(let i=0;i<SLOTS.length;i++)addItem('e',ESPEX+i,16);got='SPEX防具「神域」シリーズ5部位'}else if(a.sp==='c'){makeSpexCharm();got='SPEXチャーム「'+CH_SP[CH_SP_N][0]+'」'}else{addItem('w',a.w,7);got='EX武器「'+WEAPONS[a.w].name+'」'}
+  persist();sfx('achieve');const m='隠し実績「'+a.n+'」達成！'+got+'を獲得';if(G){note(m);G.banner={t:200,txt:'★実績解除★',sub:a.n}}else toast(m)}
+const DEXN=1000;// v5.6：1000体倒すと図鑑に登録
 const dexTotal=()=>MONS.filter(m=>(save.dex[m.id]||0)>=DEXN).length+Object.keys(save.bdex).length;
 function dexCheck(){const b=Math.floor(dexTotal()/5);while(save.dexPaid<b){save.dexPaid++;const c=5000*save.dexPaid;save.coins+=c;note('図鑑ボーナス！ +'+fmt(c)+'コイン')}if(MONS.every(m=>(save.dex[m.id]||0)>=DEXN)&&Object.keys(save.bdex).length>=60&&save.dgn.best>=100)achieve('dex')}
 
@@ -1709,6 +1778,7 @@ function kill(e){
   if(e.ev&&G.ev){G.ev.alive--;if(G.ev.alive<=0&&G.ev.left<=0)endEvent()}
   if(e.m){const c=(save.dex[e.m.id]||0)+1;save.dex[e.m.id]=c;if(c===DEXN){note('図鑑登録：'+e.m.name);dexCheck()}addAxp((e.elite?5:1)*Math.pow(1+G.si,1.3)*(1+G.wave/50))}
   if(e.boss){
+    save.st.boss=(save.st.boss||0)+1;
     if(!save.bdex[e.bkey]){save.bdex[e.bkey]=1;note('図鑑登録：'+e.name);dexCheck()}else save.bdex[e.bkey]++;addAxp(100*(G.si+1)*(1+G.wave/50));
     G.shake=30;for(let i=0;i<25;i++)G.drops.push({x:e.x+rnd(-60,60),y:e.y+rnd(-60,60),k:'coin',v:cvv*3});
     G.drops.push({x:e.x,y:e.y,k:'mat',v:Math.ceil((4+Math.floor(G.wave/8))*S.matm)});
@@ -1788,6 +1858,8 @@ function damagePlayer(d,fixed){
   P.hp-=d;G.hit=true;text(P.x,P.y-30,'-'+fmt(d),'#ff4040',!fixed);
   if(P.hp<=0&&G.netDuel&&netRespawn())return;
   if(P.hp<=0&&extGuts())return;
+  /* v5.6：チャームの「確率で死亡回避」 */
+  if(P.hp<=0&&G.S.dsave&&Math.random()<Math.min(.5,G.S.dsave)){P.hp=1;P.inv=90;G.banner={t:80,txt:'奇跡！',sub:'チャームの力でやられずにすんだ'};sfx('evolve');return}
   if(P.hp<=0){if(G.revives>0){G.revives--;P.hp=G.S.maxhp*.6;P.inv=150;nova(P.x,P.y,300,G.power*10,'#ffe080');G.banner={t:120,txt:'復活！',sub:'不屈の力で立ち上がった'};sfx('evolve')}else startDying()}
 }
 function startDying(){G.state='dying';G.dieT=0;G.p.hp=0;sfx('die');playBGM(null);['ovLv','ovPz'].forEach(i=>$(i).classList.remove('on'))}
@@ -1996,6 +2068,13 @@ function updProj(p){
     if(p.bounce!==undefined){if(p.bounce-->0){const t=nearest(p.x,p.y,320,p.hit);if(t){const sp=Math.hypot(p.vx,p.vy),a=Math.atan2(t.y-p.y,t.x-p.x);p.vx=Math.cos(a)*sp;p.vy=Math.sin(a)*sp;p.life=Math.max(p.life,60)}if(p.hit.size>8)p.hit=new Set([e])}else{p.dead=true;return}continue}
     if(--p.pierce<0){p.dead=true;burst(p.x,p.y,p.col,3);return}}}
 }
+
+/* v5.6：最難関の隠し実績（SPEX）をまとめて確認する */
+function spCheck(){if(!save)return;if((save.endless||0)>=500)achieve('spw');if(save.dgn&&save.dgn.best>=1000)achieve('spa');
+  if(!save.ach.spc&&save.clear.filter(Boolean).length>=NST&&ACH2.every(a=>save.ach2[a.id])&&ACH.filter(a=>!a.sp).every(a=>save.ach[a.id]))achieve('spc')}
+/* v5.6：イベントステージの強さを冒険者レベルに合わせる（部屋にいるときは一番レベルが高い人に合わせる） */
+function evtLv(){let lv=save.alv||1;if(typeof NET!=='undefined'&&NET.room)for(const p of NET.peers){const a=p.presence&&+p.presence.al;if(a>lv&&a<1e7)lv=a}return lv}
+function evtScale(){if(G.mode!=='event')return;const lv=evtLv();G.evLv=lv;G.mk=(G.mk||1)*(1+lv/40);G.dk=(G.dk||1)*(1+lv/120)}
 
 
 // ---- メインスキル30種（自動攻撃）----
@@ -2342,7 +2421,7 @@ function v5Bonus(){
   const b={},S={},add=(o,k,v)=>o[k]=(o[k]||0)+v;
   const its=[getItem(save.eqW)].concat(SLOT_KEYS.map(k=>getItem(save.eq[k])));
   for(const it of its)if(it&&it.en)for(const id of it.en){const e=ENCH[id];if(e)add(e.tg==='b'?b:S,e.k,e.v)}
-  for(const u of save.chEq||[]){const c=(save.charms||[]).find(c=>c.u===u);if(!c)continue;for(const[k,v]of c.st)add(b,k,v);if(c.sp>=0){const sp=CH_SP[c.sp];add(sp[2]==='b'?b:S,sp[3],sp[4])}if(c.mini)add(b,'fun',1)}
+  for(const u of save.chEq||[]){const c=(save.charms||[]).find(c=>c.u===u);if(!c)continue;for(const[k,v]of c.st){if(k.startsWith('S.'))add(S,k.slice(2),v);else add(b,k,v)}if(c.sp>=0){const sp=CH_SP[c.sp];add(sp[2]==='b'?b:S,sp[3],sp[4])}if(c.mini)add(b,'fun',1)}
   for(const n of TREE)if(n.fx&&save.tree[n.id])for(const[t,k,v]of n.fx)add(t==='b'?b:S,k,v*save.tree[n.id]);
   return{b,S}}
 function v5Stats(s){
@@ -2352,6 +2431,7 @@ function v5Stats(s){
   if(b.cdmM)s.cdm*=1-Math.min(.6,b.cdmM);if(b.rollmM)s.rollm*=1-Math.min(.6,b.rollmM);if(b.xpneedM)s.xpneed*=1-Math.min(.5,b.xpneedM);
   if(b.richM){s.coin*=1+b.richM;s.matm*=1+b.richM}
   if(b.fun){s.coin+=.4*b.fun;s.xp+=.4*b.fun;s.luck+=.2*b.fun}
+  if(b.spex){s.dmg*=1.6;s.crit+=.15;s.revive+=2}
   s.keyR=b.keyR||0;s.charmR=b.charmR||0;s.shopD=Math.min(.5,b.shopD||0);
   s.dodge=Math.min(.6,s.dodge);s.dr=Math.min(.6,s.dr);
 }
@@ -2363,14 +2443,18 @@ function v5Rec(S){for(const sk of SUBS3){S[sk.fx[0][0]]=S[sk.fx[0][0]]||0;const 
 // ---- チャーム・本・鍵を作る ----
 function rollCharmTier(){const r=Math.random()*100;return r<50?1:r<78?2:r<92?3:r<98?4:5}
 function makeCharm(t,mini){
-  const st=[],n=t<=1?1:t<=3?2:3;const pool=CH_ST.slice();
-  for(let i=0;i<n;i++){const j=Math.floor(Math.random()*pool.length),[k,v]=pool.splice(j,1)[0];st.push([k,Math.round(v*(1+t*.9)*rnd(.8,1.2)*10000)/10000])}
-  const c={u:save.cuid++,t,st,sp:t>=4?Math.floor(Math.random()*CH_SP.length):-1};
+  const st=[],n=t<=1?1:t<=3?2:3;const pn=CH_NORM.slice(),pr=CH_RARE.slice();
+  for(let i=0;i<n;i++){const pool=Math.random()<CH_RARE_P&&pr.length?pr:pn;const j=Math.floor(Math.random()*pool.length),[k,v]=pool.splice(j,1)[0];st.push([k,Math.round(v*(1+t*.9)*rnd(.8,1.2)*10000)/10000])}
+  const c={u:save.cuid++,t,st,sp:t>=4?Math.floor(Math.random()*CH_SP_N):-1};
   if(mini){c.mini=1;c.t=5;c.sp=-1}
   save.charms.push(c);save.st.charms=(save.st.charms||0)+1;return c}
+// SPEXチャーム（隠し実績「完全なる者」の報酬）
+function makeSpexCharm(){const c={u:save.cuid++,t:6,st:[['dmgM',.3],['crit',.08],['S.dsave',.1],['dodge',.06]],sp:CH_SP_N};save.charms.push(c);save.st.charms=(save.st.charms||0)+1;return c}
 const charmName=c=>c.mini?CH_MINI.n:(c.sp>=0?CH_SP[c.sp][0]:['','小さな','守りの','輝く','英雄の','神々の'][c.t]+'お守り');
-function charmDesc(c){const S2={atk:'攻撃',aspd:'攻撃速度',crit:'会心率',critd:'会心ダメ',hpP:'最大HP',def:'防御',regen:'回復/秒',spdP:'移動速度',xp:'経験値',coin:'コイン',luck:'ドロップ率',dr:'被ダメ軽減',bossd:'ボス特効',skm:'スキル威力',dodge:'回避'};
-  const p=c.st.map(([k,v])=>S2[k]+(k==='def'||k==='regen'?' +'+Math.round(v*10)/10:' +'+Math.round(v*1000)/10+'%')).join('・');
+const CH_LB={atk:'攻撃',aspd:'攻撃速度',crit:'会心率',critd:'会心ダメ',hpP:'最大HP',def:'防御',regen:'回復/秒',spdP:'スピード',xp:'経験値',coin:'コイン',luck:'ドロップ率',dr:'被ダメ軽減',bossd:'ボス特効',skm:'スキルダメージ',dodge:'回避率',dmgM:'ダメージ',cdmM:'スキル速度',area:'攻撃範囲',sarea:'スキル範囲',magP:'回収範囲',wpm:'武器攻撃','S.kbm':'ノックバック','S.dsave':'確率で死亡回避',charmR:'チャームドロップ率',vamp:'吸血',matm:'魔石',  'S.exe':'即撃破ライン','S.dbl':'2回攻撃',healm:'回復効果','S.first':'満タンの敵へ',petm:'ペット攻撃',waveb:'ウェーブボーナス'};
+const CH_RK=new Set(CH_RARE.map(x=>x[0]));
+function charmDesc(c){
+  const p=c.st.map(([k,v])=>(CH_RK.has(k)?'<b style="color:#c04000">★':'')+(CH_LB[k]||k)+(k==='def'||k==='regen'?' +'+Math.round(v*10)/10:' +'+Math.round(v*1000)/10+'%')+(CH_RK.has(k)?'</b>':'')).join('・');
   return p+(c.sp>=0?'【特殊】'+CH_SP[c.sp][1]:'')+(c.mini?'【特殊】'+CH_MINI.sp[1]:'')}
 function addBook(t){const fi=Math.floor(Math.random()*ENF.length),id=fi*5+t-1;save.books[id]=(save.books[id]||0)+1;return ENCH[id]}
 function giveRew(rw,mult){mult=mult||1;const out=[];
@@ -2550,6 +2634,7 @@ function v5Wave(){if(G.wave>1&&G.wave%10===1&&!G.mode){G.flash=Math.max(G.flash,
 
 // ---- 毎フレーム ----
 function v5Update(){
+  if(G.S.surround&&G.time%20===0){let n=0;const P=G.p;for(const e of G.enemies){if(!e.dead&&Math.abs(e.x-P.x)<220&&Math.abs(e.y-P.y)<220&&++n>=10)break}G.nearCnt=n}
   if(G.streakT>0&&--G.streakT===0)G.streak=0;
   if(G.stkShow&&--G.stkShow.t<=0)G.stkShow=null;
   if(G.intro&&--G.intro.t<=0)G.intro=null;
@@ -2609,7 +2694,7 @@ function finExtra(e){
 }
 
 // ---- 描画（世界の中） ----
-function v5Dmg(e){let m=1;const S=G.S;if(G.netNear&&G.mode==='coop')m*=1+.1*Math.min(5,G.netNear);if(S.frenzy&&G.streak>=25)m*=1+S.frenzy;if(S.mirage&&G.mirT>0)m*=1+S.mirage;return m}
+function v5Dmg(e){let m=1;const S=G.S;if(S.anchor&&!G.p.moving)m*=1+S.anchor;if(S.surround)m*=1+S.surround*Math.min(1,(G.nearCnt||0)/10);if(G.netNear&&G.mode==='coop')m*=1+.1*Math.min(5,G.netNear);if(S.frenzy&&G.streak>=25)m*=1+S.frenzy;if(S.mirage&&G.mirT>0)m*=1+S.mirage;return m}
 function v5DrawWorld(){
   netDrawWorld();
   if(G.S.aura){const x=G.p.x-cam.x,y=G.p.y-cam.y;cx.globalAlpha=.12+Math.sin(G.t*.2)*.05;cx.fillStyle='#ff6020';cx.beginPath();cx.arc(x,y,110,0,TAU);cx.fill();cx.globalAlpha=1}
@@ -3054,7 +3139,7 @@ function stageClear(){
 }
 let lastStage=0;
 function showGame(){$('toast').style.display='none';$('home').style.display='none';cv.style.display='block';['ovRs','ovPz','ovLv','ovTr'].forEach(i=>$(i).classList.remove('on'))}
-function goHome(){if(G){try{dqLive();persist()}catch(e){}}G=null;cv.style.display='none';$('home').style.display='block';['ovRs','ovPz','ovLv'].forEach(i=>$(i).classList.remove('on'));playBGM('home');renderHome()}
+function goHome(){spCheck();if(G){try{dqLive();persist()}catch(e){}}G=null;cv.style.display='none';$('home').style.display='block';['ovRs','ovPz','ovLv'].forEach(i=>$(i).classList.remove('on'));playBGM('home');renderHome()}
 
 // ---- ストーリー ----
 let storyOn=false,storyCh=0,storyPg=0,storyTy=0,storyTm=null;
@@ -3062,7 +3147,7 @@ function showStory(ch){storyOn=true;storyCh=ch;storyPg=0;$('ovSt').classList.add
 function renderStory(){const S=STORY[storyCh];$('stT').textContent=S.t;const txt=S.p[storyPg];storyTy=0;clearInterval(storyTm);$('stP').textContent='';$('stN').textContent=(storyPg+1)+' / '+S.p.length;
   storyTm=setInterval(()=>{storyTy++;$('stP').textContent=txt.slice(0,storyTy);if(storyTy>=txt.length)clearInterval(storyTm)},35);drawStoryArt()}
 function storyNext(){const txt=STORY[storyCh].p[storyPg];if(storyTy<txt.length){storyTy=txt.length;clearInterval(storyTm);$('stP').textContent=txt;return}storyPg++;if(storyPg>=STORY[storyCh].p.length)storyClose();else{sfx('click');renderStory()}}
-function storyClose(){if(storyCh===0)save.pro=1;storyOn=false;clearInterval(storyTm);$('ovSt').classList.remove('on');save.storySeen=Math.max(save.storySeen,storyCh);persist();if(!G)renderHome()}
+function storyClose(){if(storyCh===0)save.pro=1;storyOn=false;clearInterval(storyTm);$('ovSt').classList.remove('on');save.storySeen=Math.max(save.storySeen,storyCh);persist();if(!G)renderHome();if(storyCh===0&&!save.tut)setTimeout(()=>showTut(0),250)}
 function drawStoryArt(){const c=$('stC'),x=c.getContext('2d');x.imageSmoothingEnabled=false;const bi=storyCh===0?BIOMES[0][0]:storyCh<=5?BIOMES[storyCh-1][3]:BIOMES[Math.min(99,(storyCh-5)*10-1)][3];
   for(let tx=0;tx<10;tx++)for(let ty=0;ty<3;ty++)x.drawImage(tile(bi,(tx+ty)%4),tx*64,ty*64);x.fillStyle='rgba(0,0,0,.35)';x.fillRect(0,0,600,180);
   const ch=charById(save.char),s=mkSprite(RAW[ch.tpl].concat(LEGS[0]),Object.assign({},PPAL,ch.pal),4);x.drawImage(s,120,70);
@@ -3088,7 +3173,7 @@ function drawTitle(){
   x.globalAlpha=Math.max(0,a);x.font='18px DotGothic16,monospace';x.fillStyle='#fff6d0';x.textAlign='center';x.fillText(lines[li],W/2,340);x.globalAlpha=1;
   x.font='14px DotGothic16,monospace';x.fillStyle='#c8c0e0';x.fillText((isMob()?'ドラッグで移動・ボタンで回避・自動攻撃':'矢印キーで移動・Shiftで回避・自動攻撃')+'　｜　Ver 5.0',W/2-120,H-30);
 }
-function leaveTitle(){if(!titleOn)return;if(!accReady()){showLogin();return}titleOn=false;audioInit();sfx('evolve');$('title').style.display='none';$('home').style.display='block';playBGM('home');renderHome();if(!save.pro)showStory(0);else dailyLoginCheck()}
+function leaveTitle(){if(!titleOn)return;if(!accReady()){showLogin();return}titleOn=false;audioInit();sfx('evolve');$('title').style.display='none';$('home').style.display='block';playBGM('home');renderHome();if(!save.pro)showStory(0);else if(!save.tut)showTut(0);else dailyLoginCheck()}
 
 function drawLakes(){for(const l of G.lakes){const x=l.x-cam.x,y=l.y-cam.y;if(x<-l.r-20||x>W+l.r+20||y<-l.r-20||y>H+l.r+20)continue;const R=RIVER[l.k],ry=l.r/1.4;
   cx.fillStyle=shade(R.c,.6);cx.beginPath();cx.ellipse(x,y,l.r+5,ry+5,0,0,TAU);cx.fill();cx.fillStyle=R.c;cx.beginPath();cx.ellipse(x,y,l.r,ry,0,0,TAU);cx.fill();
@@ -3172,12 +3257,14 @@ function dqAdd(id,n){const D=ensureDaily();for(const q of D.q)if(q.id===id){cons
 const dqText=q=>DQ.find(x=>x.id===q.id).n.replace('{n}',q.v);
 const dqRew=q=>{const prog=progSi();return{coin:Math.floor(100*COM[prog]),mat:2+Math.floor(prog/5)}};
 function dailyReady(){const D=ensureDaily();const L=save.daily.login||{};return L.last!==today()||D.q.some(q=>!q.got&&q.p>=q.v)||(!D.all&&D.q.every(q=>q.got))}
-function dailyLoginCheck(){const L=save.daily.login=save.daily.login||{n:0,last:''};if(L.last===today())return;
-  L.last=today();const day=L.n%100;const rw=LOGIN100[day];L.n++;const m=giveRew(rw);persist();sfx('daily');
+/* v5.6：ログインボーナスは自動ではなく「デイリー」タブでタップして受け取る */
+function dailyLoginCheck(){const L=save.daily.login=save.daily.login||{n:0,last:''};if(L.last===today())return;toast('🎁 今日のログインボーナスがあります！「デイリー」タブでタップして受け取ってね')}
+function claimLogin(){const L=save.daily.login=save.daily.login||{n:0,last:''};if(L.last===today())return;
+  L.last=today();const day=L.n%100;const rw=LOGIN100[day];L.n++;save.st.logins=(save.st.logins||0)+1;const m=giveRew(rw);persist();sfx('daily');
   setTimeout(()=>showResult('ログインボーナス '+(day+1)+'日目',`<div class="ch r6" style="width:300px"><img src="${url('ticket','#ffd040',4)}" alt=""><div>${m}</div><p class="help">100日間、毎日ちがう報酬（30日目・60日目・90日目は鍵、50日目はガチャ券、100日目はガチャ券3枚＋ティア5チャーム）。受け取った報酬は「デイリー」タブで確認できます。</p></div>`,1),300)}
 function hDaily(){const D=ensureDaily(),L=save.daily.login||{n:0};const allOk=D.q.every(q=>q.got);
   const got=L.n||0,cur=(got-(L.last===today()?1:0))%100,page=Math.floor(cur/20);const RWN=r=>Object.keys(r).map(k=>({coin:fmt(r[k])+'コイン',mat:'魔石'+r[k],potion:'回復薬'+r[k],book:'本ティア'+r[k],key:'鍵'+r[k],ticket:'ガチャ券'+r[k],charm:'チャームT'+r[k]})[k]).join('・');
-  return`<div class="sec"><h2>ログインボーナス（100日間）</h2><p class="help">毎日はじめてホームに来たときに自動でもらえる（受け取るとお知らせが出ます）。いま 合計${got}日ログイン。${L.last===today()?'<b style="color:#208040">今日の分は受け取り済み ✓</b>':'<b style="color:#c04000">今日の分はまだ（ホームに戻ると受け取れます）</b>'}</p>
+  return`<div class="sec"><h2>ログインボーナス（100日間）</h2><p class="help">毎日1回、下のボタンをタップして受け取る。いま 合計${got}日ログイン。</p>${L.last===today()?'<p><b style="color:#208040">今日の分は受け取り済み ✓（また明日）</b></p>':`<button class="btn g" data-a="loginget" style="font-size:20px;min-height:54px;padding:0 30px">🎁 ${(got%100)+1}日目のログインボーナスを受け取る</button>`}
   <div class="rew">${LOGIN100.slice(page*20,page*20+20).map((r,k)=>{const i=page*20+k;return`<div class="rw${i<cur||(i===cur&&L.last===today())?' got':''}" style="${i===cur?'outline:3px solid #ffd040':''}"><b>${i+1}日目</b><div style="font-size:11px">${RWN(r)}</div></div>`}).join('')}</div><p class="help">${page*20+1}〜${page*20+20}日目を表示中。</p></div>
   <div class="sec"><h2>デイリークエスト（${today()}）</h2><p class="help">毎日0時に5つ入れかわる。全部クリアするとボーナス（エンチャント本ティア1＋魔石10）。</p>
   ${D.q.map((q,i)=>{const ok=q.p>=q.v,rw=dqRew(q);return`<div class="dq"><b style="width:280px">${dqText(q)}</b><div class="pbar"><i style="width:${Math.min(100,q.p/q.v*100)}%"></i></div><span>${Math.min(q.p,q.v)}/${q.v}</span><span class="help">${fmt(rw.coin)}コイン・魔石${rw.mat}</span><button class="btn${ok&&!q.got?' g':''}" data-a="dqclaim" data-v="${i}" ${ok&&!q.got?'':'disabled'}>${q.got?'受取済み':'受け取る'}</button></div>`}).join('')}
@@ -3191,7 +3278,7 @@ function hEvent(){const n=evtNow(),nx=Math.ceil(n.left/60000);
   const list=`<div class="kv">${EVT.map(e=>`<div><span>${e.rare?'★':''}${e.n}</span><span>${e.d}</span></div>`).join('')}</div>`;
   if(!n.ev)return`<div class="sec"><h2>イベント</h2><p class="help">いまはイベントが開催されていません。イベントは2時間ごとに抽選され、約60%の確率で何かが始まります。次の抽選まで あと${nx}分。</p></div><div class="sec"><h2>イベントの種類</h2>${list}<p class="help">「虹色の扉」（約4%）と「流星の夜」（約1%）はとてもレアで、特殊ガチャ用の「ガチャ券」がもらえる唯一の場所です（ほかに鍵の宝物庫・ダンジョン100階ごと・実績からも少しだけ）。</p></div>`;
   const done=evtDone(),si=progSi();
-  return`<div class="sec" style="background:linear-gradient(90deg,#fff0ff,#eef6ff)"><h2>${n.ev.rare?'★ ':''}開催中：${n.ev.n}</h2><p class="help">${n.ev.d}。WAVE ${EVT_GOAL}のボスを倒すとクリア（各イベント1回まで報酬）。敵の強さはあなたの進み具合（ステージ${si+1}）に合わせる。残り ${nx}分。</p>
+  return`<div class="sec" style="background:linear-gradient(90deg,#fff0ff,#eef6ff)"><h2>${n.ev.rare?'★ ':''}開催中：${n.ev.n}</h2><p class="help">${n.ev.d}。WAVE ${EVT_GOAL}のボスを倒すとクリア（各イベント1回まで報酬）。敵の強さはあなたの冒険者レベル（いま Lv${evtLv()}${NET.room?'・部屋で一番高い人に合わせる':''}）に合わせて強くなる（Lvが高いほど敵のHPと攻撃が上がる）。残り ${nx}分。</p>
   <button class="btn r" data-a="evtgo" ${done?'disabled':''}>${done?'このイベントはクリア済み':'イベントに挑戦！'}</button></div><div class="sec"><h2>イベントの種類</h2>${list}</div>`}
 
 // ---- ダンジョン ----
@@ -3220,11 +3307,12 @@ function hEnch(){
   const its=save.inv.filter(it=>it.r!==8).sort((a,b)=>(isEquipped(b)?1:0)-(isEquipped(a)?1:0)||RK(b.r)-RK(a.r)).slice(0,60);
   const sel=getItem(enSel);const bk=Object.keys(save.books).filter(k=>save.books[k]>0).map(Number).sort((a,b)=>ENCH[b].t-ENCH[a].t||a-b);
   let det='<p class="help">↓の所持品からエンチャントしたい武器・防具を選んでください（装備中のものが先頭）。</p>';
-  if(sel){const en=sel.en||[],mx=ENCH_SLOTS(sel);
+  if(sel){const en=sel.en||[],mx=ENCH_SLOTS(sel),free=mx-en.length;
     det=`<div class="det"><img src="${itemIcon(sel)}" alt=""><div style="flex:1"><h3 style="margin:0">${itemDef(sel).name} ${rtag(sel.r)}</h3><p class="help">エンチャント枠 ${en.length} / ${mx}（R以下1枠・SSR以上2枠・MR以上3枠）</p>
     ${en.map((id,i)=>`<div class="row"><span class="ench">✦ ${ENCH[id].n}：${enchText(ENCH[id])}</span><button class="btn" style="min-height:28px" data-a="enrm" data-v="${i}">外す（本は戻らない）</button></div>`).join('')||'<p class="help">まだエンチャントがない</p>'}</div></div>
-    <h3>持っているエンチャント本（クリックで付ける）</h3><div class="shopg">${bk.map(id=>{const e=ENCH[id],c=ENCH_MAT[e.t-1],same=en.some(x=>ENCH[x].fam===e.fam);return`<div class="it" style="border-color:${CHARM_COL[e.t]}"><img src="${url('book',CHARM_COL[e.t],3)}" alt=""><div><b>${e.n}</b> ×${save.books[id]}</div><div class="help">${enchText(e)}</div><button class="btn g" style="min-height:30px" data-a="enapply" data-v="${id}" ${save.mat<c||(en.length>=mx&&!same)?'disabled':''}>${same?'上書き':'付ける'}（魔石${c}）</button></div>`}).join('')||'<p class="help">本を持っていない。ショップ（毎日10冊）・ダンジョン・鍵・実績で手に入る。</p>'}</div>`}
-  return`<div class="sec"><h2>エンチャント（全300種）</h2><p class="help">エンチャント本と<b>魔石</b>を使って、武器・防具に特別な力を付ける。60系統×ティア1〜5＝300種。同じ系統は1つの装備に1つまで（上書き可）。<br>付けるのに必要な魔石：ティア1＝5・2＝15・3＝40・4＝100・5＝250。一覧は「スキル」タブの下にあります。</p>${det}</div>
+    <h3>エンチャント台（コイン＋魔石で、ランダムなエンチャントを付ける）</h3><div class="shopg">${ENLV.map((L,i)=>{const tw=L.tw.reduce((a,b)=>a+b,0);return`<div class="it" style="border-color:${['#60c060','#4090ff','#ffb020'][i]}"><div><b style="font-size:16px">${L.n}</b></div><div class="help">${L.d}<br>ティアの出やすさ：${L.tw.map((w,t)=>w?'T'+(t+1)+' '+Math.round(w/tw*100)+'%':'').filter(Boolean).join('・')}</div><button class="btn r" style="min-height:30px" data-a="enlv" data-v="${i}" ${free<1||save.coins<L.coin||save.mat<L.mat?'disabled':''}>${fmt(L.coin)}コイン＋魔石${L.mat}</button></div>`}).join('')}</div>${free<1?'<p class="help" style="color:#c04000">枠がいっぱいです。エンチャント台を使うには、上の「外す」で枠をあけてください。</p>':''}
+    <h3>持っているエンチャント本（無料で付けられる・クリックで付ける）</h3><div class="shopg">${bk.map(id=>{const e=ENCH[id],c=ENCH_MAT[e.t-1],same=en.some(x=>ENCH[x].fam===e.fam);return`<div class="it" style="border-color:${CHARM_COL[e.t]}"><img src="${url('book',CHARM_COL[e.t],3)}" alt=""><div><b>${e.n}</b> ×${save.books[id]}</div><div class="help">${enchText(e)}</div><button class="btn g" style="min-height:30px" data-a="enapply" data-v="${id}" ${(en.length>=mx&&!same)?'disabled':''}>${same?'上書き':'付ける'}（無料）</button></div>`}).join('')||'<p class="help">本を持っていない。ショップ（毎日10冊）・ダンジョン・鍵・実績で手に入る。</p>'}</div>`}
+  return`<div class="sec"><h2>エンチャント（全300種）</h2><p class="help">武器・防具に特別な力を付ける。60系統×ティア1〜5＝300種。同じ系統は1つの装備に1つまで（上書き可）。<br>① <b>エンチャント台</b>：コイン少し＋魔石たくさんで、ランダムなエンチャントが付く。レベル1・2・3で必要な材料と出やすいティアがちがう。<br>② <b>エンチャント本</b>：持っている本は<b>無料</b>で好きな装備に付けられる。一覧は「スキル」タブの下にあります。</p>${det}</div>
   <div class="sec"><h2>所持品</h2><div class="grid">${its.map(it=>card(it,it.u===enSel).replace('data-a="sel"','data-a="ensel"')).join('')}</div></div>`}
 function enchListHTML(){
   return`<div class="sec"><h2>エンチャント一覧（60系統×5ティア＝300種）</h2><p class="help">エンチャントは「エンチャント」タブで武器・防具に付ける。数字はティア1〜5の効果。</p>
@@ -3235,8 +3323,8 @@ function hCharm(){const cs=save.charms.slice().sort((a,b)=>b.t-a.t||b.u-a.u);
   const eq=save.chEq.map(u=>save.charms.find(c=>c.u===u));
   const box=(c,i)=>`<div class="it" style="border-color:${c?CHARM_COL[c.t]:'#999'};min-height:120px">${c?`<img src="${url('charm',CHARM_COL[c.t],3)}" alt=""><div><b>${charmName(c)}</b></div><div class="help" style="font-size:11px">${CHARM_TIER_N[c.t]}<br>${charmDesc(c)}</div><button class="btn" style="min-height:28px" data-a="chun" data-v="${i}">はずす</button>`:`<p class="help">スロット${i+1}<br>空き</p>`}</div>`;
   return`<div class="sec"><h2>装備中のチャーム（最大3個）</h2><div class="shopg">${eq.map(box).join('')}</div>
-  <p class="help">チャームは敵がまれに落とす（ふつうの敵 約2500体に1個・エリート 約120体に1個・ボス 約8体に1個）。ティア1〜3は能力アップ（ランダム）、ティア4・5はさらに特殊能力つき。出る確率：ティア1 50%・2 28%・3 14%・4 6%・5 2%。</p></div>
-  <div class="sec"><h2>持っているチャーム（${cs.length}）</h2><div class="shopg">${cs.map(c=>{const on=save.chEq.includes(c.u);return`<div class="it" style="border-color:${CHARM_COL[c.t]}"><img src="${url('charm',CHARM_COL[c.t],3)}" alt=""><div><b>${charmName(c)}</b></div><div class="help" style="font-size:11px">${CHARM_TIER_N[c.t]}<br>${charmDesc(c)}</div><div class="row" style="justify-content:center"><button class="btn${on?'':' gr'}" style="min-height:28px" data-a="cheq" data-v="${c.u}" ${on?'disabled':''}>${on?'装備中':'装備'}</button><button class="btn" style="min-height:28px" data-a="chsell" data-v="${c.u}" ${on?'disabled':''}>魔石${c.t*c.t*5}に分解</button></div></div>`}).join('')||'<p class="help">まだ持っていない</p>'}</div></div>`}
+  <p class="help">チャームは敵がまれに落とす（ふつうの敵 約2500体に1個・エリート 約120体に1個・ボス 約8体に1個）。ティア1〜3は能力アップ（ランダム）、ティア4・5はさらに特殊能力つき。<br>能力は「ふつう」（会心率・会心ダメ・ダメージ・スピード・攻撃速度・スキル速度・スキルダメージ・攻撃範囲・スキル範囲など18種）と、出にくい「<b style="color:#c04000">★レア</b>」（回避率・ノックバック・確率で死亡回避・チャームドロップ率・吸血など14種。1つの能力がレアになる確率18%）がある。出る確率：ティア1 50%・2 28%・3 14%・4 6%・5 2%。</p></div>
+  <div class="sec"><h2>持っているチャーム（${cs.length}）</h2><div class="shopg">${cs.map(c=>{const on=save.chEq.includes(c.u);return`<div class="it" style="border-color:${CHARM_COL[c.t]}"><img src="${url('charm',CHARM_COL[c.t],3)}" alt=""><div><b>${charmName(c)}</b></div><div class="help" style="font-size:11px">${CHARM_TIER_N[c.t]}<br>${charmDesc(c)}</div><div class="row" style="justify-content:center"><button class="btn${on?'':' gr'}" style="min-height:28px" data-a="cheq" data-v="${c.u}" ${on?'disabled':''}>${on?'装備中':'装備'}</button><button class="btn" style="min-height:28px" data-a="chsell" data-v="${c.u}" ${on||c.t>=6?'disabled':''}>${c.t>=6?'分解できない':'魔石'+c.t*c.t*5+'に分解'}</button></div></div>`}).join('')||'<p class="help">まだ持っていない</p>'}</div></div>`}
 
 // ---- 宝物庫（鍵） ----
 function hKey(){return`<div class="sec"><h2>鍵の宝物庫</h2><p class="help">鍵は敵からとても低い確率で落ちる（ふつうの敵 約1万体に1本・エリート 約2000体に1本・ボス 約100体に1本）。鍵1本で宝物庫を1回開けられる。</p>
@@ -3253,7 +3341,7 @@ function hTrade(){const sel=getItem(trSel);
     <div class="shopg" style="max-height:330px;overflow:auto">${pool.map(o=>`<div class="it${trTo===o.i?' sel':''}" style="${trTo===o.i?'outline:3px solid #e0306a':''}"><img src="${url(o.ic,o.col,3)}" alt=""><div>${o.n}</div><button class="btn${trTo===o.i?' g':''}" style="min-height:28px" data-a="trto" data-v="${o.i}">これにする</button></div>`).join('')||'<p class="help">交換先がない</p>'}</div>
     <div class="row" style="margin-top:8px"><button class="btn r" data-a="trgo" ${trTo===null||save.coins<f.c||save.mat<f.m?'disabled':''}>交換する</button>${accList().length>1?`<span class="help">または別のアカウントに送る（手数料同じ）：</span>${accList().filter(a=>a.id!==accCur()).map(a=>`<button class="btn" data-a="trsend" data-v="${a.id}" ${save.coins<f.c||save.mat<f.m?'disabled':''}>${a.name}へ送る</button>`).join('')}`:''}</div>`}
   const its=save.inv.filter(it=>!isEquipped(it)&&it.r!==8).sort((a,b)=>RK(b.r)-RK(a.r)).slice(0,80);
-  return`<div class="sec"><h2>武器・防具の交換所</h2>${det}</div><div class="sec"><h2>所持品（装備していないもの）</h2><div class="grid">${its.map(it=>card(it,it.u===trSel).replace('data-a="sel"','data-a="trsel"')).join('')||'<p class="help">なし</p>'}</div></div>`}
+  return`${trHTML()}<div class="sec"><h2>武器・防具の交換所（ひとりで）</h2>${det}</div><div class="sec"><h2>所持品（装備していないもの）</h2><div class="grid">${its.map(it=>card(it,it.u===trSel).replace('data-a="sel"','data-a="trsel"')).join('')||'<p class="help">なし</p>'}</div></div>`}
 
 // ---- 武器・防具一覧 ----
 let lsK='w',lsR=0;
@@ -3268,7 +3356,7 @@ function hList(){const r=RORD[lsR]!==undefined?RORD[lsR]:7;
   <div class="shopg">${list.map(o=>`<div class="it" style="${own.has(o.i)?'':'opacity:.45;filter:grayscale(.7)'}"><img src="${url(o.ic,o.col,3)}" alt=""><div><b>${o.n}</b></div><div class="help" style="font-size:11px">${o.d}</div></div>`).join('')||'<p class="help">このレアリティにはない</p>'}</div></div>`}
 
 // ---- 実績 ----
-function achVal(k){return{kills:save.kills,clears:save.clear.filter(Boolean).length,dgn:save.dgn.best,gacha:save.st.gacha||0,alv:save.alv,pets:Object.keys(save.pets).length,chars:Object.keys(save.chars).length,ench:save.st.ench||0,charms:save.st.charms||0,keys:save.st.keys||0,vsWin:save.st.vsWin||0,mini:save.st.mini||0,playMin:save.play/60,endless:save.endless,evt:save.st.evt||0,dqDays:save.st.dqDays||0}[k]||0}
+function achVal(k){return{runs:save.runs||0,boss:save.st.boss||0,items:save.st.items||0,sold:save.st.sold||0,logins:(save.daily.login||{}).n||0,dex:dexTotal(),trade:save.st.trade||0,zr:save.inv.filter(x=>x.r===15).length,kills:save.kills,clears:save.clear.filter(Boolean).length,dgn:save.dgn.best,gacha:save.st.gacha||0,alv:save.alv,pets:Object.keys(save.pets).length,chars:Object.keys(save.chars).length,ench:save.st.ench||0,charms:save.st.charms||0,keys:save.st.keys||0,vsWin:save.st.vsWin||0,mini:save.st.mini||0,playMin:save.play/60,endless:save.endless,evt:save.st.evt||0,dqDays:save.st.dqDays||0}[k]||0}
 const achReady=()=>ACH2.some(a=>!save.ach2[a.id]&&achVal(a.k)>=a.v);
 const rwText=rw=>Object.keys(rw).map(k=>({coin:fmt(rw[k])+'コイン',mat:'魔石'+rw[k],book:'ティア'+rw[k]+'の本',ticket:'ガチャ券'+rw[k],charm:'チャーム'})[k]).join('・');
 function hAch(){const done=ACH2.filter(a=>save.ach2[a.id]).length;
@@ -3425,7 +3513,7 @@ function hAcc(){const d=accInit(),cur=d.list.find(a=>a.id===d.cur)||{name:'?'};
   const slots=[0,1,2].map(i=>{let m=null;try{m=JSON.parse(KV.getItem('dotsurv_slot_'+d.cur+'_'+i)||'null')}catch(e){}return m});
   const kst=KV.status();
   const fbSec=!FB.on()?'':KV.kind==='fb'&&KV.st==='on'?`<div class="sec"><h2>IDとパスワード</h2><p>ID：<b>${FB.id}</b>　で自動保存中。別の端末やアプリを消したあとは、ログイン画面の「🔑 IDとパスワード」→「続きから」で同じIDとパスワードを入れてください。<br><b style="color:#c04000">パスワードは忘れると戻せません。</b>どこかに控えておいてください。</p><button class="btn" data-a="fbout">この端末からログアウト</button></div>`:KV.kind==='claude'&&KV.st==='on'?'':`<div class="sec" style="background:#e8fff0"><h2>IDとパスワードで自動保存</h2><p>IDとパスワードを作ると、1分ごとに自動で保存されます。アプリを消しても、スマホを変えても、パソコンでも続きから遊べます（claude.ai のログインは不要）。</p><button class="btn g" data-a="fbbox" style="font-size:18px">🔑 IDとパスワードを作る／続きから</button></div>`;
-  return fbSec+`<div class="sec"><h2>保存の状態</h2><p style="color:${kst.c};font-weight:bold">${kst.t}</p>${KV.err&&KV.st==='on'?'<p class="help">最後の保存でエラー：'+KV.err+'</p>':''}${KV.st!=='on'&&KV.st!=='loading'?'<button class="btn g" data-a="kvretry">☁ もう一度クラウドにつなぐ</button>':''}${KV.st==='on'&&!KV.ro?'<button class="btn" data-a="kvnow">今すぐクラウドに保存</button>':''}<p class="help">claude.ai のアプリやページで遊ぶときは、ログインしている claude.ai のアカウントに自動で保存されます（約3秒ごと）。念のため、ときどき下の「引き継ぎコード」を作ってメモしておくと安心です。</p></div>
+  return`<div class="sec"><h2>遊び方</h2><button class="btn g" data-a="tutagain">📖 チュートリアル（遊び方の説明）をもう一度見る</button></div>`+fbSec+`<div class="sec"><h2>保存の状態</h2><p style="color:${kst.c};font-weight:bold">${kst.t}</p>${KV.err&&KV.st==='on'?'<p class="help">最後の保存でエラー：'+KV.err+'</p>':''}${KV.st!=='on'&&KV.st!=='loading'?'<button class="btn g" data-a="kvretry">☁ もう一度クラウドにつなぐ</button>':''}${KV.st==='on'&&!KV.ro?'<button class="btn" data-a="kvnow">今すぐクラウドに保存</button>':''}<p class="help">claude.ai のアプリやページで遊ぶときは、ログインしている claude.ai のアカウントに自動で保存されます（約3秒ごと）。念のため、ときどき下の「引き継ぎコード」を作ってメモしておくと安心です。</p></div>
   <div class="sec"><h2>アカウント</h2><p class="help">いまのアカウント：<b>${cur.name}</b>　（アカウントの切りかえ・作成はタイトル画面のあとのログイン画面でもできます）</p>
   <div class="row">${d.list.map(a=>`<button class="btn${a.id===d.cur?' g':''}" data-a="accsw" data-v="${a.id}">${a.name}</button>`).join('')}<button class="btn" data-a="lgnew">＋新しいアカウント</button><button class="btn" data-a="lgren">名前を変える</button></div></div>
   <div class="sec"><h2>セーブスロット（手動セーブ）</h2><p class="help">ゲームはいつも自動でセーブされています。ここでは、今の状態を3つのスロットに<b>別に保存</b>しておき、あとで戻すことができます。</p>
@@ -3480,6 +3568,10 @@ function v5Click(a,v,el,ev){
     case'hotclear':save.hot=['','','','','','','','',''];persist();renderInv();return false;
     case'hotauto':save.hot=['','','','','','','','',''];hotAuto();persist();renderInv();return false;
     case'invclose':closeInv();return false;
+    case'loginget':claimLogin();break;
+    case'tut':showTut(+v);return false;
+    case'tutskip':tutEnd();return false;
+    case'tutagain':showTut(0);return false;
     case'dqclaim':{const D=ensureDaily(),q=D.q[+v];if(q&&!q.got&&q.p>=q.v){q.got=1;toast('報酬：'+giveRew(dqRew(q)));sfx('daily')}break}
     case'dqall':{const D=ensureDaily();if(!D.all&&D.q.every(q=>q.got)){D.all=1;save.st.dqDays=(save.st.dqDays||0)+1;toast('全クリアボーナス：'+giveRew({book:1,mat:10}));sfx('achieve')}break}
     case'evtgo':{const n=evtNow();if(!n.ev||evtDone())break;const si=progSi();lastStage=si;showTravel(si,()=>startRun(si,'event',{ev:n.ev.id}),'イベント「'+n.ev.n+'」',BIOMES[n.ev.bi[0]][n.ev.bi[1]]);return false}
@@ -3491,21 +3583,29 @@ function v5Click(a,v,el,ev){
     case'coopgo':{const si=coopSt;showTravel(si,()=>startRun(si,'coop',{p2:vsP2}));return false}
     case'ensel':enSel=+v;break;
     case'enrm':{const s=getItem(enSel);if(s&&s.en){s.en.splice(+v,1);toast('エンチャントを外した')}break}
-    case'enapply':{const s=getItem(enSel),id=+v,e=ENCH[id],c=ENCH_MAT[e.t-1];if(!s||!save.books[id]||save.mat<c)break;s.en=s.en||[];
+    case'enlv':{const s=getItem(enSel),L=ENLV[+v];if(!s||!L||s.r===8)break;s.en=s.en||[];const mx=ENCH_SLOTS(s);if(s.en.length>=mx||save.coins<L.coin||save.mat<L.mat)break;
+      save.coins-=L.coin;save.mat-=L.mat;const got=[];const one=()=>{if(s.en.length>=mx)return;const fams=ENF.map((f,i)=>i).filter(fi=>!s.en.some(x=>ENCH[x].fam===ENCH[fi*5].fam));if(!fams.length)return;
+        const tw=L.tw,sum=tw.reduce((a,b)=>a+b,0);let r=Math.random()*sum,t=0;while(r>=tw[t]){r-=tw[t];t++}const id=pick(fams)*5+t;s.en.push(id);got.push(ENCH[id])};
+      one();if(Math.random()<L.ex){one();if(Math.random()<L.ex2)one()}
+      save.st.ench=(save.st.ench||0)+got.length;persist();sfx('evolve');showResult('エンチャント（'+L.n+'）',`<div class="ch r6" style="width:380px;text-align:left">${got.map(e=>'✦ <b>'+e.n+'</b>（ティア'+e.t+'）：'+enchText(e)).join('<br>')||'付けられませんでした'}${got.length>1?'<p style="color:#c04000"><b>'+got.length+'つも付いた！</b></p>':''}</div>`,1);break}
+    case'enapply':{const s=getItem(enSel),id=+v,e=ENCH[id],c=0;if(!s||!save.books[id])break;s.en=s.en||[];
       const j=s.en.findIndex(x=>ENCH[x].fam===e.fam);if(j<0&&s.en.length>=ENCH_SLOTS(s))break;if(j>=0)s.en[j]=id;else s.en.push(id);
       save.books[id]--;save.mat-=c;save.st.ench=(save.st.ench||0)+1;dqAdd('ench',1);sfx('enchant');toast('「'+e.n+'」を付けた！');break}
     case'cheq':{const u=+v;if(save.chEq.includes(u))break;const j=save.chEq.findIndex(x=>!x||!save.charms.find(c=>c.u===x));if(j<0){toast('チャームは3個まで。先にはずしてね');break}save.chEq[j]=u;sfx('charm');break}
     case'chun':save.chEq[+v]=0;break;
-    case'chsell':{const u=+v,c=save.charms.find(x=>x.u===u);if(!c||save.chEq.includes(u))break;save.charms=save.charms.filter(x=>x!==c);save.mat+=c.t*c.t*5;toast('分解して魔石+'+c.t*c.t*5);break}
+    case'chsell':{const u=+v,c=save.charms.find(x=>x.u===u);if(!c||c.t>=6||save.chEq.includes(u))break;save.charms=save.charms.filter(x=>x!==c);save.mat+=c.t*c.t*5;toast('分解して魔石+'+c.t*c.t*5);break}
     case'keyopen':{const r=openKey();if(!r)break;sfx('key');gachaFx(RK(r.r));showResult('宝物庫を開けた！',`<div class="ch r${r.r}" style="width:300px"><img src="${url('key','#ffd040',4)}" alt=""><div style="font-size:16px">${r.msg}</div></div>`,1);break}
-    case'trsel':trSel=+v;trTo=null;break;
+    case'trsel':trSel=+v;trTo=null;TRN.sel=+v;break;
+    case'troffer':trOffer(TRN.sel,v);return false;
+    case'trok':trOk();return false;
+    case'trcancel':trCancel();return false;
     case'trto':trTo=+v;break;
     case'trgo':{const s=getItem(trSel);if(!s||trTo===null||isEquipped(s))break;const f=trFee(s);if(save.coins<f.c||save.mat<f.m)break;save.coins-=f.c;save.mat-=f.m;s.id=trTo;s.ev=0;trTo=null;sfx('gacha',s.r);toast('交換した：'+itemDef(s).name);break}
     case'trsend':{const s=getItem(trSel);if(!s||isEquipped(s))break;const f=trFee(s);if(save.coins<f.c||save.mat<f.m)break;let o=null;try{o=JSON.parse(KV.getItem('dotsurv_acc_'+v)||'null')}catch(e){}
       o=o?migrate(o):defSave();const n=Object.assign({},s,{u:o.uid++});o.inv.push(n);try{KV.setItem('dotsurv_acc_'+v,JSON.stringify(o))}catch(e){}save.coins-=f.c;save.mat-=f.m;save.inv=save.inv.filter(x=>x!==s);trSel=null;toast('送った！');break}
     case'lsk':lsK=v;if(lsR===15&&v==='e')lsR=0;break;
     case'lsr':lsR=+v;break;
-    case'achget':case'achall':{let msg=[];for(const x of ACH2){if((a==='achget'&&x.id!==v)||save.ach2[x.id]||achVal(x.k)<x.v)continue;save.ach2[x.id]=1;msg.push(x.n+'：'+giveRew(x.rw))}if(msg.length){sfx('achieve');showResult('実績の報酬',`<div class="ch r6" style="width:420px;text-align:left">${msg.join('<br>')}</div>`,1)}break}
+    case'achget':case'achall':{let msg=[];for(const x of ACH2){if((a==='achget'&&x.id!==v)||save.ach2[x.id]||achVal(x.k)<x.v)continue;save.ach2[x.id]=1;msg.push(x.n+'：'+giveRew(x.rw))}if(msg.length){spCheck();sfx('achieve');showResult('実績の報酬',`<div class="ch r6" style="width:420px;text-align:left">${msg.join('<br>')}</div>`,1)}break}
     case'buybook':{const S=shopDay(),i=+v,id=S.books[i],p=shopPrice(BOOK_PRICE[ENCH[id].t-1]);if(S.bought['b'+i]||save.coins<p)break;save.coins-=p;S.bought['b'+i]=1;save.books[id]=(save.books[id]||0)+1;sfx('coin');toast('「'+ENCH[id].n+'」を買った');break}
     case'buygear':{const S=shopDay(),i=+v,g=S.gear[i],p=gearPrice(g);if(S.bought['g'+i]||save.coins<p)break;save.coins-=p;S.bought['g'+i]=1;const n=addItem(g.k,g.id,g.r,g.q);sfx('gacha',g.r);showResult('購入！',card(n),1);break}
     case'exgacha':{if(save.tickets<1)break;save.tickets--;const id=pick(EXPOOL());const n=addItem('w',id,7);save.st.gacha=(save.st.gacha||0)+1;sfx('gacha',7);gachaFx(14);showResult('特殊ガチャ結果',card(n),1);break}
@@ -3575,6 +3675,13 @@ function fbBox(){let o=$('ovAsk');if(!o){askBox('','',null,()=>{});o=$('ovAsk')}
       o.classList.remove('on');toast(kind==='new'?'ID「'+id+'」を作った！これから自動で保存されます':'ID「'+id+'」のデータを読みこんだ！');askAfter()}
     catch(err){FB.forget();msg(FB.msg(err));o.querySelectorAll('button').forEach(b=>b.disabled=false)}};
   $('fbNew').onclick=go('new');$('fbOld').onclick=go('old');setTimeout(()=>$('fbId').focus(),50)}
+
+// ---- v5.6：チュートリアル（スキップできる） ----
+function showTut(i){const o=$('ovTut');if(!o)return;if(i>=TUT.length){tutEnd();return}const t=TUT[i];
+  o.innerHTML=`<div class="tbox"><div class="row"><img src="${url(t[2],'#ffd040',5)}" alt="" style="width:64px;image-rendering:pixelated"><h2>${t[0]}</h2></div><p>${t[1]}</p><p class="help">${i+1} / ${TUT.length}</p>
+  <div class="row" style="justify-content:space-between">${i>0?`<button class="btn" data-a="tut" data-v="${i-1}">← もどる</button>`:'<span></span>'}<button class="btn" data-a="tutskip">スキップ</button><button class="btn g" data-a="tut" data-v="${i+1}">${i+1<TUT.length?'つぎへ →':'はじめる！'}</button></div></div>`;
+  o.classList.add('on')}
+function tutEnd(){const o=$('ovTut');if(o)o.classList.remove('on');if(!save.tut){save.tut=1;persist();dailyLoginCheck()}}
 
 // ============================================================
 // オンライン部屋（v5.1）
@@ -3684,12 +3791,13 @@ function netLoop(){
   const gm=NET.gm;
   if(gm&&gm.on&&gm.ep!==NET.myEp&&NET.auto&&!netInGame()&&!(MG&&!MG.done)&&!travelOn&&loginDone&&!(G&&G.state==='play'))netEnter(gm);
   // 自分の状態を送る
-  const st=netInGame()?'play':MG&&MG.net?'mini':'room';const p={st,ch:save.char};
+  const st=netInGame()?'play':MG&&MG.net?'mini':'room';const p={st,ch:save.char,al:save.alv};
   if(netInGame()){const P=G.p;p.x=Math.round(P.x);p.y=Math.round(P.y);p.hp=Math.round(100*Math.max(0,P.hp)/G.S.maxhp);p.sc=netMyScore();p.si=G.si;p.w=G.wave;p.lv=G.lvl;
     if(G.netDuel){const dm={};for(const k in NET.dm)dm[k]=Math.round(NET.dm[k]*10)/10;p.dm=dm;p.ko=Object.assign({},NET.ko)}}
   if(MG&&MG.net){p.ms=Math.round(MG.score||0);p.md=MG.done?1:0}
   netPres(p);
   if(netInGame())netGameTick();
+  trTick();
 }
 function netMyScore(){if(!G||!G.vs){return G?G.kills:0}const id=G.vs.m.id;if(id==='kills')return G.vsK||0;if(id==='surv')return Math.floor((G.vs.outT||G.time)/60);if(id==='duel')return netKO(NET.myId);return Math.round(G.vs.sc)}
 function netKO(pid){let n=0;for(const p of NET.peers){const k=p.presence&&p.presence.ko;if(k&&typeof k==='object'&&+k[pid]>0)n+=Math.min(999,+k[pid])}return n}
@@ -3778,6 +3886,53 @@ function netClick(a,v,el){
     case'netsay':{if(v)netSay(v);else{const i=$('netSay');if(i){netSay(i.value);i.value=''}}return false}
   }
 }
+
+// ============================================================
+// v5.6：部屋の人と武器・防具を交換する
+//  ・自分の状態（presence）に tr={to:相手, my:出す品, id:番号, ok:同意の印} をのせるだけ。
+//  ・両方が「この組み合わせでOK」を出したら、それぞれの端末で入れかえる（片方が先に終わっていてもOK）。
+//  ・受け取った品はおかしな値がないか必ず調べる（チート品・装備中は出せない）。
+// ============================================================
+const TRN={sel:null,to:'',done:{},sig:''};
+function trClean(o){if(!o||typeof o!=='object')return null;const k=o.k==='w'?'w':o.k==='e'?'e':null;if(!k)return null;
+  const id=Math.floor(+o.id);if(!(id>=0)||!(k==='w'?WEAPONS[id]:EQUIPS[id]))return null;const r=Math.floor(+o.r);if(r===8||!RAR[r]||RK(r)<0)return null;
+  const it={k,id,r,lv:clamp(Math.floor(+o.lv)||1,1,999),q:clamp(+o.q||1,.5,2)};
+  if(Array.isArray(o.en))it.en=o.en.map(Number).filter(x=>ENCH[x]).slice(0,3);if(o.ev)it.ev=1;return it}
+const trPack=it=>({k:it.k,id:it.id,r:it.r,lv:it.lv,q:it.q,en:it.en?it.en.slice(0,3):undefined,ev:it.ev?1:undefined,u:it.u});
+function trPeers(){return NET.room?NET.peers.filter(p=>!p.sameTab&&p.presence&&p.presence.jt):[]}
+function trMine(){const me=netMe();return me&&me.presence&&me.presence.tr||null}
+function trOffer(u,to){const it=getItem(u);if(!it||isEquipped(it)||it.r===8){toast('その品は出せません');return}
+  netPres({tr:{to,my:trPack(it),id:Math.random().toString(36).slice(2,10),ok:''}});setTimeout(()=>{netGotPeers();renderHome()},120)}
+function trCancel(){netPres({tr:null});setTimeout(renderHome,120)}
+function trOk(){const m=trMine();if(!m||!m.my)return;const p=NET.peers.find(x=>x.peer===m.to),t=p&&p.presence&&p.presence.tr;if(!t||t.to!==NET.myId||!t.my)return;
+  netPres({tr:Object.assign({},m,{ok:m.id+':'+t.id})})}
+function trTick(){
+  if(!NET.room)return;const m=trMine();
+  // 画面の書きかえ（交換タブを見ているとき、相手の状態が変わったら）
+  const sig=JSON.stringify(trPeers().map(p=>p.presence.tr||0))+JSON.stringify(m||0);
+  if(sig!==TRN.sig){TRN.sig=sig;if(typeof tab!=='undefined'&&tab==='trade'&&$('home').style.display!=='none'&&!netInGame())renderHome()}
+  if(!m||!m.ok||!m.my)return;const p=NET.peers.find(x=>x.peer===m.to),t=p&&p.presence&&p.presence.tr;if(!t)return;
+  const key=m.id+':'+t.id;if(m.ok!==key||TRN.done[key])return;
+  if(!(t.ok===t.id+':'+m.id||t.done===t.id+':'+m.id))return;
+  // 入れかえる
+  const mine=save.inv.find(x=>x.u===m.my.u),got=trClean(t.my);TRN.done[key]=1;
+  if(!mine||isEquipped(mine)||!got){netPres({tr:null});toast('交換できませんでした（品物が見つからない）');return}
+  save.inv=save.inv.filter(x=>x!==mine);const n=addItem(got.k,got.id,got.r,got.q);n.lv=got.lv;if(got.en&&got.en.length)n.en=got.en;if(got.ev)n.ev=1;save.st.items=Math.max(0,(save.st.items||1)-1);
+  save.st.trade=(save.st.trade||0)+1;persist();sfx('gacha',RK(n.r));
+  netPres({tr:{id:m.id,done:key}});TRN.sel=null;
+  showResult('交換成功！',card(n),1);renderHome()}
+function trHTML(){
+  if(!NET.room)return`<div class="sec"><h2>ほかの人と交換</h2><p class="help">「オンライン」タブで部屋を作る（入る）と、同じ部屋の人と武器・防具を交換できます。</p></div>`;
+  const m=trMine(),ps=trPeers(),nm=p=>netEsc(netStr(p.presence.nm,10));
+  const itDesc=o=>{const c=trClean(o);if(!c)return'？';const d=c.k==='w'?WEAPONS[c.id]:EQUIPS[c.id];return`<img src="${url(d.icon,d.col,3)}" alt="" style="width:36px;image-rendering:pixelated"> <b>${netEsc(d.name)}</b> ${rtag(c.r)} Lv${c.lv}${c.en&&c.en.length?'・エンチャント'+c.en.length:''}`};
+  const incoming=ps.filter(p=>p.presence.tr&&p.presence.tr.to===NET.myId&&p.presence.tr.my);
+  let h=`<div class="sec" style="background:#eef6ff"><h2>部屋の人と交換（部屋：${netEsc(NET.rdisp)}）</h2><p class="help">1）下の所持品から出す品を選ぶ → 2）交換したい人の「この人に出す」を押す → 3）相手も自分に品を出したら、両方が「OKして交換」を押すと入れかわる。</p>`;
+  if(incoming.length)h+=`<h3>あなたに品を出している人</h3>${incoming.map(p=>`<div class="row">${nm(p)}さん：${itDesc(p.presence.tr.my)}${p.presence.tr.ok?' <span style="color:#208040">（OK済み）</span>':''}</div>`).join('')}`;
+  if(m&&m.my){const p=ps.find(x=>x.peer===m.to),t=p&&p.presence.tr;const back=t&&t.to===NET.myId&&t.my;
+    h+=`<h3>交換中</h3><div class="row">あなたが出す：${itDesc(m.my)}</div><div class="row">${p?nm(p):'（いない）'}さんから：${back?itDesc(t.my):'<span class="help">相手が品を出すのを待っています…</span>'}</div>
+    <div class="row"><button class="btn r" data-a="trok" ${back&&!m.ok?'':'disabled'}>${m.ok?'OK済み（相手を待っています）':'OKして交換'}</button><button class="btn" data-a="trcancel">やめる</button></div>`}
+  else{const sel=getItem(TRN.sel);h+=`<p>出す品：${sel?card(sel):'<span class="help">まだ選んでいない（下の所持品をタップ）</span>'}</p>`+(ps.length?`<div class="row" style="flex-wrap:wrap">${ps.map(p=>`<button class="btn g" data-a="troffer" data-v="${p.peer}" ${sel?'':'disabled'}>${nm(p)}さんに出す</button>`).join('')}</div>`:'<p class="help">部屋にほかの人がいません。</p>')}
+  return h+'</div>'}
 
 
 // ================= ホーム画面 =================
@@ -3885,7 +4040,7 @@ function hEquip(){
   const sv=[...sellSel].map(getItem).filter(Boolean).reduce((a,it)=>a+sellVal(it),0);
   return`<div class="sec"><h2>装備中</h2><div class="slots">${slot('武器',w,'w')}${SLOTS.map(s=>slot(s.n,getItem(save.eq[s.k]),s.k)).join('')}</div>${det}${setB}</div>
   <div class="sec"><h2>所持品（${save.inv.length}）</h2><div class="row" style="margin-bottom:10px">${fl.map(f=>`<button class="btn${filt===f[0]?' g':''}" data-a="filt" data-v="${f[0]}">${f[1]}</button>`).join('')}</div>
-  <div class="row" style="margin-bottom:10px"><button class="btn${sellMode?' r':''}" data-a="sellmode">${sellMode?'選択売却モード：ON':'選択して一括売却'}</button>${sellMode?`<span>${sellSel.size}個選択（+${fmt(sv)}）</span><button class="btn r" data-a="sellsel" ${sellSel.size?'':'disabled'}>選択したものを売却</button><button class="btn" data-a="selall">C・Rを全選択</button><button class="btn" data-a="selnone">選択解除</button>`:''}</div>
+  <div class="row" style="margin-bottom:10px"><button class="btn${sellMode?' r':''}" data-a="sellmode">${sellMode?'選択売却モード：ON':'選択して一括売却'}</button>${sellMode?`<span>${sellSel.size}個選択（+${fmt(sv)}）</span><button class="btn r" data-a="sellsel" ${sellSel.size?'':'disabled'}>選択したものを売却</button><span class="help">ランクごとに全選択：</span>${RORD.filter(r=>r!==16&&save.inv.some(x=>x.r===r)).map(r=>`<button class="btn" style="min-height:30px;padding:0 8px" data-a="selrk" data-v="${r}">${rtag(r)}</button>`).join('')}<button class="btn" data-a="selnone">選択解除</button>`:''}</div>
   <div class="grid">${list.map(it=>card(it,!sellMode&&it.u===selU,sellMode&&sellSel.has(it.u))).join('')||'<p class="help">なし</p>'}</div></div>`;
 }
 const craftCost=r=>({c:[80,400,2000,9000,40000,200000][r],m:[1,3,8,20,50,150][r]});
@@ -3912,7 +4067,9 @@ function hShop0(){
   <div class="sec"><h2>特殊武器</h2><p class="help">1〜0の数字キーに割り当てて、戦闘中に発動する（クールタイムあり）。敵に当てるほど成長し、最大Lv100まで強くなる。</p>
   <div class="chars" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))">${SWEP.map(w=>{const s=save.sw[w.id];const need=s?20+s.lv*8:1;return`<div class="ch r${s?6:4}" style="text-align:left"><div class="row"><img src="${url(w.icon,w.col,4)}" alt="" style="width:48px;height:48px"><div><b style="font-size:15px">${w.n}</b><br>${s?'Lv '+s.lv+(s.lv<100?' <span class="lv">('+s.xp+'/'+need+')</span>':' MAX'):fmt(w.price)+'コイン'}</div></div><p class="help" style="font-size:12px">${w.d}<br>クールタイム ${Math.round(w.cd/60)}秒 ／ ${w.g}</p>${s?keysOpt(w.id):`<button class="btn g" data-a="buysw" data-v="${w.id}" ${save.coins<w.price?'disabled':''}>購入</button>`}</div>`}).join('')}</div></div>`;
 }
-function treeOk(n){return!n.req||n.req.every(r=>TR(r)>0)}
+/* v5.6：上級ツリーは、基本ツリーをすべて最大まで上げてから */
+const basicDone=()=>TREE.every(n=>n.b>=5||TR(n.id)>=n.max);
+function treeOk(n){if(n.b>=5&&!basicDone())return false;return!n.req||n.req.every(r=>TR(r)>0)}
 let treePage=0;
 function hTree(){
   const TP=TREE.filter(n=>(n.b>=5)===(treePage===1));
@@ -3922,7 +4079,7 @@ function hTree(){
   const spent=TREE.reduce((a,n)=>a+TR(n.id)*n.c,0),total=TREE.reduce((a,n)=>a+n.max*n.c,0),lc=lvCost(save.alv);
   return`<div class="sec"><h2>冒険者スキルツリー</h2><p class="help">敵を倒すと冒険者レベルが上がる（レベル上限なし・負けても消えない）。1レベルごとに1ポイント、10の倍数のレベルではさらに+2。線でつながった前のノードを1以上にすると解放。<br>所持ポイント：<b style="color:#e0306a;font-size:20px">${save.pts}</b>　使用 ${spent} / 全開放 ${total}　<button class="btn" data-a="treset" style="min-height:34px">振り直す</button></p>
   <div class="row" style="margin-top:6px"><span>称号「${titleOf(save.alv)}」 Lv${save.alv}${save.alv<MAXLV?'　次の称号：Lv'+(Math.floor(save.alv/10)+1)*10+'「'+titleOf((Math.floor(save.alv/10)+1)*10)+'」':''}</span><button class="btn g" data-a="buylv" ${save.alv>=MAXLV||save.coins<lc?'disabled':''}>コインでレベルアップ（${fmt(lc)}）</button></div></div>
-  <div class="row" style="margin:6px 0"><button class="btn${treePage===0?' g':''}" data-a="tpage" data-v="0">基本ツリー</button><button class="btn${treePage===1?' g':''}" data-a="tpage" data-v="1">上級ツリー（元素・極意・財宝・覇道・無限）</button><span class="help">「無限」の列は最大999まで振れる＝ポイントの使い道が尽きない</span></div><div class="tree"><svg>${lines}</svg>${TREEB.slice(treePage*5,treePage*5+5).map((t,i)=>`<div class="br" style="left:${i*BW+BW/2}px">${t}</div>`).join('')}${nodes}</div>`;
+  <div class="row" style="margin:6px 0"><button class="btn${treePage===0?' g':''}" data-a="tpage" data-v="0">基本ツリー</button><button class="btn${treePage===1?' g':''}" data-a="tpage" data-v="1">${basicDone()?'':'🔒 '}上級ツリー（元素・極意・財宝・覇道・無限）</button>${basicDone()?'':`<span class="help" style="color:#c04000">上級ツリーは、基本ツリーをすべて最大にすると解放（いま ${TREE.filter(n=>n.b<5&&TR(n.id)>=n.max).length} / ${TREE.filter(n=>n.b<5).length}）</span>`}<span class="help">「無限」の列は最大999まで振れる＝ポイントの使い道が尽きない</span></div><div class="tree"><svg>${lines}</svg>${TREEB.slice(treePage*5,treePage*5+5).map((t,i)=>`<div class="br" style="left:${i*BW+BW/2}px">${t}</div>`).join('')}${nodes}</div>`;
 }
 function hSkill(){
   const s=skSel?SK[skSel]:null;
@@ -3965,7 +4122,7 @@ function rewDesc(r){return[r.coin?fmt(r.coin)+'コイン':'',r.mat?'魔石'+r.ma
 function hRew(){const m=save.play/60;const nx=PLAYREW.find(r=>m<r.m);
   return`<div class="sec"><h2>プレイ時間報酬</h2><p class="help">戦闘中のプレイ時間がたまると報酬がもらえる。現在 <b>${Math.floor(m)}分</b>${nx?`（次は${nx.m}分）`:''}</p><div class="pbar"><i style="width:${nx?Math.min(100,m/nx.m*100):100}%"></i></div>
   <div class="rew">${PLAYREW.map((r,i)=>{const got=save.claimed[i],ok=m>=r.m;return`<div class="rw${got?' got':''}">${r.w!==undefined?`<img src="${url(WEAPONS[r.w].icon,WEAPONS[r.w].col)}" alt="" style="width:40px;image-rendering:pixelated">`:r.ch?`<img src="${charIcon(CHARS[18])}" alt="" style="width:40px;image-rendering:pixelated">`:`<img src="${r.coin?coinU():matU()}" alt="" style="width:32px;image-rendering:pixelated">`}<div><b>${r.m}分</b></div><div>${rewDesc(r)}</div><button class="btn${ok&&!got?' g':''}" data-a="claim" data-v="${i}" ${!ok||got?'disabled':''}>${got?'受取済み':ok?'受け取る':'未達成'}</button></div>`}).join('')}</div></div>
-  <div class="sec"><h2>隠し実績</h2><p class="help">条件はひみつ。達成すると、GRを超える<span class="t7" style="color:#10a090">EX武器</span>が手に入る。</p><div class="rew">${ACH.map(a=>{const ok=save.ach[a.id];return`<div class="rw${ok?'':' got'}" style="${ok?'background:#e8fffb':''}"><img src="${ok?url(WEAPONS[a.w].icon,WEAPONS[a.w].col):url('ring','#4a3a68')}" alt="" style="width:40px;image-rendering:pixelated"><div><b>${ok?a.n:'？？？'}</b></div><div class="help" style="font-size:12px">${ok?a.d+'<br>→ '+WEAPONS[a.w].name:'ヒント：'+a.hint}</div></div>`}).join('')}</div></div>`}
+  <div class="sec"><h2>隠し実績</h2><p class="help">条件はひみつ。達成すると、GRを超える<span class="t7" style="color:#10a090">EX武器</span>が手に入る。金色の3つは最難関で、EXよりさらに上の<span class="t16">SPEX</span>（武器・防具・チャーム）がもらえる。</p><div class="rew">${ACH.map(a=>{const ok=save.ach[a.id],sp=a.sp,rn=sp==='w'?WEAPONS[WSPEX].name:sp==='a'?'神域の防具5部位':sp==='c'?CH_SP[CH_SP_N][0]:WEAPONS[a.w].name,ic=sp==='w'?url(WEAPONS[WSPEX].icon,'#ffd700'):sp==='a'?url('armor','#ffd700'):sp==='c'?url('charm','#ffd700'):url(WEAPONS[a.w].icon,WEAPONS[a.w].col);return`<div class="rw${ok?'':' got'}" style="${ok?'background:#e8fffb':''}${sp?';border:3px solid #ffd700':''}"><img src="${ok?ic:url('ring',sp?'#c0a000':'#4a3a68')}" alt="" style="width:40px;image-rendering:pixelated"><div><b>${sp?'<span class="t16">SPEX</span> ':''}${ok?a.n:'？？？'}</b></div><div class="help" style="font-size:12px">${ok?a.d+'<br>→ '+rn:'ヒント：'+a.hint}</div></div>`}).join('')}</div></div>`}
 function hStory(){
   return`<div class="sec"><h2>これまでの物語</h2><p class="help">ステージをクリアするごとに物語が進む。</p><div class="rew">${STORY.map((s,i)=>{const ok=i<=save.story;return`<div class="rw${ok?'':' got'}"><b>${ok?s.t:'？？？'}</b><p class="help" style="font-size:12px;min-height:3em">${ok?s.p[0].slice(0,30)+'…':(i===0?'':'ステージ'+(i<=5?i:(i-5)*10)+'をクリアで解放')}</p><button class="btn${ok?' g':''}" data-a="story" data-v="${i}" ${ok?'':'disabled'}>読む</button></div>`}).join('')}</div></div>`}
 function hCheat(){
@@ -4036,11 +4193,12 @@ document.addEventListener('click',e=>{
     case'sel':if(sellMode){const x=getItem(+v);if(x&&!isEquipped(x)){sellSel.has(+v)?sellSel.delete(+v):sellSel.add(+v)}break}selU=+v;if(tab!=='equip'){tab='equip';$('ovGa').classList.remove('on')}break;
     case'sellmode':sellMode=!sellMode;sellSel.clear();break;
     case'selall':save.inv.forEach(x=>{if(x.r<=1&&!isEquipped(x)&&!(x.en&&x.en.length))sellSel.add(x.u)});break;
+    case'selrk':{const r=+v,its=save.inv.filter(x=>x.r===r&&!isEquipped(x)&&!(x.en&&x.en.length));const all=its.length&&its.every(x=>sellSel.has(x.u));its.forEach(x=>all?sellSel.delete(x.u):sellSel.add(x.u));toast(RAR[r].n+'：'+(all?'選択を解除':its.length+'個を選択')+'（装備中・エンチャント付きは選ばない）');break}
     case'selnone':sellSel.clear();break;
-    case'sellsel':{let g=0,n=0;save.inv=save.inv.filter(x=>{if(sellSel.has(x.u)&&!isEquipped(x)){g+=sellVal(x);n++;return false}return true});save.coins+=g;sellSel.clear();toast(n+'個売却して '+fmt(g)+' コイン');break}
+    case'sellsel':{let g=0,n=0;save.inv=save.inv.filter(x=>{if(sellSel.has(x.u)&&!isEquipped(x)&&x.r!==16){g+=sellVal(x);n++;return false}return true});save.coins+=g;save.st.sold=(save.st.sold||0)+n;sellSel.clear();toast(n+'個売却して '+fmt(g)+' コイン');break}
     case'equip':if(it){if(it.k==='w')save.eqW=it.u;else save.eq[EQUIPS[it.id].slot]=it.u;toast(itemDef(it).name+' を装備した')}break;
     case'up':if(it&&save.coins>=upCost(it)&&it.lv<50){save.coins-=upCost(it);it.lv++;if(checkEvo(it)){toast('★進化！「'+wDef(it).name+'」になった！');sfx('evolve')}else toast('強化成功！ Lv'+it.lv)}break;
-    case'sell':if(it&&!isEquipped(it)){save.coins+=sellVal(it);save.inv=save.inv.filter(x=>x!==it);selU=null;toast('売却した')}break;
+    case'sell':if(it&&!isEquipped(it)&&it.r!==16){save.coins+=sellVal(it);save.inv=save.inv.filter(x=>x!==it);selU=null;save.st.sold=(save.st.sold||0)+1;toast('売却した')}else if(it&&it.r===16)toast('SPEXは売れません');break;
     case'cslot':craftSlot=v;break;case'crar':craftR=+v;break;case'mk':mergeK=v;break;case'mr':mergeR=+v;break;
     case'craft':{const cc=craftCost(craftR);if(save.coins<cc.c||save.mat<cc.m)break;save.coins-=cc.c;save.mat-=cc.m;
       const ids=EQUIPS.filter(x=>x.slot===craftSlot&&x.tier<=craftR).map(x=>x.id);const n=addItem('e',pick(ids),craftR);sfx('gacha',craftR);showResult('作成成功！',card(n),1);break}
@@ -4086,7 +4244,7 @@ function loop(now){acc+=Math.min(100,now-last);last=now;
 function updMode(){const b=$('tmode');if(b)b.textContent='操作モード：'+(isMob()?'モバイル（タッチ）':'PC（キーボード）')+'　［切替］';$('tpress').textContent=isMob()?'タップでスタート':'クリック または スペースキーでスタート'}
 function boot(d){if(d&&d.save)save=migrate(d.save);updMode();checkRot();requestAnimationFrame(loop)}
 hot?.ready?hot.ready(boot):boot(hot?.data);
-window.__T={get G(){return G},get save(){return save},loginGo,v5:{net:()=>NET,netGo:id=>netStartGame(id,netSi),netLoop,vsScores,miniTap,MG:()=>MG,openKey,makeCharm,dgnFloor,vsFinish,evtNow,miniStart,miniEnd,miniClose,openInv,closeInv,accSwitch,giveRew,ensureDaily,shopDay,progSi},startRun,update,draw,choose,keys,hurt,goHome,leaveTitle,renderHome,tick,useSW,storyClose,closeAd,recalc,addItem,checkEvo,wDef,DATA:{MONS,MDESC,PETS,SUBS2,MAINS,SKILLS,WEAPONS}};
+window.__T={get G(){return G},get save(){return save},loginGo,v5:{net:()=>NET,netGo:id=>netStartGame(id,netSi),netLoop,vsScores,miniTap,MG:()=>MG,openKey,makeCharm,dgnFloor,vsFinish,evtNow,miniStart,miniEnd,miniClose,openInv,closeInv,accSwitch,giveRew,ensureDaily,shopDay,progSi,v56:()=>({TRN,trTick,achVal,ACH2,ACH,GACHA,ENLV,CH_NORM,CH_RARE,CH_SP,CH_SP_N,WSPEX,ESPEX,WEX2,basicDone,treeOk,TREE,spCheck,evtLv,doGacha,migrate,defSave,makeSpexCharm,v5Bonus,showTut,EQUIPS,RAR,SUBS3})},startRun,update,draw,choose,keys,hurt,goHome,leaveTitle,renderHome,tick,useSW,storyClose,closeAd,recalc,addItem,checkEvo,wDef,DATA:{MONS,MDESC,PETS,SUBS2,MAINS,SKILLS,WEAPONS}};
 KV.boot();// claude.ai ならクラウド保存を読みこむ
 // 戦闘中も30秒ごとにデイリーの進み具合を保存（アプリを閉じても消えないように）
 setInterval(()=>{if(G&&G.state==='play'){dqLive();persist()}},30000);
