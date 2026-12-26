@@ -1520,6 +1520,11 @@ const SKORD=(()=>{const m=SKILLS.filter(s=>s.main),u=SKILLS.filter(s=>!s.main),o
   while(i<m.length||j<u.length){if(i<m.length)o.push(m[i++]);if(j<u.length)o.push(u[j++]);if(j<u.length)o.push(u[j++])}return o.map(s=>s.id)})();
 const SK_START=40,SK_PER=4;
 
+// ---- v6.2：特殊武器（武器の所持品で sp のもの：時剣クロノス・永劫の弓・刻の杖）を持ち物（ホットバー）に入れて、
+//      ふだんの武器とは別に撃てるようにする。持っていると自動で使えるようになる（買えない）。id は 'w'+武器番号 ----
+const SWW=WEAPONS.map((w,i)=>w.sp?i:-1).filter(i=>i>=0);
+for(const i of SWW){const w=WEAPONS[i];SWEP.push({id:'w'+i,n:w.name,price:0,wi:i,cd:480,icon:w.icon,col:w.col,d:'持っている「'+w.name+'」の攻撃を、ふだんの武器とは別に8連続で撃つ（いちばん強い1本の攻撃力を使う）',g:'当てるほど攻撃力UP'})}
+
 
 // ================= セーブ =================
 const SKEY='dotsurv_save_v1';
@@ -1676,7 +1681,7 @@ addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
 
 // ================= 戦闘 =================
 let G=null;const cam={x:0,y:0};
-function startRun(stage,mode,opt){
+function startRun(stage,mode,opt){swSync();
   const b=baseStats();const w=getItem(save.eqW)||save.inv.find(i=>i.k==='w');
   const ch=charById(save.char);
   G={si:stage,endless:stage===NST&&!mode,mode:mode||null,opt:opt||{},wave:0,kills:0,coins:0,mats:0,xp:0,lvl:1,need:Math.floor(8*b.xpneed),pending:0,sk:{},base:b,S:null,
@@ -2130,6 +2135,16 @@ function dbgGift(){if(!save||save.dbgGift||save.name!=='からあげ屋さん')r
 const skOpenN=()=>Math.min(SKORD.length,SK_START+SK_PER*save.clear.filter(Boolean).length);
 const skOpen=id=>{const i=SKORD.indexOf(id);return i<0||i<skOpenN()};
 const skOpenAt=id=>{const i=SKORD.indexOf(id);return i<SK_START?0:Math.ceil((i+1-SK_START)/SK_PER)};
+
+/* v6.2：特殊武器（武器）を持っていれば持ち物で使える。手放したらレベルを預けて使えなくする */
+function swSync(){save.swW=save.swW||{};for(const i of SWW){const id='w'+i,own=save.inv.some(it=>it.k==='w'&&it.id===i);
+  if(own&&!save.sw[id]){save.sw[id]=save.swW[id]||{lv:1,xp:0};delete save.swW[id];const free=['1','2','3','4','5','6','7','8','9','0'].find(k=>!save.swKeys[k]);if(free&&!Object.values(save.swKeys).includes(id))save.swKeys[free]=id}
+  else if(!own&&save.sw[id]){save.swW[id]=save.sw[id];delete save.sw[id]}}hotAuto()}
+function swBestItem(i){let b=null;for(const it of save.inv)if(it.k==='w'&&it.id===i&&(!b||weapDmg(it)>weapDmg(b)))b=it;return b}
+function useSWW(id,lv){const i=+id.slice(1),it=swBestItem(i);if(!it)return;const d=wDef(it),dm=weapDmg(it),g=1+.05*(lv-1);
+  const shot=()=>{if(!G||G.state!=='play')return;const w0=G.w,p0=G.power,cd0=G.cd;G.w={it,d,dmg:dm};G.power=dm*G.S.atk*G.S.dmg*g;const k0=keys[' '];keys[' ']=true;
+    try{fireMain()}finally{keys[' ']=k0;G.w=w0;G.power=p0;G.cd=cd0}swHit(id)};
+  for(let k=0;k<8;k++)G.later.push({t:1+k*8,f:shot})}
 
 
 // ---- メインスキル30種（自動攻撃）----
@@ -2712,6 +2727,7 @@ function v5Update(){
 
 // ---- 特殊武器（追加12種） ----
 function useSW2(id,P,lv,pw,g,t,a,o){
+  if(id[0]==='w'&&SWEP.find(w=>w.id===id&&w.wi!==undefined)){useSWW(id,lv);return}
   switch(id){
     case'saber':G.sabers={t:360,n:16+Math.floor(lv/10)};sfx('magic');break;
     case'quake':G.shake=40;G.flash=10;sfx('nuke');for(const e of G.enemies)if(alive(e)&&Math.abs(e.x-P.x)<560&&Math.abs(e.y-P.y)<380)hurt(e,pw*8*g,{kb:120,slow:120,sw:id});for(let i=0;i<10;i++)decal(P.x+rnd(-400,400),P.y+rnd(-300,300),60,'crater');break;
@@ -4079,7 +4095,7 @@ function drawHero(){
 function renderRes(){const need=axpNeed(save.alv);
   $('res').innerHTML=`<span title="称号">「${titleOf(save.alv)}」 Lv ${save.alv}${save.alv<MAXLV?` <span class="axp"><i style="width:${Math.min(100,save.axp/need*100)}%"></i></span>`:''}${save.pts?` <b style="color:#e0306a">P${save.pts}</b>`:''}</span><span><img src="${coinU()}" alt="">${fmt(save.coins)}</span><span><img src="${matU()}" alt="">${fmt(save.mat)}</span>`}
 const rewReady=()=>PLAYREW.some((r,i)=>!save.claimed[i]&&save.play/60>=r.m);
-function renderHome(){dbgGift();if(save.gPend&&!NET.room)gfCancel();
+function renderHome(){dbgGift();swSync();if(save.gPend&&!NET.room)gfCancel();
   renderRes();drawHero();
   const tabs=[['play','出撃'],['net','オンライン'],['dgn','ダンジョン'],['vs','対戦・協力'],['event','イベント'+(evtNow().ev&&!evtDone()?'!':'')],['daily','デイリー'],['gacha','ガチャ'],['char','キャラ'],['equip','装備'],['ench','エンチャント'],['charm','チャーム'],['key','宝物庫'],['craft','作成'],['trade','交換'],['pet','ペット'],['shop','ショップ'],['tree','ツリー'],['skill','スキル'],['list','武器防具一覧'],['dex','図鑑'],['ach','実績'],['rew','報酬'],['mini','ミニゲーム'],['story','物語'],['acc','アカウント']];if(save.cleared)tabs.push(['cheat','チート']);
   $('nav').innerHTML=tabs.map(t=>`<button class="${tab===t[0]?'on':''}" data-a="tab" data-v="${t[0]}">${t[1]}${(t[0]==='tree'&&save.pts)||(t[0]==='rew'&&rewReady())||(t[0]==='ach'&&achReady())||(t[0]==='daily'&&dailyReady())||(t[0]==='key'&&save.keys>0)?'<span class="dot"></span>':''}</button>`).join('');
@@ -4198,7 +4214,7 @@ function hShop0(){
   const keysOpt=id=>`<select data-sw="${id}" class="btn" style="min-height:36px;padding:2px 6px"><option value="">キー割当なし</option>${['1','2','3','4','5','6','7','8','9','0'].map(k=>`<option value="${k}" ${save.swKeys[k]===id?'selected':''}>${k}キー${save.swKeys[k]&&save.swKeys[k]!==id?'（'+SWEP.find(w=>w.id===save.swKeys[k]).n+'）':''}</option>`).join('')}</select>`;
   return`<div class="sec"><h2>アイテム</h2><div class="row"><img src="${url('potion','#ff4060',4)}" alt="" style="width:48px;image-rendering:pixelated"><div style="flex:1"><b>回復薬</b>（所持 ${save.potions}個）<p class="help">戦闘中にQキーでいつでも使える。HPを50%回復。クールタイム30秒。</p></div><button class="btn g" data-a="buypot" data-v="1" ${save.coins<POTION.price?'disabled':''}>1個 ${fmt(POTION.price)}</button><button class="btn g" data-a="buypot" data-v="10" ${save.coins<POTION.price*10?'disabled':''}>10個 ${fmt(POTION.price*10)}</button></div></div>
   <div class="sec"><h2>特殊武器</h2><p class="help">1〜0の数字キーに割り当てて、戦闘中に発動する（クールタイムあり）。敵に当てるほど成長し、最大Lv100まで強くなる。</p>
-  <div class="chars" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))">${SWEP.map(w=>{const s=save.sw[w.id];const need=s?20+s.lv*8:1;return`<div class="ch r${s?6:4}" style="text-align:left"><div class="row"><img src="${url(w.icon,w.col,4)}" alt="" style="width:48px;height:48px"><div><b style="font-size:15px">${w.n}</b><br>${s?'Lv '+s.lv+(s.lv<100?' <span class="lv">('+s.xp+'/'+need+')</span>':' MAX'):fmt(w.price)+'コイン'}</div></div><p class="help" style="font-size:12px">${w.d}<br>クールタイム ${Math.round(w.cd/60)}秒 ／ ${w.g}</p>${s?keysOpt(w.id):`<button class="btn g" data-a="buysw" data-v="${w.id}" ${save.coins<w.price?'disabled':''}>購入</button>`}</div>`}).join('')}</div></div>`;
+  <div class="chars" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))">${SWEP.map(w=>{const s=save.sw[w.id];const need=s?20+s.lv*8:1;return`<div class="ch r${s?6:4}" style="text-align:left"><div class="row"><img src="${url(w.icon,w.col,4)}" alt="" style="width:48px;height:48px"><div><b style="font-size:15px">${w.n}</b><br>${s?'Lv '+s.lv+(s.lv<100?' <span class="lv">('+s.xp+'/'+need+')</span>':' MAX'):w.wi!==undefined?'非売品':fmt(w.price)+'コイン'}</div></div><p class="help" style="font-size:12px">${w.d}<br>クールタイム ${Math.round(w.cd/60)}秒 ／ ${w.g}</p>${s?keysOpt(w.id):w.wi!==undefined?'<p class="help" style="color:#a03080">武器「'+w.n+'」を手に入れると使えるようになる（買えない）</p>':`<button class="btn g" data-a="buysw" data-v="${w.id}" ${save.coins<w.price?'disabled':''}>購入</button>`}</div>`}).join('')}</div></div>`;
 }
 /* v5.6：上級ツリーは、基本ツリーをすべて最大まで上げてから */
 const basicDone=()=>TREE.every(n=>n.b>=5||TR(n.id)>=n.max);
@@ -4365,7 +4381,7 @@ document.addEventListener('click',e=>{
     case'petup':{const p=PETS.find(x=>x.id===v),c=Math.floor(p.price*.4*save.pets[v]);if(save.coins>=c){save.coins-=c;save.pets[v]++}break}
     case'petsel':save.pet=save.pet===v?null:v;break;
     case'buypot':{const n=+v,c=POTION.price*n;if(save.coins>=c){save.coins-=c;save.potions+=n;toast('回復薬を'+n+'個購入')}break}
-    case'buysw':{const w=SWEP.find(x=>x.id===v);if(save.coins>=w.price&&!save.sw[v]){save.coins-=w.price;save.sw[v]={lv:1,xp:0};const free=['1','2','3','4','5','6','7','8','9','0'].find(k=>!save.swKeys[k]);if(free)save.swKeys[free]=v;sfx('gacha',5);toast(w.n+' を購入！'+(free?free+'キーに割り当てた':''))}break}
+    case'buysw':{const w=SWEP.find(x=>x.id===v);if(!w||w.wi!==undefined)break;if(save.coins>=w.price&&!save.sw[v]){save.coins-=w.price;save.sw[v]={lv:1,xp:0};const free=['1','2','3','4','5','6','7','8','9','0'].find(k=>!save.swKeys[k]);if(free)save.swKeys[free]=v;sfx('gacha',5);toast(w.n+' を購入！'+(free?free+'キーに割り当てた':''))}break}
     case'csel':save.char=v;toast(charById(v).name+' を使う');break;
     case'cup':{const c=charById(v),lv=save.chars[v],cost=cUpCost(c,lv);if(lv<CHAR_MAXLV&&save.coins>=cost){save.coins-=cost;save.chars[v]++;toast(c.name+' Lv'+save.chars[v])}break}
     case'tnode':{const n=TREE.find(t=>t.id===v),l=TR(v);if(!n)break;if(l>=n.max)toast('「'+n.n+'」は最大です');else if(n.b>=5&&!basicDone())toast('上級ツリーは、基本ツリーをすべて最大にすると解放されます');else if(!treeOk(n))toast('線でつながった前のノードを先に1以上にしてください');else if(save.pts<n.c)toast('ポイントが足りません（必要 '+n.c+'P・所持 '+save.pts+'P）');else{save.pts-=n.c;save.tree[v]=l+1;sfx('level')}break}
