@@ -192,6 +192,7 @@ input[type=range]{width:260px;accent-color:#ffc93c}
 #rot{position:fixed;inset:0;background:#1a1430;color:#fff;z-index:99;display:none;align-items:center;justify-content:center;font-size:24px}
 .toast{position:absolute;left:50%;top:80px;transform:translateX(-50%);background:#2b1d3f;color:#fff;border:3px solid #ffc93c;padding:8px 16px;z-index:30;display:none}
 #title{position:absolute;inset:0;z-index:40;cursor:pointer}
+#hdr h1 small{font-size:16px;margin-left:8px;vertical-align:top}
 #tlogo{position:absolute;left:0;right:0;top:120px;text-align:center;pointer-events:none}
 #tlogo h1{margin:0;font-size:84px;line-height:1;color:#ffe45a;letter-spacing:4px;text-shadow:6px 6px 0 #c0302a,-3px -3px 0 #2b1d3f,3px -3px 0 #2b1d3f,-3px 3px 0 #2b1d3f,3px 3px 0 #2b1d3f,8px 8px 0 #2b1d3f}
 #tlogo h1 span{display:block;font-size:40px;color:#fff;letter-spacing:12px;margin-bottom:6px;text-shadow:3px 3px 0 #2b1d3f}
@@ -202,7 +203,7 @@ input[type=range]{width:260px;accent-color:#ffc93c}
 <canvas id="game" width="960" height="640"></canvas>
 <div id="home">
  <canvas id="hero" width="960" height="170"></canvas>
- <div id="hdr"><h1>THE RPG SURVIVOR</h1><div class="res" id="res"></div></div>
+ <div id="hdr"><h1>THE RPG SURVIVOR<small class="gver"></small></h1><div class="res" id="res"></div></div>
  <nav id="nav"></nav>
  <div id="hm"></div>
 </div>
@@ -212,7 +213,7 @@ input[type=range]{width:260px;accent-color:#ffc93c}
 <div class="ov" id="ovInv"><div class="ovbox" style="max-width:900px"><h2>持ち物（特殊武器）</h2><div id="invC"></div></div></div>
 <div class="ov" id="ovTut"></div>
 <div class="ov" id="ovGa"><div id="gaBig"></div><h2 id="gaT">ガチャ結果</h2><div class="gres" id="gaR"></div><button class="btn g" data-a="gaclose">OK</button></div>
-<div id="title"><canvas id="tcv" width="960" height="640"></canvas><div id="tlogo"><h1><span>THE</span>RPG SURVIVOR</h1></div><div id="tpress">クリック または スペースキーでスタート</div><button id="tmode" class="btn" data-a="tmode" style="position:absolute;right:16px;bottom:16px;font-size:14px"></button></div>
+<div id="title"><canvas id="tcv" width="960" height="640"></canvas><div id="tlogo"><h1><span>THE</span>RPG SURVIVOR</h1><div class="gver" style="font-size:18px;color:#fff;text-shadow:2px 2px 0 #000"></div></div><div id="tpress">クリック または スペースキーでスタート</div><button id="tmode" class="btn" data-a="tmode" style="position:absolute;right:16px;bottom:16px;font-size:14px"></button></div>
 <div class="ov" id="ovSt"><div class="stbox"><canvas id="stC" width="600" height="180"></canvas><h2 id="stT"></h2><p id="stP"></p><div class="row" style="justify-content:space-between;margin-top:10px"><span class="help" id="stN"></span><span><button class="btn g" data-a="stnext">次へ（スペース）</button> <button class="btn" data-a="stskip">スキップ</button></span></div></div></div>
 <div class="ov" id="ovTr"><h2><span id="trN"></span><span id="trD"></span></h2><canvas id="trC" width="760" height="200"></canvas><div class="trbar"><i id="trB"></i></div><p id="trTip" style="max-width:760px;font-size:17px;color:#ffe8a0;text-align:center;margin:6px"></p></div>
 <div class="ov" id="ovAd"><p class="help">広告</p><h2 id="adT" style="font-size:30px"></h2><canvas id="adC" width="480" height="220"></canvas><p id="adS" style="font-size:18px;margin:0"></p><div class="row"><button class="btn g" id="adB" data-a="adok" disabled></button><button class="btn" data-a="adclose">閉じる（報酬なし）</button></div></div>
@@ -224,6 +225,8 @@ input[type=range]{width:260px;accent-color:#ffc93c}
 </div></div>
 <script>
 {
+/* v6.6：ゲームの版。更新するたびに上げる（画面に表示し、公開ページでは新しい版があれば自動で読み込み直す） */
+const GAME_VER='6.6';
 // ============================================================
 // 保存のしくみ（v5.2）
 //  ・ブラウザの保存（localStorage）が使えるときはそこへ保存する。
@@ -3477,7 +3480,7 @@ function drawTitle(){
   const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'rgba(10,5,30,.75)');g.addColorStop(.5,'rgba(10,5,30,.15)');g.addColorStop(1,'rgba(10,5,30,.55)');x.fillStyle=g;x.fillRect(0,0,W,H);
   const lines=STORY[0].p,li=Math.floor(TT.t/240)%lines.length,a=Math.min(1,(TT.t%240)/40,(240-TT.t%240)/40);
   x.globalAlpha=Math.max(0,a);x.font='18px DotGothic16,monospace';x.fillStyle='#fff6d0';x.textAlign='center';x.fillText(lines[li],W/2,340);x.globalAlpha=1;
-  x.font='14px DotGothic16,monospace';x.fillStyle='#c8c0e0';x.fillText((isMob()?'ドラッグで移動・ボタンで回避・自動攻撃':'矢印キーで移動・Shiftで回避・自動攻撃')+'　｜　Ver 5.0',W/2-120,H-30);
+  x.font='14px DotGothic16,monospace';x.fillStyle='#c8c0e0';x.fillText((isMob()?'ドラッグで移動・ボタンで回避・自動攻撃':'矢印キーで移動・Shiftで回避・自動攻撃')+'　｜　Ver '+GAME_VER,W/2-120,H-30);
 }
 function leaveTitle(){if(!titleOn)return;if(!accReady()){showLogin();return}titleOn=false;audioInit();sfx('evolve');$('title').style.display='none';$('home').style.display='block';playBGM('home');renderHome();if(!save.pro)showStory(0);else if(!save.tut)showTut(0);else dailyLoginCheck()}
 
@@ -4717,6 +4720,14 @@ const achRew=a=>a.sp==='w'?WEAPONS[WSPEX].name+'（SPEX武器）':a.sp==='a'?'�
 function achDetail(id){const a=ACH.find(x=>x.id===id);if(!a||!save.ach[id])return;askBox('隠し実績「'+a.n+'」','達成の条件：'+a.d+'\nヒント（達成前に出ていた文）：'+a.hint+'\nもらった報酬：'+achRew(a),null,()=>{})}
 function hidAchHTML(){const n=ACH.filter(a=>save.ach[a.id]).length;
   return`<div class="sec" style="background:#fffbe8"><h2>隠し実績（${n} / ${ACH.length}）</h2><p class="help">達成した隠し実績は、条件と報酬が見られる。まだのものはヒントだけ。</p>${ACH.map(a=>{const ok=save.ach[a.id];return`<div class="dq" style="${ok?'':'opacity:.6'}"><b style="width:170px">${a.sp?'★':''}${ok?a.n:'？？？'}</b><span style="width:360px" class="help">${ok?'条件：'+a.d:'ヒント：'+a.hint}</span><span class="help" style="width:240px;font-size:12px">${ok?'報酬：'+achRew(a):''}</span>${ok?`<button class="btn" data-a="achd" data-v="${a.id}">くわしく</button>`:''}</div>`}).join('')}</div>`}
+
+/* v6.6：版の表示と、公開ページで古い画面が残っているときの自動読み込み直し */
+setTimeout(()=>{for(const el of document.querySelectorAll('.gver'))el.textContent='v'+GAME_VER},0);
+function verCheck(){try{if(!/^https?:$/.test(location.protocol)||!/github\.io$/.test(location.hostname))return;
+  fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=/const GAME_VER='([0-9.]+)'/.exec(t);if(!m||m[1]===GAME_VER)return;
+    if(new URLSearchParams(location.search).get('v')===m[1])return;/* 同じ版で読み込み直したのに古いときは、くり返さない */
+    toast('新しい版（v'+m[1]+'）があります。読み込み直します');setTimeout(()=>location.replace(location.pathname+'?v='+m[1]),1200)}).catch(()=>{})}catch(e){}}
+setTimeout(verCheck,1500);
 
 }
 </script>
