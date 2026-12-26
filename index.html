@@ -187,6 +187,8 @@ input[type=range]{width:260px;accent-color:#ffc93c}
 .hbar{display:flex;gap:4px;justify-content:center;margin:8px 0;padding:6px;background:#000;border:3px solid #5a4a7a}.invg{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-height:300px;overflow:auto;padding:6px;background:#140e22}
 #tfs{position:absolute;right:84px;top:100px;width:56px;height:56px;font-size:13px}
 .tb.pz{position:absolute;right:16px;top:100px;width:56px;height:56px;font-size:18px}
+#ovTp{position:absolute;inset:0;z-index:5;background:rgba(10,10,30,.75);display:none}#ovTp .tpbg{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:#fff8e0;border:3px solid #000;padding:8px 14px;text-align:center;font-size:15px}#ovTp .tpbg p{margin:0 0 6px}
+#touch.tpedit #tjoy{pointer-events:none;outline:3px dashed rgba(255,255,255,.3)}#touch.tpedit .tb,#touch.tpedit #tsw{outline:3px dashed #ffe060;cursor:move}
 #rot{position:fixed;inset:0;background:#1a1430;color:#fff;z-index:99;display:none;align-items:center;justify-content:center;font-size:24px}
 .toast{position:absolute;left:50%;top:80px;transform:translateX(-50%);background:#2b1d3f;color:#fff;border:3px solid #ffc93c;padding:8px 16px;z-index:30;display:none}
 #title{position:absolute;inset:0;z-index:40;cursor:pointer}
@@ -216,7 +218,7 @@ input[type=range]{width:260px;accent-color:#ffc93c}
 <div class="ov" id="ovAd"><p class="help">広告</p><h2 id="adT" style="font-size:30px"></h2><canvas id="adC" width="480" height="220"></canvas><p id="adS" style="font-size:18px;margin:0"></p><div class="row"><button class="btn g" id="adB" data-a="adok" disabled></button><button class="btn" data-a="adclose">閉じる（報酬なし）</button></div></div>
 <div class="ov" id="ovLogin"><canvas id="lgC" width="960" height="640"></canvas><p class="lg">THE RPG SURVIVOR</p><p style="margin:0;color:#c8bce0;letter-spacing:6px">― アカウントを選んで冒険をはじめよう ―</p><div class="accs" id="lgA"></div><div class="row" id="lgB"></div><p class="help" id="lgH" style="font-size:12px"></p></div>
 <div class="ov" id="ovMini"><h2 id="mnT"></h2><p class="help" id="mnD"></p><canvas id="mnC" width="640" height="400"></canvas><div class="row"><button class="btn" data-a="miniquit">やめる</button></div></div>
-<div id="touch"><div id="tjoy"></div><button class="tb pz" data-t="pause">II</button><button class="tb" id="tfs" data-t="fs">全画面</button><div id="tsw"></div><div id="tbtns"><button class="tb" id="tpot" data-t="pot"><img src="" alt="" id="tpoti"><span></span><i></i></button><button class="tb big" id="troll" data-t="roll">回避<i></i></button></div></div>
+<div id="touch"><div id="tjoy"></div><button class="tb pz" id="tpz" data-t="pause">II</button><button class="tb" id="tfs" data-t="fs">全画面</button><div id="tsw"></div><div id="tbtns"><button class="tb" id="tpot" data-t="pot"><img src="" alt="" id="tpoti"><span></span><i></i></button><button class="tb big" id="troll" data-t="roll">回避<i></i></button></div></div>
 <div id="rot"><p>画面を横向きにしてね</p></div>
 <div class="toast" id="toast"></div>
 </div></div>
@@ -455,6 +457,11 @@ function bossCanvas(seed,col,acc,fin){
   const my=ey+4;for(let x=hw-3;x<hw;x++)ch[my][x]=x%2?'X':'m';ch[my+1][hw-1]='m';ch[my+1][hw-2]='m';
   if(fin||R()<.6){const hx2=hw-4-Math.floor(R()*3);for(let k=0;k<4;k++){ch[k][hx2-Math.floor(k/2)]=k<2?'Y':'y'}}
   if(fin){for(let k=0;k<3;k++)for(let x=hw-3;x<hw;x++)ch[k][x]=(k===0&&x%2)?'.':'h';ch[1][hw-1]='r'}
+  /* v6.4：ボスをかっこよく：肩のトゲ・額の宝石・胸の紋章・鎧のふち */
+  {const sy=Math.floor(N*.42);let ox=-1;for(let x=0;x<hw;x++)if(ch[sy][x]!=='.'){ox=x;break}if(ox>1){ch[sy][ox-1]='Y';ch[sy-1][ox-1]='Y';if(ox>2)ch[sy-1][ox-2]='y';ch[sy-2][Math.max(0,ox-2)]='y'}
+   if(ey-2>=0&&ch[ey-2][hw-1]!=='.'){ch[ey-2][hw-1]='h';if(ey-3>=0&&ch[ey-3][hw-1]!=='.')ch[ey-3][hw-1]='r'}
+   const cy=Math.floor(N*.6);if(cy+2<N){ch[cy][hw-1]='h';ch[cy][hw-2]='h';ch[cy+1][hw-1]='h';ch[cy+1][hw-2]='r';if(ch[cy][hw-3]!=='.')ch[cy][hw-3]='g';ch[cy+2][hw-1]='g'}
+   for(let y=1;y<N;y++)for(let x=0;x<hw;x++)if(ch[y][x]==='A'&&ch[y-1][x]==='.'&&R()<.5)ch[y][x]='g'}
   const rows=ch.map(r=>{const s=r.join('');return s+[...s].reverse().join('')});
   return mkSprite(rows,pal(col,{B:acc,Y:'#efe6d0',y:'#a89878'}),fin?5:4);
 }
@@ -1255,8 +1262,10 @@ const CH_SP=[
 const CH_MINI={n:'遊び人のお守り',sp:['遊び人の心','コイン・経験値 +40%・ドロップ率 +20%','b','fun',1]};
 const CH_SP_N=CH_SP.length;// ふつうに出る特殊能力の数（これより後ろはSPEX専用）
 CH_SP.push(['神域の心臓','全ダメージ +60%・会心率 +15%・やられても2回復活','b','spex',1]);
-const CHARM_TIER_N=['','ティア1','ティア2','ティア3','ティア4','ティア5','SPEX'];
-const CHARM_COL=['','#a0a0b0','#60c060','#4090ff','#c060ff','#ffb020','#ffd700'];
+/* v6.6：ティアは1〜10（7以上は2つ目の特殊能力）。SPEXは番号11（前は6。migrateで変換） */
+const CH_TMAX=10,CH_SPT=11,CH_SP2T=7;
+const CHARM_TIER_N=['','ティア1','ティア2','ティア3','ティア4','ティア5','ティア6','ティア7','ティア8','ティア9','ティア10','SPEX'];
+const CHARM_COL=['','#a0a0b0','#60c060','#4090ff','#c060ff','#ffb020','#ff6040','#ff2080','#20e0e0','#e0e0ff','#ff40ff','#ffd700'];
 
 // ---- 鍵の宝物庫（鍵1本で1回） ----
 const KEYREW=[['coin',30],['mat',20],['book4',15],['book5',6],['charm4',10],['charm5',4],['gear',8],['ticket',5],['kweap',1.5],['ex',.5]];
@@ -1279,7 +1288,17 @@ SWEP.push(
  {id:'goldrush',n:'ゴールドラッシュ',price:1500000,cd:3600,icon:'coin',col:'#ffd040',d:'10秒間、倒した敵がコインを3倍落とす',g:'使うほど効果時間UP'},
  {id:'phantom',n:'ファントムブレード',price:1800000,cd:2400,icon:'sword',col:'#a080ff',d:'幻の剣が敵から敵へ30回斬りつける',g:'当てるほど回数UP'},
  {id:'apocalypse',n:'アポカリプス',price:9000000,cd:9000,icon:'meteor',col:'#ff2040',d:'隕石・雷・光線が10秒間降り続ける終末の技',g:'当てるほど攻撃力UP'},
+ /* v6.6：終盤用のとても高い特殊武器5種 */
+ {id:'ragnarok',n:'ラグナロク',price:3e8,cd:4200,icon:'sword',col:'#ff3020',d:'画面中に3回、巨大な炎の爆発を起こす',g:'当てるほど攻撃力UP'},
+ {id:'genesis',n:'ジェネシス',price:1e9,cd:4800,icon:'staff',col:'#fffff0',d:'24本の光線で全方位を焼き、HPを30%回復',g:'当てるほど光線の数UP'},
+ {id:'starfall',n:'スターフォール',price:3e9,cd:6000,icon:'meteor',col:'#a0c0ff',d:'8秒間、星が画面中に降り続ける',g:'当てるほど星の数UP'},
+ {id:'eclipse',n:'エクリプス',price:1e10,cd:7200,icon:'ring',col:'#402060',d:'6秒間すべての敵を止め、その間ずっと闇の刃で切り刻む',g:'当てるほど刃の数UP'},
+ {id:'zenith',n:'ゼニスブレイク',price:3e10,cd:9000,icon:'gem',col:'#ffd700',d:'画面のすべての敵に、最大HPの30%（ボスは8%）＋超大ダメージ',g:'当てるほど攻撃力UP'},
 );
+/* v6.6：特殊武器を「弱い→強い」の順に。値段と強さ（ダメージの倍率 pm）を段階にする */
+{const L=[['heal',5e4],['frostnova',1e5,.5],['drill',1.5e5,.6],['lance',2e5,.7],['mace',3e5,.8],['blizzard',4e5,.9],['vortex',6e5,1],['storm',8e5,1.1],['quake',1.2e6,1.2],['breath',1.6e6,1.3],['swarm',2.2e6,1.4],['meteor',3e6,1.6],['prism',4e6,1.8],['saber',5.5e6,2],['clone',7.5e6,2.2],['aegis',1e7,2.4],['goldrush',1.3e7],['ignis',1.7e7,2.6],['tsunami',2.2e7,2.9],['hole',3e7,3.2],['phantom',4e7,3.6],['warp',5.5e7,4],['judgement',7.5e7,4.2],['omega',1e8,5],['apocalypse',1.5e8,6],['ragnarok',3e8,10],['genesis',1e9,16],['starfall',3e9,25],['eclipse',1e10,40],['zenith',3e10,70]];
+ L.forEach(([id,p,m],i)=>{const w=SWEP.find(x=>x.id===id);if(w){w.price=p;w.pm=m||1;w.rank=i+1}})}
+const SWPM={};for(const w of SWEP)if(w.pm&&w.pm!==1)SWPM[w.id]=w.pm;
 
 // ---- 通常の実績（簡単→難しい、達成で報酬） ----
 // [id, 名前, 説明, 判定のキー, 目標値, 報酬]
@@ -1431,6 +1450,27 @@ const MAINS3=[
  ['comet','彗星','大きな彗星を1つ落とす','meteor','#80c0ff','大彗星','4つの大彗星が落ちる',MP('meteor',{cd:150,n:1,nl:3,R:90,dmg:2.2}),MP('meteor',{cd:110,n:4,R:150,dmg:4,col:'#c0e0ff'})],
  ['timebomb','時限爆弾','敵に時限爆弾をつける。2秒後に大爆発','bomb','#ff4040','終末時計','8個の爆弾が次々に爆発',MP('mark',{cd:140,n:2,nl:2,dmg:3.5,R:90,delay:120}),MP('mark',{cd:100,n:8,dmg:6,R:140,delay:80,col:'#ff8080'})],
  ['lightdance','光の輪舞','光の輪が広がって敵を打つ','ring','#ffffa0','天輪','4つの光輪が戦場に広がる',MP('ring',{cd:110,n:1,dmg:1,R:180,Rl:10}),MP('ring',{cd:70,n:4,dmg:2,R:340,col:'#ffffff'})],
+ /* v6.5：メインスキル20種追加（全100種） */
+ ['fireorb','火炎球','追いかける火の玉。当たると爆発','bomb','#ff6020','紅蓮の流星','6つの火の玉が大爆発',MP('proj',{cd:70,n:1,nl:2,spd:5,homing:1,aoe:60,dmg:1.2,r:9,life:120}),MP('proj',{cd:45,n:6,spd:6,homing:1,aoe:100,dmg:2.2,r:12,life:140,col:'#ffe040'})],
+ ['frostlance','氷の大槍','敵を貫く大きな氷の槍','snow','#a0e0ff','絶対零度の槍','3本の槍が凍らせて貫く',MP('proj',{cd:60,n:1,nl:3,spd:12,aim:1,pierce:5,dmg:1.4,r:10,life:70}),MP('proj',{cd:40,n:3,spd:14,aim:1,spread:.2,pierce:20,frz:40,dmg:2.6,r:14,life:80,col:'#ffffff'})],
+ ['thunderring','雷の輪','雷の輪が広がる','ring','#ffff40','雷神の円環','3つの雷の輪が広がる',MP('ring',{cd:120,n:1,dmg:1.1,R:200,Rl:12}),MP('ring',{cd:80,n:3,dmg:2.2,R:360,col:'#ffffff'})],
+ ['shadoworb','影の衛星','黒い玉が周りを回る','skull','#8060c0','夜の帳','8つの影が回る',MP('orbit',{spd:.07,R:90,n:2,nl:2,dmg:.7,icon:'skull'}),MP('orbit',{spd:.1,R:130,n:8,dmg:1.5,col:'#c0a0ff',icon:'skull',isc:3})],
+ ['venomfang','毒牙','近くの敵に毒の牙を打ち込む','dagger','#80e040','大蛇の牙','6か所に猛毒の牙',MP('strike',{cd:80,n:2,nl:2,R:50,poison:1,dmg:1}),MP('strike',{cd:55,n:6,R:80,poison:1,dmg:2,col:'#40ff40'})],
+ ['holybeam','聖光線','回転する聖なる光線','staff','#fff0a0','天の裁き','4本の聖光線が回る',MP('laser',{cd:140,n:1,nl:3,rot:.03,len:400,wid:14,dmg:.7}),MP('laser',{cd:90,n:4,rot:.045,len:560,wid:20,dmg:1.4,col:'#ffffff'})],
+ ['stonerain','岩石落とし','空から大きな岩が落ちる','lrock','#a08060','天変地異','5つの巨岩が落ちる',MP('meteor',{cd:130,n:1,nl:2,R:80,dmg:2}),MP('meteor',{cd:95,n:5,R:130,dmg:3.6,col:'#c0a080'})],
+ ['windfan','風の刃','扇形に風の刃を飛ばす','tornado','#a0ffc0','風神の扇','9枚の刃が切り裂く',MP('proj',{cd:55,n:3,nl:2,spd:9,aim:1,spread:.25,pierce:2,dmg:.7,r:7,life:60}),MP('proj',{cd:35,n:9,spd:11,aim:1,spread:.18,pierce:5,dmg:1.3,r:9,life:70,col:'#ffffff'})],
+ ['blackhole','黒い渦','呪いの渦を作る','pool','#6020a0','虚無の深淵','3つの巨大な渦',MP('pool',{cd:180,n:1,nl:3,R:100,life:220,dmg:.3,curse:1}),MP('pool',{cd:120,n:3,R:180,life:300,dmg:.7,curse:1,col:'#a040ff'})],
+ ['lightchain','稲妻の鎖','敵から敵へ稲妻がつながる','hammer','#c0e0ff','万雷','5本の稲妻が15体まで',MP('chain',{cd:70,n:1,nl:2,jumps:4,dmg:.9}),MP('chain',{cd:45,n:5,jumps:15,dmg:1.7,col:'#ffffff'})],
+ ['crescent','三日月斬り','前方を三日月の形に斬る','axe','#e0e0ff','満月斬','3方向を大きく斬る',MP('cone',{cd:60,dmg:1.1,R:180,Rl:8,kb:8,arc:1.1}),MP('cone',{cd:40,n:3,R:300,kb:16,arc:1.4,dmg:2.2,col:'#ffffc0'})],
+ ['runecross','ルーン十字','ルーンの十字が光る','crys','#a080ff','古代魔法陣','5つの大きなルーン十字',MP('cross',{cd:110,n:2,nl:3,dmg:1.2,R:40,steps:3,gap:65}),MP('cross',{cd:80,n:5,dmg:2.3,R:55,steps:5,gap:75,col:'#e0c0ff'})],
+ ['sunflare','太陽フレア','自分を中心に熱い光を放つ','gem','#ffc040','超新星','画面いっぱいの大フレア',MP('nova',{cd:140,R:170,Rl:12,dmg:1.3,kb:6}),MP('nova',{cd:95,R:360,dmg:2.8,kb:12,col:'#ffffff'})],
+ ['icepillar','氷柱の陣','敵の足元から氷柱が3回つき出る','snow','#80d0ff','氷河の陣','7か所で氷柱が5回',MP('erupt',{cd:120,n:2,nl:2,R:50,times:3,dmg:.9}),MP('erupt',{cd:85,n:7,R:75,times:5,dmg:1.8,col:'#e0ffff'})],
+ ['phantomblade','幻影剣','幻の剣で敵から敵へ斬りつける','sword','#c0c0ff','千の幻影','10回の幻影斬り',MP('dash',{cd:85,n:3,nl:2,dmg:1.1,R:50}),MP('dash',{cd:55,n:10,dmg:2.1,R:70,col:'#ffffff'})],
+ ['bladestorm','刃の嵐','刃のまじった嵐が前に吹く','sword','#c0d0e0','剣の大嵐','全方位に刃の大嵐',MP('gust',{cd:210,dur:90,dmg:.25,R:230,Rl:10,arc:1.1}),MP('gust',{cd:150,dur:150,R:360,dmg:.55,arc:3.2,col:'#ffffff'})],
+ ['crystalwall','水晶の壁','敵の前に水晶の壁','crys','#80ffe0','水晶宮','6枚の大きな水晶の壁',MP('wall',{cd:250,n:2,nl:2,life:300,R:24,dmg:.6}),MP('wall',{cd:190,n:6,life:380,R:34,dmg:1.2,col:'#e0fff8'})],
+ ['plaguecloud','疫病の雲','頭上から毒の雨を降らせる','pool','#a0c040','黙示録の雲','大きな雲から猛毒の雨',MP('cloud',{cd:300,dur:240,R:210,rate:9,dmg:.6}),MP('cloud',{cd:220,dur:320,R:330,rate:3,dmg:1.3,col:'#e0ff80'})],
+ ['ghostmark','呪いの刻印','敵に呪いの印。少しして爆発','skull','#ff60c0','死の刻印','9個の印が次々に爆発',MP('mark',{cd:110,n:3,nl:2,dmg:2.8,R:75,delay:80}),MP('mark',{cd:75,n:9,dmg:4.8,R:115,delay:55,col:'#ffa0e0'})],
+ ['starlance','星の槍','強い敵を星の光でねらう','crys','#ffffa0','流星の槍','4本の太い星の光',MP('focus',{cd:9,n:1,dmg:.38,len:560,wid:7}),MP('focus',{cd:6,n:4,dmg:.75,len:760,wid:12,col:'#ffffff'})],
 ].map(s=>({id:s[0],name:s[1],d:s[2],ic:[s[3],s[4]],evo:s[5],evd:s[6],max:6,main:true,g:s[7],ge:s[8]}));
 const SUBS3=[
  ['anchor','仁王立ち','立ち止まっている間、与ダメージ +7%',5,'helmet','#c0a060',[['anchor','a',.07]]],
@@ -1452,6 +1492,69 @@ const SUBS3=[
  ['coldblood','冷静沈着','10秒間ダメージを受けていないと与ダメージ +8%',5,'gem','#a0e0ff',[['cold','a',.08]]],
  ['spdpow','速さは力','移動速度が基本より速いほど与ダメージアップ（10%ごと +3%）',5,'boot','#80ff80',[['spdpow','a',.03]]],
  ['warcry','号令','各ウェーブの最初の15秒間、与ダメージ +12%',5,'staff','#ff4040',[['warcry','a',.12]]],
+ /* v6.5：サブスキル62種追加（全150種） */
+ ['dotfoe','毒見','毒・炎上している敵への与ダメージ +10%',5,'skull','#80e040',[['dotfoe','a',0.1]]],
+ ['lonewolf','一匹狼','ペットを連れていないとき与ダメージ +10%',5,'sword','#a0a0a0',[['lone','a',0.1]]],
+ ['midrange','中距離の名手','90〜250pxの敵への与ダメージ +8%',5,'bow','#80c0a0',[['midr','a',0.08]]],
+ ['freshhunt','新手狩り','出てきて3秒以内の敵への与ダメージ +15%',5,'dagger','#ffc080',[['fresh','a',0.15]]],
+ ['potionrush','薬の勢い','回復薬を使ってから10秒間、与ダメージ +15%',5,'potion','#ff6080',[['potp','a',0.15]]],
+ ['swafter','特殊武器の余韻','特殊武器を使ってから5秒間、与ダメージ +12%',5,'hammer','#c0c0ff',[['swp','a',0.12]]],
+ ['minionbane','群れ崩し','ふつうの敵（エリート・ボス以外）への与ダメージ +6%',5,'axe','#a08060',[['minion','a',0.06]]],
+ ['growpow','成長の力','この出撃のレベルが高いほど与ダメージアップ（Lv100で +10%）',5,'book','#80a0ff',[['lvpow','a',0.1]]],
+ ['hundred','百人斬り','この出撃で倒した数が多いほど与ダメージアップ（5000体で +10%）',5,'sword','#ff4040',[['kcnt','a',0.1]]],
+ ['shieldpow','盾の構え','盾（バリア）があるとき与ダメージ +10%',5,'armor','#60a0ff',[['shp','a',0.1]]],
+ ['dignified','堂々','10秒以上回避ロールしていないと与ダメージ +8%',5,'helmet','#e0c060',[['nor','a',0.08]]],
+ ['rhythm','リズム','偶数のウェーブの間、与ダメージ +10%',5,'ring','#ff80c0',[['even','a',0.1]]],
+ ['silence','静寂','周りに敵が3体以下のとき与ダメージ +10%',5,'gem','#c0e0ff',[['quiet','a',0.1]]],
+ ['frontal','正面突破','向いている方向の敵への与ダメージ +8%',5,'boot','#ffa040',[['front','a',0.08]]],
+ ['backstab','背後の一撃','自分から離れていく敵への与ダメージ +15%',5,'dagger','#6040a0',[['back','a',0.15]]],
+ ['soulsip','魂吸収','敵を倒すとHPが0.1%回復',5,'heart','#ff80a0',[['kheal','a',0.001]]],
+ ['shrapnel','破片','敵を倒すと4%で3方向に破片が飛ぶ',5,'bomb','#c0a080',[['shard','a',0.04]]],
+ ['frostdeath','凍てつく死','敵を倒すと5%で周りの敵を1秒凍らせる',5,'snow','#a0e0ff',[['kfrz','a',0.05]]],
+ ['decay','腐敗','敵を倒すと5%で毒の沼ができる',5,'pool','#80a040',[['kpool','a',0.05]]],
+ ['koban','小判ざくざく','敵を倒すと3%で追加のコイン',5,'coin','#ffd040',[['kcoin','a',0.03]]],
+ ['soulxp','学びの魂','敵を倒すと3%で追加の経験値',5,'gem','#60c0ff',[['kxp','a',0.03]]],
+ ['victoryshield','勝利の盾','敵を（60−Lv×8）体倒すごとに盾が1つ付く（最大3）',5,'armor','#80c0ff',[['kshld','a',1]]],
+ ['bigend','大物の最期','エリートを倒すと大爆発',5,'bomb','#ffa020',[['ebomb','a',1]]],
+ ['goldenhead','黄金の首','ボス・中ボスを倒すとコインがたくさん降る',5,'coin','#ffe060',[['bcoin','a',1]]],
+ ['collapse','連鎖崩壊','倒した敵の近くの敵に、その敵の最大HPの5%のダメージ',5,'lrock','#c08060',[['ckill','a',0.05]]],
+ ['starblessing','星の加護','8秒ごとに近くの敵3体（Lvごと+1）に星が落ちる',5,'crys','#ffff80',[['starf','a',1]]],
+ ['heartbeat','癒しの鼓動','15秒ごとにHPが3%回復',5,'heart','#ff6080',[['hpul','a',0.03]]],
+ ['spark','火花','1秒ごとに近くの敵1体に小さな電撃',5,'hammer','#ffff60',[['spark','a',1]]],
+ ['shockbeat','衝撃の鼓動','10秒ごとに周りの敵を押し返す',5,'ring','#e0e0ff',[['kbpulse','a',1]]],
+ ['blessing','祝福の光','30秒ごとに（1+Lv×0.5）秒間むてき',5,'staff','#fff0a0',[['bless','a',1]]],
+ ['bombing','爆撃','12秒ごとに画面の敵の上に爆弾が落ちる（Lvごと+1個）',5,'bomb','#ff6040',[['bombr','a',1]]],
+ ['bulletcut','弾消し','3秒ごとに、近くの敵の弾をLv個消す',5,'glove','#c0c0c0',[['bcut','a',1]]],
+ ['laststand','最後の砦','HP20%以下のとき毎秒HPが0.6%回復',5,'helmet','#ff8040',[['lowheal','a',0.006]]],
+ ['payback','反撃の糧','ダメージを受けると、2秒後にそのダメージの6%を回復',5,'heart','#ffa0c0',[['hitheal','a',0.06]]],
+ ['bodyslam','体当たり','ふれている敵に0.25秒ごとにダメージ',5,'armor','#c08040',[['slam','a',1]]],
+ ['potiongain','薬の補給','このスキルを取るたびに回復薬+1',5,'potion','#60ff90',[['potgain','a',1]]],
+ ['secondwind','起死回生','初めてHPが25%を切ったとき、HPが（10+Lv×8）%回復（出撃中1回）',5,'heart','#ff4060',[['swind','a',1]]],
+ ['windguard','弾よけの風','近く100pxに来た敵の弾が遅くなる（Lvごと −8%）',5,'tornado','#a0ffe0',[['bslow','a',0.08]]],
+ ['interest','利子','ウェーブが進むたびに今回拾ったコインの1%をもらう',5,'coin','#e0c040',[['interest','a',0.01]]],
+ ['wavestudy','学びの波','ウェーブが進むたびに経験値をもらう',5,'book','#60a0ff',[['xpwave','a',1]]],
+ ['adventurer','冒険心','冒険者経験値 +10%',5,'book','#ff9060',[['axp','a',0.1]]],
+ ['ukemi','受け身','回避ロールでHPが1%回復',5,'boot','#80ff80',[['rheal','a',0.01]]],
+ ['icedance','氷の舞','回避ロールすると周り100pxの敵を凍らせる',5,'snow','#c0f0ff',[['rfrz','a',1]]],
+ ['critheal','会心の癒し','会心が出るとHPが0.05%回復',5,'heart','#ffc0e0',[['cheal','a',0.0005]]],
+ ['critboom','会心爆発','会心が出ると4%で小さな爆発',5,'bomb','#ffc060',[['cboom','a',0.04]]],
+ ['critfreeze','会心凍結','会心が出た敵を0.5秒凍らせる',5,'snow','#a0f0ff',[['cfrz','a',1]]],
+ ['petcare','癒しの相棒','ペットがいると10秒ごとにHPが0.5%回復',5,'heart','#ffb0d0',[['pheal','a',0.005]]],
+ ['supply','補給上手','物資（箱）が出てくる間隔 −12%',5,'armor','#c0a060',[['crateS','a',0.12]]],
+ ['finisher','止めの一撃','HP10%以下のボスへの与ダメージ +20%',5,'sword','#ff2040',[['bexe','a',0.2]]],
+ ['headstart','先手必勝','出撃して最初の60秒、与ダメージ +15%',5,'boot','#ffe080',[['early','a',0.15]]],
+ ['latebloom','大器晩成','ウェーブ50以降、与ダメージ +10%',5,'flower','#c080ff',[['late','a',0.1]]],
+ ['target','標的','5秒ごとに近くの敵に印。印の敵への与ダメージ +30%',5,'bow','#ff4040',[['markt','a',0.3]]],
+ ['overheal','過剰回復','HPが満タンの間、（12−Lv×1.5）秒ごとに盾が付く（最大2）',5,'armor','#60ffa0',[['ovh','a',1]]],
+ ['smallfry','小物狩り','体の小さい敵への与ダメージ +10%',5,'dagger','#c0c0a0',[['tiny','a',0.1]]],
+ ['gunbane','飛び道具潰し','弾を撃つ敵への与ダメージ +15%',5,'gun','#a0a0ff',[['shooter','a',0.15]]],
+ ['swiftbane','俊敏殺し','足の速い敵への与ダメージ +12%',5,'boot','#ffff80',[['fast','a',0.12]]],
+ ['youth','早熟','この出撃のレベルが20以下のとき与ダメージ +15%',5,'flower','#a0ff80',[['young','a',0.15]]],
+ ['revenge','逆襲','ダメージを受けてから3秒間、与ダメージ +15%',5,'glove','#ff6040',[['revenge','a',0.15]]],
+ ['bossguard','巨敵への備え','ボス・中ボスがいる間、受けるダメージ −8%',5,'helmet','#c0a0ff',[['bdef','a',0.08]]],
+ ['bulletguard','弾に強い','敵の弾から受けるダメージ −8%',5,'armor','#a0c0ff',[['bltdef','a',0.08]]],
+ ['touchguard','ぶつかりに強い','敵にふれたときに受けるダメージ −8%',5,'armor','#c0a080',[['tdef','a',0.08]]],
+ ['lvheal','成長の癒し','レベルアップでHPが4%回復',5,'heart','#80ffc0',[['lvheal','a',0.04]]],
 ].map(s=>({id:s[0],name:s[1],d:s[2],max:s[3],ic:[s[4],s[5]],main:false,fx:s[6]}));
 MAINS2.push(...MAINS3);MAINS.push(...MAINS3);SUBS.push(...SUBS3);SKILLS.push(...MAINS3,...SUBS3);for(const s of MAINS3.concat(SUBS3))SK[s.id]=s;
 
@@ -1530,7 +1633,7 @@ for(const i of SWW){const w=WEAPONS[i];SWEP.push({id:'w'+i,n:w.name,price:0,wi:i
 const SKEY='dotsurv_save_v1';
 function defSave(){return{v:5,dex56:1,tut:0,bk:0,coins:300,mat:0,inv:[{u:1,k:'w',id:0,r:0,lv:1}],uid:2,eqW:1,eq:{head:0,body:0,hand:0,foot:0,acc:0},pets:{},pet:null,clear:new Array(100).fill(0),best:new Array(100).fill(0),endless:0,cleared:false,cheat:{},runs:0,kills:0,
   alv:1,axp:0,pts:0,tree:{},dex:{},bdex:{},play:0,claimed:{},chars:{c0:1},char:'c0',vol:{bgm:.5,se:.6},auto:true,mode:('ontouchstart' in window||navigator.maxTouchPoints>0)?'mobile':'pc',potions:0,sw:{},swKeys:{},ach:{},dexPaid:0,story:0,storySeen:-1,adT:0,pro:0,
-  books:{},charms:[],chEq:[0,0,0,0,0],keys:0,tickets:0,dgn:{best:0,first:{}},daily:{},st:{},ach2:{},shop:{},evt:{},hot:['','','','','','','','',''],cuid:1,name:'ぼうけんしゃ'}}
+  books:{},charms:[],chEq:[0,0,0,0,0],kb:{},tpos:{},vis:{fx:1,orb:1,dmg:0,top:0,ol:0},spt11:1,keys:0,tickets:0,dgn:{best:0,first:{}},daily:{},st:{},ach2:{},shop:{},evt:{},hot:['','','','','','','','',''],cuid:1,name:'ぼうけんしゃ'}}
 function migrate(s){
   if(!s.v){(s.inv||[]).forEach(it=>{if(it.k==='w'&&it.r===5){it.r=7;it.id=CHEAT0+(it.id-30)}else if(it.k==='e'){it.id=Math.floor(it.id/16)*20+it.id%16}});s.v=2}
   if(s.v===2){(s.inv||[]).forEach(it=>{if(it.r===7)it.r=8;if(it.k==='e')it.id=Math.floor(it.id/20)*26+it.id%20});
@@ -1540,10 +1643,11 @@ function migrate(s){
   if(s.v===4){(s.inv||[]).forEach(it=>{const d=it.k==='w'?WEAPONS[it.id]:EQUIPS[it.id];if(d&&d.set>=0&&it.r===6)it.r=15});s.v=5}// v5.2：セット装備はZRに// v5：ステージ100・エンチャント・チャームなど（足りない項目は下で自動補完）
   /* v5.6：図鑑の登録が1000体に。すでに登録済み（500体以上）のものは消えないよう1000体にそろえる */
   if(!s.dex56){const x=s.dex||{};for(const k in x)if(x[k]>=500&&x[k]<1000)x[k]=1000;s.dex56=1}
+  if(!s.spt11){for(const c of(Array.isArray(s.charms)?s.charms:[]))if(c&&c.t===6)c.t=11;s.spt11=1}/* v6.6：SPEXチャームの番号を6→11に（defSaveで埋める前に） */
   const d=defSave();for(const k in d)if(s[k]===undefined)s[k]=d[k];
   if(!s.tut&&s.runs>3)s.tut=1;/* 遊んだことがある人にはチュートリアルを自動で出さない */
   while(s.clear.length<100)s.clear.push(0);while(s.best.length<100)s.best.push(0);
-  for(const k of['dgn','daily','st','ach2','shop','evt','books'])if(!s[k]||typeof s[k]!=='object')s[k]=d[k];if(!s.dgn.first)s.dgn.first={};
+  for(const k of['dgn','daily','st','ach2','shop','evt','books','kb','tpos','vis'])if(!s[k]||typeof s[k]!=='object')s[k]=d[k];if(!s.dgn.first)s.dgn.first={};
   if(!Array.isArray(s.hot)||s.hot.length!==9)s.hot=d.hot;if(!Array.isArray(s.chEq))s.chEq=[0,0,0,0,0];while(s.chEq.length<5)s.chEq.push(0);if(s.chEq.length>5)s.chEq.length=5;/* v6.0：チャームは5個まで */
   s.inv=s.inv.filter(it=>(it.k==='w'?WEAPONS[it.id]:EQUIPS[it.id]));
   s.inv.forEach(it=>{if(it.k==='w'&&!it.ev&&it.r!==8&&it.lv>=50)it.ev=1});
@@ -1675,8 +1779,8 @@ function sched(){
 
 // ================= 入力 =================
 const keys={};
-addEventListener('keydown',e=>{audioInit();if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key)&&(G||titleOn||storyOn))e.preventDefault();keys[e.key]=true;onKey(e)});
-addEventListener('keyup',e=>{keys[e.key]=false});
+addEventListener('keydown',e=>{audioInit();if(kbCatch(e))return;const k=kbMap(e);if(k===null)return;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(k)&&(G||titleOn||storyOn))e.preventDefault();keys[k]=true;onKey(k===e.key?e:{key:k,repeat:e.repeat,target:e.target,preventDefault:()=>e.preventDefault(),stopPropagation:()=>e.stopPropagation()})});
+addEventListener('keyup',e=>{const k=kbMap(e);if(k!==null)keys[k]=false});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
 
 // ================= 戦闘 =================
@@ -1718,10 +1822,10 @@ function recalc(){
   G.S=S;G.power=G.w.dmg*S.atk*S.dmg;
 }
 // v5：10ウェーブごとに敵HP×1.3（段差）＋ステージ倍率。G.mk はダンジョン・対戦用の倍率
-const eScale=()=>{const w=G.wave;return(1+w*.16)*Math.pow(1.034,w)*Math.pow(1.3,Math.floor(w/10))*HPM[G.si]*(G.gearK||1)*(G.mk||1)};
+const eScale=()=>{const w=G.wave;return(1+w*.16)*Math.pow(1.034,w)*Math.pow(1.5,Math.floor(w/10))/* v6.4：10ウェーブごとHP×1.5（前は1.3） */*HPM[G.si]*(G.gearK||1)*(G.mk||1)};
 // 持ちこんだ武器がステージの想定より強いほど敵HPを上げる（ステージ1はR、2はSR…が想定）
 function gearK(it){if(!it||it.r===8)return 1;const r=RK(it.r)+(it.ev?1:0),exp=G.si>=NST?7:Math.min(13,G.si<5?G.si+1:6+Math.floor((G.si-5)/14));return 1+.35*Math.max(0,r-exp)}
-const dScale=()=>{const w=G.wave;return(1+w*.06)*Math.pow(1.12,Math.floor(w/10))*DMM[G.si]*(w>100?Math.pow(1.012,w-100):1)*(G.dk||1)};
+const dScale=()=>{const w=G.wave;return(1+w*.06)*Math.pow(1.3,Math.floor(w/10))/* v6.4：10ウェーブごと攻撃×1.3（前は1.12） */*DMM[G.si]*(w>100?Math.pow(1.012,w-100):1)*(G.dk||1)};
 function biome(){if(G.bioOv)return G.bioOv;if(G.si<NST)return BIOMES[G.si][Math.min(3,Math.floor((G.wave-1)/25))];return ALLB[Math.floor((G.wave-1)/10)%ALLB.length]}
 const isBossWave=()=>G.wave%10===0;
 const isFinWave=()=>G.goal?G.wave===G.goal:G.wave%100===0;
@@ -1738,7 +1842,7 @@ function nextWave(){
   const boss=isBossWave();G.quota=Math.min(2400,Math.floor((100+G.wave*6.5)*(1.4+Math.min(G.si,99)*.03)*((G.evm&&G.evm.cnt)||1)*SPAWNM));
   const b=biome();
   if(G.wave>1&&G.wave%20===1&&!G.noWave){G.notes=G.notes||[];note('経験値オーブが Lv'+(orbLv()+1)+' になった！（もらえる経験値 ×'+(1+orbLv()*.6).toFixed(1)+'）')}let sub=boss?(isFinWave()?'★ラスボス出現★':'中ボス出現！'):'';
-  if(G.wave>1&&G.wave%10===1&&!G.mode)sub=(sub?sub+'　':'')+'⚠ 敵がさらに強くなった！（HP×1.3）';
+  if(G.wave>1&&G.wave%10===1&&!G.mode)sub=(sub?sub+'　':'')+'⚠ 敵がさらに強くなった！（HP×1.5・攻撃×1.3・防御×1.5）';
   if(G.biome!==b){const first=!G.biome;G.biome=b;G.rivers=makeRivers(b);sub=(first?'':'新エリア：')+b.name+(sub?'　'+sub:'')}
   G.banner={t:160,txt:'WAVE '+G.wave,sub};
   if(G.S&&G.S.wheal&&G.wave>1){G.p.hp=Math.min(G.S.maxhp,G.p.hp+G.S.maxhp*G.S.wheal);text(G.p.x,G.p.y-44,'凱旋！','#ffa0c0',true)}
@@ -1763,18 +1867,20 @@ function spawnEnemy(m,x,y,elite,ev){
   const sc=eScale()*(ev?2.5:1);
   const e={m,beh:m.beh,x,y,hp:m.hp*sc*(elite?6:1),r:m.r*(elite?1.3:1),spd:m.spd*(1+Math.min(G.wave,100)*.004)*rnd(.9,1.1),dmg:m.dmg*dScale()*(elite?1.5:1),
     xp:m.xp*(elite?8:1)*(1+G.wave*.03),elite,ev,spr:monSpr(m,elite?m.sc+1:m.sc),col:m.col,flash:0,slow:0,poison:0,frz:0,ph:rnd(0,TAU),cd:ri(60,160),vx:0,vy:0,st:0,stT:0,under:false};
-  e.max=e.hp;G.enemies.push(e);G.spawned++;return e;
+  e.defm=defScale();e.born=G.time;if(!elite&&!G.boss&&!G.mode)rareRoll(e);e.max=e.hp;G.enemies.push(e);G.spawned++;return e;
 }
 function spawnBoss(){
   const fin=isFinWave(),b=fin?9:Math.floor(((G.wave-1)%100)/10),th=THM[G.si];
   const loop=Math.floor((G.wave-1)/100)+STL[G.si];
   const c=bossSpr(th,b,loop);
-  const P=['radial','aimed','spiral','summon','charge','rain','laser','ring'];
-  let pats=fin?P.slice():[P[b%8],P[(b+3)%8]];if(!fin&&b>=4)pats.push(P[(b+5)%8]);
-  const pos=spawnPos();
+  /* v6.4：行動パターンを24種に。ボスごとに決まった組み合わせ（かぶりにくい） */
+  let pats=bossPats(th,b,loop,fin);
+  const pos=G.mode==='dgn'?(a=>({x:clamp(G.p.x+Math.cos(a)*240,-ARENA,ARENA),y:clamp(G.p.y+Math.sin(a)*240,-ARENA,ARENA)}))(rnd(0,TAU)):spawnPos();/* v6.4：ダンジョンはボスがすぐ近くに出る */
   const e={m:null,beh:'boss',boss:true,fin,x:pos.x,y:pos.y,hp:260*eScale()*(1+b*.35)*(fin?12:1),r:c.width*(fin?.25:.33),spd:fin?1.15:.95,dmg:28*dScale(),xp:50*(1+G.wave*.05),
     spr:c,col:bossCol(th,b,loop),flash:0,slow:0,poison:0,frz:0,ph:0,cd:90,pats,pi:0,vx:0,vy:0,name:(G.si>=5&&G.si<NST?STADJ[(G.si-5)%STADJ.length]:loop&&G.si<NST?'真・':'')+BOSSN[th][b],bkey:th*10+b,st:0,stT:0,phase2:false};
-  e.max=e.hp;G.enemies.push(e);G.boss=e;G.shake=20;sfx('boss');battleBGM();G.intro={t:150,name:e.name,fin};
+  e.defm=defScale();e.max=e.hp;
+  /* v6.4：ボス・中ボスが出たら、ふつうの敵は一度全員倒れる（ボス戦中はボスが呼んだ敵だけ） */for(const en of G.enemies)if(!en.dead&&!en.boss&&!en.rival){en.dead=true;burst(en.x,en.y,en.col,4)}G.ev=null;
+  G.enemies.push(e);G.boss=e;G.shake=20;sfx('boss');battleBGM();G.intro={t:G.mode==='dgn'?50:150,name:e.name,fin};
 }
 const alive=e=>!e.dead&&!e.under;
 function nearest(x,y,maxR,ex){let best=null,bd=maxR*maxR;for(const e of G.enemies){if(!alive(e)||(ex&&ex.has(e)))continue;const dx=e.x-x,dy=e.y-y,d=dx*dx+dy*dy;if(d<bd){bd=d;best=e}}return best}
@@ -1782,7 +1888,7 @@ function text(x,y,s,col,big){if(G.texts.length>80)G.texts.shift();G.texts.push({
 function note(s){if(!G)return;G.notes.push({s,t:220});if(G.notes.length>5)G.notes.shift()}
 function burst(x,y,col,n,sp=3){for(let i=0;i<n;i++){if(G.parts.length>600)G.parts.shift();const a=rnd(0,TAU),v=rnd(.5,sp);G.parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:ri(15,35),col:Math.random()<.3?'#fff':col,s:ri(2,4)})}}
 function decal(x,y,r,k){if(!G)return;if(G.decals.length>140)G.decals.shift();G.decals.push({x,y,r,k,t:900,T:900,s:ri(0,9999)})}
-function addAxp(n){if(save.alv>=MAXLV)return;save.axp+=n;let need=axpNeed(save.alv);while(save.axp>=need&&save.alv<MAXLV){save.axp-=need;levelUpAccount();need=axpNeed(save.alv)}}
+function addAxp(n){if(save.alv>=MAXLV)return;if(G&&G.state==='play'&&G.S&&G.S.axp)n*=1+G.S.axp;save.axp+=n;let need=axpNeed(save.alv);while(save.axp>=need&&save.alv<MAXLV){save.axp-=need;levelUpAccount();need=axpNeed(save.alv)}}
 function levelUpAccount(){save.alv++;const p=1+(save.alv%10===0?2:0);save.pts+=p;const t=save.alv%10===0?'　称号「'+titleOf(save.alv)+'」獲得！':'';if(G)note('冒険者レベル '+save.alv+'！ ポイント+'+p+t);else toast('冒険者レベル '+save.alv+'！ ポイント+'+p+t)}
 function achieve(id){if(save.ach[id])return;const a=ACH.find(x=>x.id===id);if(!a)return;save.ach[id]=1;let got;
   if(a.sp==='w'){addItem('w',WSPEX,16);got='SPEX武器「'+WEAPONS[WSPEX].name+'」'}else if(a.sp==='a'){for(let i=0;i<SLOTS.length;i++)addItem('e',ESPEX+i,16);got='SPEX防具「神域」シリーズ5部位'}else if(a.sp==='c'){makeSpexCharm();got='SPEXチャーム「'+CH_SP[CH_SP_N][0]+'」'}else{addItem('w',a.w,7);got='EX武器「'+WEAPONS[a.w].name+'」'}
@@ -1797,10 +1903,11 @@ function hitCrate(c){if(c.hc>G.t)return;c.hc=G.t+8;c.hp--;c.fl=6;sfx('crack');bu
 
 function hurt(e,dmg,o){
   if(!alive(e))return;const S=G.S;
+  if(o&&o.sw&&SWPM[o.sw])dmg*=SWPM[o.sw];/* v6.6：特殊武器の強さの段階 */
   if(e.boss||e.elite)dmg*=S.bossd;if(G.buf.atk>0)dmg*=1.6;
   if(S.bers)dmg*=1+(1-G.p.hp/S.maxhp)*S.bers*2;
-  dmg*=extDmg(e)*v5Dmg(e);
-  const crit=Math.random()<S.crit;if(crit)dmg*=S.critd;
+  dmg*=extDmg(e)*v5Dmg(e);if(e.defm>1)dmg/=e.defm;/* v6.4：敵の防御（10ウェーブごと×1.5） */
+  const crit=Math.random()<S.crit;if(crit){dmg*=S.critd;if(S.cheal||S.cboom||S.cfrz)v65Crit(e,dmg)}
   e.hp-=dmg;e.flash=5;G.vacc+=dmg*S.vamp;if(G.onHurt)G.onHurt(e,dmg);if(crit)extCrit(e,dmg,o);
   if(S.burn&&Math.random()<S.burn){e.poison=Math.max(e.poison,180);e.pdmg=Math.max(e.pdmg||0,dmg*.1*S.dotm)}
   if(S.chill&&Math.random()<S.chill)e.slow=Math.max(e.slow,60);
@@ -1833,7 +1940,7 @@ function kill(e){
     for(const d of G.drops)if(d.k==='xp'||d.k==='coin')d.mag=true;
     G.fx.push({k:'nova',x:e.x,y:e.y,r:0,R:320,t:30,T:30,col:'#fff'});decal(e.x,e.y,120,'crater');
     if(e.fin&&!G.endless){G.finale={t:0,x:e.x,y:e.y,spr:e.spr};G.focus={x:e.x,y:e.y};G.ebul=[];for(const en of G.enemies)if(!en.dead){en.dead=true;burst(en.x,en.y,en.col,6)}}
-    else{G.slow=110;G.slowMax=110;G.slowAcc=0;G.focus={x:e.x,y:e.y};G.flash=20;G.bossDone=true;
+    else{if(!save.noSlow&&G.mode!=='dgn'){G.slow=110;G.slowMax=110;G.slowAcc=0;G.focus={x:e.x,y:e.y}}G.flash=20;G.bossDone=true;/* v6.4：設定でスローモーションなし。ダンジョンはいつもなし */
       if(!e.fin){G.mbk++;const n=1+G.mbk;G.pending+=n;note('中ボス撃破ボーナス：スキル×'+n)}}
     battleBGM();
   }
@@ -1900,9 +2007,9 @@ function damagePlayer(d,fixed){
   if(!fixed){if(P.inv>0||G.roll.t>0||G.buf.inv>0)return;
     if(Math.random()<G.S.dodge){P.inv=15;text(P.x,P.y-30,'MISS','#a0e0ff');return}
     if(G.shield>0){G.shield--;P.inv=30;G.fx.push({k:'nova',x:P.x,y:P.y,r:0,R:60,t:14,T:14,col:'#60c0ff'});return}
-    d*=(1-G.S.dr)*extTaken();P.inv=Math.round(40*(1+G.S.invm));P.hitT=40;extHurtMe();G.shake=Math.max(G.shake,8);burst(P.x,P.y,'#ff4040',8);sfx('hurt');
+    d*=(1-G.S.dr)*extTaken()*v65Taken();P.inv=Math.round(40*(1+G.S.invm));P.hitT=40;extHurtMe();G.shake=Math.max(G.shake,8);burst(P.x,P.y,'#ff4040',8);sfx('hurt');
     if(G.S.thorns)nova(P.x,P.y,120,G.power*.6*G.S.thorns,'#ff8060',{kb:30})}
-  P.hp-=d;G.hit=true;text(P.x,P.y-30,'-'+fmt(d),'#ff4040',!fixed);
+  P.hp-=d;G.hit=true;text(P.x,P.y-30,'-'+fmt(d),'#ff4040',!fixed);if(G.S.hitheal&&!fixed){const h=d*G.S.hitheal;G.later.push({t:120,f:()=>{if(G&&G.p.hp>0)G.p.hp=Math.min(G.S.maxhp,G.p.hp+h)}})}
   if(P.hp<=0&&G.netDuel&&netRespawn())return;
   if(P.hp<=0&&extGuts())return;
   /* v5.6：チャームの「確率で死亡回避」 */
@@ -1911,14 +2018,14 @@ function damagePlayer(d,fixed){
 }
 function startDying(){G.state='dying';G.dieT=0;G.p.hp=0;sfx('die');playBGM(null);['ovLv','ovPz'].forEach(i=>$(i).classList.remove('on'))}
 function startRoll(){const P=G.p,R=G.roll;if(R.cd>0||R.t>0||G.state!=='play')return;let dx=(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0)+JOY.x,dy=(keys.ArrowDown?1:0)-(keys.ArrowUp?1:0)+JOY.y;if(!dx&&!dy){dx=P.fx;dy=P.fy}const l=Math.hypot(dx,dy)||1;
-  R.t=18;R.dx=dx/l;R.dy=dy/l;R.cd=G.S.rollcd;sfx('roll');extRoll()}
-function usePotion(){if(!G||G.state!=='play')return;if(save.potions<=0){note('回復薬がない（ショップで購入）');return}if(G.potcd>0)return;save.potions--;const S=G.S;G.potcd=Math.round(POTION.cd*(1-Math.min(.6,S.potm)));G.p.hp=Math.min(S.maxhp,G.p.hp+S.maxhp*.5*S.healm*(1+S.potm*.66));sfx('potion');G.fx.push({k:'nova',x:G.p.x,y:G.p.y,r:0,R:90,t:20,T:20,col:'#60ff90'});text(G.p.x,G.p.y-40,'回復！','#60ff90',true)}
+  R.t=18;R.dx=dx/l;R.dy=dy/l;R.cd=G.S.rollcd;sfx('roll');extRoll();v65Roll()}
+function usePotion(){if(!G||G.state!=='play')return;if(save.potions<=0){note('回復薬がない（ショップで購入）');return}if(G.potcd>0)return;save.potions--;G.potT=G.time;const S=G.S;G.potcd=Math.round(POTION.cd*(1-Math.min(.6,S.potm)));G.p.hp=Math.min(S.maxhp,G.p.hp+S.maxhp*.5*S.healm*(1+S.potm*.66));sfx('potion');G.fx.push({k:'nova',x:G.p.x,y:G.p.y,r:0,R:90,t:20,T:20,col:'#60ff90'});text(G.p.x,G.p.y-40,'回復！','#60ff90',true)}
 
 // ---- 特殊武器 ----
 const swSt=id=>save.sw[id]||(save.sw[id]={lv:1,xp:0});
 function swHit(id){const s=save.sw[id];if(!s||s.lv>=100)return;s.xp++;const need=20+s.lv*8;if(s.xp>=need){s.xp-=need;s.lv++;if(s.lv%10===0||s.lv===100)note(SWEP.find(w=>w.id===id).n+' がLv'+s.lv+'に成長！')}}
 function useSW(id){
-  if(!G||G.state!=='play'||!save.sw[id])return;const def=SWEP.find(w=>w.id===id);if((G.swcd[id]||0)>0)return;G.swcd[id]=Math.round(def.cd*G.S.swcdm);
+  if(!G||G.state!=='play'||!save.sw[id])return;const def=SWEP.find(w=>w.id===id);if((G.swcd[id]||0)>0)return;G.swcd[id]=Math.round(def.cd*G.S.swcdm);G.swT=G.time;
   const P=G.p,s=swSt(id),lv=s.lv,pw=G.power,g=1+.05*(lv-1),t=nearest(P.x,P.y,600),a=t?Math.atan2(t.y-P.y,t.x-P.x):Math.atan2(P.fy,P.fx),o={sw:id};
   G.banner={t:60,txt:def.n+'！',sub:''};
   switch(id){
@@ -1984,11 +2091,11 @@ function update(dying){
     const n=G.enemies.length,boss=isBossWave()&&!G.bossDone;
     if(G.noWave){v5Mode()}else{
     if(G.hordeT===undefined)G.hordeT=1800;if(!boss&&--G.hordeT<=0){G.hordeT=ri(2700,4200);spawnHorde()}
-    if(n<520&&(boss||G.spawned<G.quota*1.5)){if(--G.spawnT<=0){const k=Math.ceil((3+Math.floor(G.wave/15)+(G.si>0?1:0)+Math.floor(Math.min(G.si,99)/10))*((G.evm&&G.evm.cnt)||1)*SPAWNM);G.spawnT=boss?16:Math.max(2,(60*9/G.quota)*k);for(let i=0;i<k;i++){const p=spawnPos();spawnEnemy(pickMon(),p.x,p.y,Math.random()<.02+G.wave*.0004)}}}
-    if(G.ev&&G.ev.left>0&&G.t%4===0){const a=rnd(0,TAU),d=rnd(380,520);for(let i=0;i<2&&G.ev.left>0;i++){spawnEnemy(G.ev.m,clamp(P.x+Math.cos(a)*d+rnd(-40,40),-ARENA,ARENA),clamp(P.y+Math.sin(a)*d+rnd(-40,40),-ARENA,ARENA),Math.random()<.25,true);G.ev.left--;G.ev.alive++}}
+    if(!G.boss&&n<520&&(boss||G.spawned<G.quota*1.5)){if(--G.spawnT<=0){const k=Math.ceil((3+Math.floor(G.wave/15)+(G.si>0?1:0)+Math.floor(Math.min(G.si,99)/10))*((G.evm&&G.evm.cnt)||1)*SPAWNM);G.spawnT=boss?16:Math.max(2,(60*9/G.quota)*k);for(let i=0;i<k;i++){const p=spawnPos();spawnEnemy(pickMon(),p.x,p.y,Math.random()<.02+G.wave*.0004)}}}
+    if(!G.boss&&G.ev&&G.ev.left>0&&G.t%4===0){const a=rnd(0,TAU),d=rnd(380,520);for(let i=0;i<2&&G.ev.left>0;i++){spawnEnemy(G.ev.m,clamp(P.x+Math.cos(a)*d+rnd(-40,40),-ARENA,ARENA),clamp(P.y+Math.sin(a)*d+rnd(-40,40),-ARENA,ARENA),Math.random()<.25,true);G.ev.left--;G.ev.alive++}}
     if(!G.boss&&!G.clearT&&(G.wk>=G.quota||G.waveT>=60*100||(G.bossDone&&isBossWave()))){G.bossDone=false;nextWave()}}
     v5Update();
-    if(--G.crateT<=0){G.crateT=rnd(1300,2600)/S.crate;spawnCrate()}
+    if(--G.crateT<=0){G.crateT=rnd(1300,2600)/S.crate*(1-Math.min(.6,S.crateS||0));spawnCrate()}
     if(G.p.hp<S.maxhp*.25&&G.t%90===0&&P.hp>0)sfx('click');
   }
   for(const c of G.crates){c.t++;if(c.fl>0)c.fl--;if(c.z>0){c.z=Math.max(0,c.z-5);if(c.z===0){sfx('thud');burst(c.x,c.y,'#d0b080',14,3);decal(c.x,c.y,26,'scorch')}}if(c.t>60*50)c.dead=true}
@@ -1999,7 +2106,7 @@ function update(dying){
   sep();
   for(const p of G.projs)updProj(p);G.projs=G.projs.filter(p=>!p.dead);
   const pt=G.pet;
-  for(const b of G.ebul){b.x+=b.vx;b.y+=b.vy;b.life--;if(!dying&&Math.hypot(b.x-P.x,b.y-P.y)<b.r+10){if(P.inv>0||G.roll.t>0||G.buf.inv>0||!extBullet(b))damagePlayer(b.dmg);b.life=0}else if(pt&&!pt.dead&&Math.hypot(b.x-pt.x,b.y-pt.y)<b.r+10){petHurt(b.dmg);b.life=0}}
+  for(const b of G.ebul){if(b.tn||b.ac||b.hm>0||b.spl)ebulFx(b);if(G.S.bslow&&!b.bs&&Math.abs(b.x-P.x)<100&&Math.abs(b.y-P.y)<100){b.bs=1;const k=1-Math.min(.6,G.S.bslow);b.vx*=k;b.vy*=k}b.x+=b.vx;b.y+=b.vy;b.life--;if(!dying&&Math.hypot(b.x-P.x,b.y-P.y)<b.r+10){G.blt=1;if(P.inv>0||G.roll.t>0||G.buf.inv>0||!extBullet(b))damagePlayer(b.dmg);G.blt=0;b.life=0}else if(pt&&!pt.dead&&Math.hypot(b.x-pt.x,b.y-pt.y)<b.r+10){petHurt(b.dmg);b.life=0}}
   G.ebul=G.ebul.filter(b=>b.life>0);
   for(const m of G.mines){m.t++;for(const e of G.enemies){if(alive(e)&&Math.hypot(e.x-m.x,e.y-m.y)<e.r+12){explode(m.x,m.y,m.R,m.dmg,'#ffa040');if(m.cl)for(let i=0;i<6;i++){const a=i*TAU/6;G.fx.push({k:'strike',x:m.x+Math.cos(a)*80,y:m.y+Math.sin(a)*80,t:12+i*3,T:12+i*3,R:m.R*.7,dmg:m.dmg*.6,col:'#ffa040'})}m.dead=true;break}}if(m.t>900)m.dead=true}
   G.mines=G.mines.filter(m=>!m.dead);
@@ -2024,7 +2131,7 @@ function update(dying){
 }
 function pickup(d){const S=G.S,P=G.p;extPickup(d);
   const em=G.evm||{};
-  if(d.k==='xp'){G.xp+=d.v*S.xp*(G.buf.xp>0?2:1)*(em.xp||1);sfx('xp');while(G.xp>=G.need){G.xp-=G.need;G.lvl++;G.need=Math.floor((G.need*1.17+7));G.pending++;extLevelUp();if(G.base.lvlheal)P.hp=Math.min(S.maxhp,P.hp+S.maxhp*G.base.lvlheal)}}
+  if(d.k==='xp'){G.xp+=d.v*S.xp*(G.buf.xp>0?2:1)*(em.xp||1);sfx('xp');while(G.xp>=G.need){G.xp-=G.need;G.lvl++;G.need=Math.floor((G.need*1.17+7));G.pending++;extLevelUp();if(S.lvheal)P.hp=Math.min(S.maxhp,P.hp+S.maxhp*S.lvheal);if(G.base.lvlheal)P.hp=Math.min(S.maxhp,P.hp+S.maxhp*G.base.lvlheal)}}
   else if(d.k==='coin'){const c=Math.ceil(d.v*S.coin*(em.coin||1)*(G.gold>0?3:1));G.coins+=c;if(G.vsCoin)G.vsCoin(d.v);sfx('coin')}
   else if(d.k==='mat'){const m=Math.ceil(d.v*(em.mat||1));G.mats+=m;text(d.x,d.y,'魔石+'+m,'#d080ff')}
   else if(d.k==='heart'){P.hp=Math.min(S.maxhp,P.hp+S.maxhp*.1*S.healm);text(d.x,d.y,'HP回復','#60ff90');sfx('potion')}
@@ -2079,10 +2186,11 @@ function bossAI(e,dx,dy,d,dying){
   if(pat==='radial'){const n=e.fin?30:20,off=rnd(0,1);for(let i=0;i<n;i++)shot(off+i*TAU/n,2.8,'#ff5050')}
   if(pat==='aimed'){for(let i=-2;i<=2;i++)shot(a0+i*.18,4.5,'#ffb030');if(e.phase2)for(let i=-2;i<=2;i++)shot(a0+i*.18,3.2,'#ffb030')}
   if(pat==='spiral')e.spiral=72;
-  if(pat==='summon'){for(let i=0;i<8;i++){const a=i*TAU/8;spawnEnemy(pickMon(),e.x+Math.cos(a)*80,e.y+Math.sin(a)*80,false)}G.fx.push({k:'nova',x:e.x,y:e.y,r:0,R:100,t:20,T:20,col:'#c060ff'})}
+  if(pat==='summon'){for(let i=0;i<8;i++){const a=i*TAU/8;spawnEnemy(pickMon(),e.x+Math.cos(a)*80,e.y+Math.sin(a)*80,false).bsum=1}G.fx.push({k:'nova',x:e.x,y:e.y,r:0,R:100,t:20,T:20,col:'#c060ff'})}
   if(pat==='charge'){e.st='charge';e.stT=50;e.cx=Math.cos(a0);e.cy=Math.sin(a0);G.fx.push({k:'line',x:e.x,y:e.y,a:a0,t:25,T:25})}
   if(pat==='rain'){for(let i=0;i<(e.fin?10:7);i++)G.fx.push({k:'warn',x:P.x+rnd(-150,150),y:P.y+rnd(-150,150),R:50,t:55,T:55,dmg:e.dmg*.8});G.fx.push({k:'warn',x:P.x,y:P.y,R:50,t:55,T:55,dmg:e.dmg*.8})}
   if(pat==='laser'){const n=e.phase2?5:3;for(let i=0;i<n;i++)G.fx.push({k:'blaser',x:e.x,y:e.y,a:a0+(i-(n-1)/2)*.5,t:50,T:50,dmg:e.dmg})}
+  if(BPATS.indexOf(pat)>=8)bossPat2(e,pat,a0,bd,shot);
   if(pat==='ring'){for(let r=0;r<2;r++)for(let i=0;i<24;i++)if(i%6!==r*3)G.ebul.push({x:e.x,y:e.y,vx:Math.cos(i*TAU/24+r*.13)*(2+r),vy:Math.sin(i*TAU/24+r*.13)*(2+r),r:7,dmg:bd,life:300,col:'#60e0ff'})}
 }
 function sep(){
@@ -2145,6 +2253,38 @@ function useSWW(id,lv){const i=+id.slice(1),it=swBestItem(i);if(!it)return;const
   const shot=()=>{if(!G||G.state!=='play')return;const w0=G.w,p0=G.power,cd0=G.cd;G.w={it,d,dmg:dm};G.power=dm*G.S.atk*G.S.dmg*g;const k0=keys[' '];keys[' ']=true;
     try{fireMain()}finally{keys[' ']=k0;G.w=w0;G.power=p0;G.cd=cd0}swHit(id)};
   for(let k=0;k<8;k++)G.later.push({t:1+k*8,f:shot})}
+
+const defScale=()=>G&&G.wave>=10?Math.pow(1.5,Math.floor(G.wave/10)):1;
+
+/* ---- v6.4：ボスの行動パターン（追加16種） ---- */
+const BPATS=['radial','aimed','spiral','summon','charge','rain','laser','ring','cross','xcross','shotgun','wall','flower','meteor','snipe','blink','dcharge','spinlaser','mines','homing','curve','quakering','split','vortex'];
+Object.assign(BPATN,{cross:'十字弾',xcross:'斜め十字弾',shotgun:'散弾',wall:'弾の壁',flower:'花火',meteor:'隕石雨',snipe:'狙撃',blink:'瞬間移動',dcharge:'連続突進',spinlaser:'回転光線',mines:'機雷',homing:'追尾弾',curve:'曲がる弾',quakering:'地割れの輪',split:'分裂弾',vortex:'吸い込み'});
+function ebulFx(b){const P=G.p;
+  if(b.tn){const a=Math.atan2(b.vy,b.vx)+b.tn,s=Math.hypot(b.vx,b.vy);b.vx=Math.cos(a)*s;b.vy=Math.sin(a)*s}
+  if(b.ac){b.vx*=b.ac;b.vy*=b.ac;const s=Math.hypot(b.vx,b.vy);if(s>7){b.vx*=7/s;b.vy*=7/s}}
+  if(b.hm>0){b.hm--;const s=Math.hypot(b.vx,b.vy),c=Math.atan2(b.vy,b.vx),w=Math.atan2(P.y-b.y,P.x-b.x);let d=w-c;while(d>Math.PI)d-=TAU;while(d<-Math.PI)d+=TAU;const a=c+clamp(d,-.05,.05);b.vx=Math.cos(a)*s;b.vy=Math.sin(a)*s}
+  if(b.spl&&b.life===b.spl){for(let i=0;i<8;i++){const a=i*TAU/8+.2;G.ebul.push({x:b.x,y:b.y,vx:Math.cos(a)*3,vy:Math.sin(a)*3,r:6,dmg:b.dmg*.7,life:200,col:b.col})}b.life=1;burst(b.x,b.y,b.col,6)}}
+function bossPat2(e,pat,a0,bd,shot){const P=G.p,ph=e.phase2,push=o=>G.ebul.push(Object.assign({x:e.x,y:e.y,r:8,dmg:bd,life:300},o));
+  switch(pat){
+    case'cross':for(let k=0;k<4;k++)for(let j=0;j<5;j++){const a=k*TAU/4+(ph?TAU/8:0);shot(a,2+j*.7,'#ff8040')}break;
+    case'xcross':for(let k=0;k<4;k++)for(let j=0;j<5;j++){const a=k*TAU/4+TAU/8+a0*0;shot(a+(j%2?.05:-.05),2+j*.7,'#ff40c0')}break;
+    case'shotgun':for(let i=0;i<(ph?18:12);i++)shot(a0+rnd(-.5,.5),rnd(3,6),'#ffe040');break;
+    case'wall':{const px=-Math.sin(a0),py=Math.cos(a0),gap=ri(-5,5);for(let i=-8;i<=8;i++){if(Math.abs(i-gap)<2)continue;G.ebul.push({x:e.x+px*i*26,y:e.y+py*i*26,vx:Math.cos(a0)*2.4,vy:Math.sin(a0)*2.4,r:9,dmg:bd,life:320,col:'#c0a0ff'})}break}
+    case'flower':for(let r=0;r<3;r++)for(let i=0;i<12;i++){const a=i*TAU/12+r*.26;shot(a,1.8+r*.8,['#ff60a0','#ffa0d0','#ff2080'][r])}break;
+    case'meteor':for(let i=0;i<(ph?16:11);i++){const a=rnd(0,TAU),d=rnd(0,260);G.fx.push({k:'warn',x:P.x+Math.cos(a)*d,y:P.y+Math.sin(a)*d,R:58,t:50+i*4,T:50+i*4,dmg:e.dmg*.8})}break;
+    case'snipe':for(let k=0;k<(ph?5:3);k++)G.later.push({t:k*12,f:()=>{if(e.dead||!G)return;const a=Math.atan2(G.p.y-e.y,G.p.x-e.x);G.ebul.push({x:e.x,y:e.y,vx:Math.cos(a)*8,vy:Math.sin(a)*8,r:6,dmg:bd*1.3,life:160,col:'#ffffff'})}});break;
+    case'blink':{burst(e.x,e.y,'#a060ff',16,4);const a=rnd(0,TAU);e.x=clamp(P.x+Math.cos(a)*200,-ARENA,ARENA);e.y=clamp(P.y+Math.sin(a)*200,-ARENA,ARENA);burst(e.x,e.y,'#a060ff',16,4);G.later.push({t:20,f:()=>{if(e.dead)return;for(let i=0;i<16;i++)G.ebul.push({x:e.x,y:e.y,vx:Math.cos(i*TAU/16)*3,vy:Math.sin(i*TAU/16)*3,r:7,dmg:bd,life:240,col:'#a060ff'})}});sfx('magic');break}
+    case'dcharge':for(let k=0;k<(ph?3:2);k++)G.later.push({t:k*60,f:()=>{if(e.dead||!G)return;const a=Math.atan2(G.p.y-e.y,G.p.x-e.x);e.st='charge';e.stT=50;e.cx=Math.cos(a);e.cy=Math.sin(a);G.fx.push({k:'line',x:e.x,y:e.y,a,t:25,T:25})}});break;
+    case'spinlaser':{const n=ph?8:6,o=rnd(0,TAU);for(let i=0;i<n;i++)G.fx.push({k:'blaser',x:e.x,y:e.y,a:o+i*TAU/n,t:60,T:60,dmg:e.dmg})}break;
+    case'mines':for(let i=0;i<(ph?14:10);i++){const a=rnd(0,TAU),d=rnd(60,240);G.ebul.push({x:P.x+Math.cos(a)*d,y:P.y+Math.sin(a)*d,vx:0,vy:0,r:10,dmg:bd,life:260,col:'#ff3030'})}break;
+    case'homing':for(let i=0;i<(ph?8:5);i++){const a=a0+(i-2)*.5;push({vx:Math.cos(a)*2.6,vy:Math.sin(a)*2.6,hm:120,life:260,col:'#40ffa0',r:9})}break;
+    case'curve':for(let i=0;i<16;i++){const a=i*TAU/16;push({vx:Math.cos(a)*2.5,vy:Math.sin(a)*2.5,tn:(i%2?.02:-.02),col:'#80c0ff',r:7})}break;
+    case'quakering':{const n=ph?14:10;for(let i=0;i<n;i++){const a=i*TAU/n;G.fx.push({k:'warn',x:P.x+Math.cos(a)*130,y:P.y+Math.sin(a)*130,R:46,t:55,T:55,dmg:e.dmg*.8})}G.fx.push({k:'warn',x:P.x,y:P.y,R:40,t:80,T:80,dmg:e.dmg*.8});break}
+    case'split':for(let i=0;i<(ph?5:3);i++){const a=a0+(i-(ph?2:1))*.4;push({vx:Math.cos(a)*2.4,vy:Math.sin(a)*2.4,r:13,spl:240,life:300,col:'#ffa020'})}break;
+    case'vortex':{for(let i=0;i<24;i++){const a=i*TAU/24;push({vx:Math.cos(a)*1.2,vy:Math.sin(a)*1.2,ac:1.03,col:'#c040ff',r:7})}const dx=e.x-P.x,dy=e.y-P.y,d=Math.hypot(dx,dy)||1;for(let k=0;k<20;k++)G.later.push({t:k*2,f:()=>{if(!G||e.dead)return;G.p.x+=dx/d*2.2;G.p.y+=dy/d*2.2}});G.fx.push({k:'hole',x:e.x,y:e.y,R:160,t:40,T:40});break}
+  }}
+
+function bossPats(th,b,loop,fin){const Rb=seeded(th*1009+b*97+(loop||0)*13+7),sh=BPATS.slice();for(let i=sh.length-1;i>0;i--){const j=Math.floor(Rb()*(i+1));[sh[i],sh[j]]=[sh[j],sh[i]]}return fin?sh.slice(0,10):sh.slice(0,b>=4?4:3)}
 
 
 // ---- メインスキル30種（自動攻撃）----
@@ -2511,25 +2651,25 @@ function v5Rec(S){for(const sk of SUBS3){S[sk.fx[0][0]]=S[sk.fx[0][0]]||0;const 
   if(S.exe)S.exe=Math.min(.25,S.exe);if(S.dbl)S.dbl=Math.min(.8,S.dbl)}
 
 // ---- チャーム・本・鍵を作る ----
-function rollCharmTier(){const r=Math.random()*100;return r<50?1:r<78?2:r<92?3:r<98?4:5}
+function rollCharmTier(){const r=Math.random()*100;return r<50?1:r<78?2:r<92?3:r<97.5?4:r<99.3?5:r<99.75?6:r<99.92?7:r<99.98?8:r<99.995?9:10}/* v6.6：ティア6〜10はとてもまれ */
 function makeCharm(t,mini){
-  const st=[],n=t<=1?1:t<=3?2:3;const pn=CH_NORM.slice(),pr=CH_RARE.slice();
+  const st=[],n=t<=1?1:t<=3?2:t<=6?3:4;const pn=CH_NORM.slice(),pr=CH_RARE.slice();
   for(let i=0;i<n;i++){const pool=Math.random()<CH_RARE_P&&pr.length?pr:pn;const j=Math.floor(Math.random()*pool.length),[k,v]=pool.splice(j,1)[0];st.push([k,Math.round(v*(1+t*.9)*rnd(.8,1.2)*10000)/10000])}
-  const c={u:save.cuid++,t,st,sp:t>=4?Math.floor(Math.random()*CH_SP_N):-1};
+  const c={u:save.cuid++,t,st,sp:t>=4?Math.floor(Math.random()*CH_SP_N):-1};if(t>=CH_SP2T&&!mini)chRollSp2(c);
   if(mini){c.mini=1;c.t=5;c.sp=-1}
   save.charms.push(c);save.st.charms=(save.st.charms||0)+1;return c}
 // SPEXチャーム（隠し実績「完全なる者」の報酬）
-function makeSpexCharm(){const c={u:save.cuid++,t:6,st:[['dmgM',.3],['crit',.08],['S.dsave',.1],['dodge',.06]],sp:CH_SP_N};save.charms.push(c);save.st.charms=(save.st.charms||0)+1;return c}
+function makeSpexCharm(){const c={u:save.cuid++,t:CH_SPT,st:[['dmgM',.3],['crit',.08],['S.dsave',.1],['dodge',.06]],sp:CH_SP_N};save.charms.push(c);save.st.charms=(save.st.charms||0)+1;return c}
 /* v6.0：チャームのレベル（1〜10）。合成で上がる。1レベルごとに能力の値 +15%（Lv10で2.35倍）。Lv7で2つ目の特殊能力 */
 const CH_LVMAX=10,CH_SP2LV=7,chLv=c=>c.lv||1,chLvM=c=>1+.15*(chLv(c)-1);
 const chMergeCost=c=>Math.round(chCoin(c)*.5*Math.pow(1.8,chLv(c)-1));
 function chRollSp2(c){const o=[];for(let i=0;i<CH_SP_N;i++)if(i!==c.sp)o.push(i);c.sp2=o[Math.floor(Math.random()*o.length)]}
-const charmName=c=>c.mini?CH_MINI.n:(c.sp>=0?CH_SP[c.sp][0]:['','小さな','守りの','輝く','英雄の','神々の'][c.t]+'お守り');
+const charmName=c=>c.mini?CH_MINI.n:(c.sp>=0?CH_SP[c.sp][0]:['','小さな','守りの','輝く','英雄の','神々の','竜王の','星界の','天帝の','創世の','無限の'][c.t]+'お守り');
 const CH_LB={atk:'攻撃',aspd:'攻撃速度',crit:'会心率',critd:'会心ダメ',hpP:'最大HP',def:'防御',regen:'回復/秒',spdP:'スピード',xp:'経験値',coin:'コイン',luck:'ドロップ率',dr:'被ダメ軽減',bossd:'ボス特効',skm:'スキルダメージ',dodge:'回避率',dmgM:'ダメージ',cdmM:'スキル速度',area:'攻撃範囲',sarea:'スキル範囲',magP:'回収範囲',wpm:'武器攻撃','S.kbm':'ノックバック','S.dsave':'確率で死亡回避',charmR:'チャームドロップ率',keyR:'鍵の出やすさ',vamp:'吸血',matm:'魔石',  'S.exe':'即撃破ライン','S.dbl':'2回攻撃',healm:'回復効果','S.first':'満タンの敵へ',petm:'ペット攻撃',waveb:'ウェーブボーナス'};
 const CH_RK=new Set(CH_RARE.map(x=>x[0]));
 function charmDesc(c){
   const lm=chLvM(c);const p=c.st.map(([k,v0])=>{const v=v0*lm;return(CH_RK.has(k)?'<b style="color:#c04000">★':'')+(CH_LB[k]||k)+(k==='def'||k==='regen'?' +'+Math.round(v*10)/10:' +'+Math.round(v*1000)/10+'%')+(CH_RK.has(k)?'</b>':'')}).join('・');
-  return p+(c.sp>=0?'【特殊】'+CH_SP[c.sp][1]:'')+(c.sp2>=0&&CH_SP[c.sp2]?'<b style="color:#a03080">【Lv7特殊】'+CH_SP[c.sp2][0]+'：'+CH_SP[c.sp2][1]+'</b>':'')+(c.mini?'【特殊】'+CH_MINI.sp[1]:'')}
+  return p+(c.sp>=0?'【特殊】'+CH_SP[c.sp][1]:'')+(c.sp2>=0&&CH_SP[c.sp2]?'<b style="color:#a03080">'+(c.t>=CH_SP2T?'【ティア7以上の特殊】':'【Lv7特殊】')+CH_SP[c.sp2][0]+'：'+CH_SP[c.sp2][1]+'</b>':'')+(c.mini?'【特殊】'+CH_MINI.sp[1]:'')}
 function addBook(t){const fi=Math.floor(Math.random()*ENF.length),id=fi*5+t-1;save.books[id]=(save.books[id]||0)+1;return ENCH[id]}
 function giveRew(rw,mult){mult=mult||1;const out=[];
   if(rw.coin){const v=Math.floor(rw.coin*mult);save.coins+=v;out.push(fmt(v)+'コイン')}
@@ -2558,7 +2698,7 @@ const progSi=()=>{let n=0;for(let i=0;i<NST;i++)if(save.clear[i])n=i+1;return Ma
 // ---- 出撃開始時 ----
 let lastRun={mode:null};
 function v5Start(){
-  G.streak=0;G.streakT=0;G.pillars=[];G.lvRings=[];G._lv=1;G.gold=0;G.aegis=0;G.sabers=null;G.prism=null;G.apoc=null;G.phantom=null;G.tsu=null;G.vorts=[];G.bots=[];G.loot=[];G.bossKills=0;
+  G.streak=0;G.streakT=0;G.pillars=[];G.lvRings=[];G._lv=1;G.gold=0;G.aegis=0;G.sabers=null;G.prism=null;G.apoc=null;G.starf=null;G.eclip=null;G.phantom=null;G.tsu=null;G.vorts=[];G.bots=[];G.loot=[];G.bossKills=0;
   const o=G.opt||{};
   if(G.mode==='event'){const ev=EVT.find(e=>e.id===o.ev);G.evDef=ev;G.evm=ev.mod;G.goal=EVT_GOAL;G.bioOv=BIOMES[ev.bi[0]][ev.bi[1]];
     G.banner={t:150,txt:ev.n,sub:'WAVE '+EVT_GOAL+' のボスを倒せばクリア！'}}
@@ -2634,7 +2774,6 @@ function v5Mode(){
   const P=G.p,n=G.enemies.length;
   if(G.mode==='dgn'){
     if(!G.boss&&G.dgnWait>0){if(--G.dgnWait===0)dgnFloor()}
-    if(G.boss&&G.t%240===0&&n<60)for(let i=0;i<6;i++){const p=spawnPos();spawnEnemy(pickMon(),p.x,p.y,Math.random()<.08)}
     return}
   if(G.mode==='vs'){const V=G.vs;if(V.over)return;V.t--;
     if(V.m.id==='surv')G.mk=1+G.time/1500;
@@ -2687,16 +2826,16 @@ function v5Clear(){
 
 // ---- 撃破時：連続撃破・チャーム・鍵・対戦の得点 ----
 function v5Kill(e){
-  const S=G.base;G.streak++;G.streakT=150;
+  v65Kill(e);rareKill(e);const S=G.base;G.streak++;G.streakT=150;
   if([25,50,100,200,500,1000].includes(G.streak)){G.stkShow={t:90,n:G.streak};sfx('streak')}
   if(G.mode==='vs')G.vsK=(G.vsK||0)+1;
   if(e.rival){vsFinish(true);return}
   if(e.boss){G.bossKills++;if(e.dgn)dgnCleared()}
   if(G.mode==='vs')return;
   const lk=G.S.luck;
-  const cr=(e.boss?1/20:e.elite?1/300:1/6000)/* v5.9：チャームの出る確率を下げた（前は 1/8・1/120・1/2500） */*lk*(1+(S.charmR||0)+(G.S.charmS||0))*(S.keyR>=1?2:1);
-  if(Math.random()<cr){const c=makeCharm(rollCharmTier());G.loot.push('チャーム');pillar(e.x,e.y,CHARM_COL[c.t]);note('★'+CHARM_TIER_N[c.t]+'チャーム「'+charmName(c)+'」を拾った！');sfx('charm')}
-  const kr=(e.boss?1/1000:e.elite?1/20000:1/100000)/* v6.1：鍵を10分の1に（前は 1/100・1/2000・1/10000） */*(1+(S.keyR||0)+(G.S.keyS||0))*(S.keyR>=1?2:1);
+  const cr=(e.rare?.2:e.boss?1/20:e.elite?1/300:1/10000)/* v6.6：ふつうの敵は1万体に1個（前は1/6000）。レア個体は20% */*lk*(1+(S.charmR||0)+(G.S.charmS||0))*(S.keyR>=1?2:1);
+  if(Math.random()<(e.rare?.2:cr)){const c=makeCharm(e.rare===2?Math.max(4,rollCharmTier()):rollCharmTier());G.loot.push('チャーム');pillar(e.x,e.y,CHARM_COL[c.t]);note('★'+CHARM_TIER_N[c.t]+'チャーム「'+charmName(c)+'」を拾った！');sfx('charm')}
+  const kr=(e.boss?1/1000:e.elite?1/20000:1/500000)/* v6.6：ふつうの敵は50万体に1本（前は1/100000） */*(1+(S.keyR||0)+(G.S.keyS||0))*(S.keyR>=1?2:1);
   if(G.S.swchg)for(const k in G.swcd)if(G.swcd[k]>0)G.swcd[k]=Math.max(0,G.swcd[k]-G.S.swchg);
   if(G.S.herb&&Math.random()<G.S.herb){save.potions++;text(e.x,e.y-20,'回復薬+1','#60ff90')}
   if(Math.random()<kr){save.keys++;G.loot.push('鍵');pillar(e.x,e.y,'#ffe060');G.banner={t:120,txt:'★ 鍵を手に入れた！ ★',sub:'ホームの「宝物庫」で開けられる'};sfx('key')}
@@ -2704,12 +2843,13 @@ function v5Kill(e){
 function pillar(x,y,col){G.pillars.push({x,y,col,t:240})}
 
 // ---- ウェーブ切り替え時 ----
-function v5Wave(){if(G.wave>1&&G.wave%10===1&&!G.mode){G.flash=Math.max(G.flash,10);G.shake=Math.max(G.shake,10);sfx('alarm')}}
+function v5Wave(){v65Wave();if(G.wave>1&&G.wave%10===1&&!G.mode){G.flash=Math.max(G.flash,10);G.shake=Math.max(G.shake,10);sfx('alarm')}}
 
 // ---- 毎フレーム ----
 function v5Update(){
+  v65Update();
   if(G.p.hp<(G.lhp||0))G.lhT=G.time;G.lhp=G.p.hp;
-  if(G.S.surround&&G.time%20===0){let n=0;const P=G.p;for(const e of G.enemies){if(!e.dead&&Math.abs(e.x-P.x)<220&&Math.abs(e.y-P.y)<220&&++n>=10)break}G.nearCnt=n}
+  if((G.S.surround||G.S.quiet)&&G.time%20===0){let n=0;const P=G.p;for(const e of G.enemies){if(!e.dead&&Math.abs(e.x-P.x)<220&&Math.abs(e.y-P.y)<220&&++n>=10)break}G.nearCnt=n}
   if(G.streakT>0&&--G.streakT===0)G.streak=0;
   if(G.stkShow&&--G.stkShow.t<=0)G.stkShow=null;
   if(G.intro&&--G.intro.t<=0)G.intro=null;
@@ -2741,6 +2881,11 @@ function useSW2(id,P,lv,pw,g,t,a,o){
     case'goldrush':G.gold=600+lv*6;swHit(id);G.banner={t:90,txt:'ゴールドラッシュ！',sub:'コイン3倍'};sfx('coin');break;
     case'phantom':G.phantom={t:30+Math.floor(lv/4),cd:0,x:P.x,y:P.y};sfx('slash');break;
     case'apocalypse':G.apoc={t:600};G.flash=30;G.shake=30;sfx('nuke');break;
+    case'ragnarok':for(let k=0;k<3;k++)G.later.push({t:k*25,f:()=>{G.flash=20;G.shake=30;sfx('nuke');for(const e of G.enemies)if(alive(e)&&Math.abs(e.x-G.p.x)<560&&Math.abs(e.y-G.p.y)<380)hurt(e,pw*12*g,{kb:60,burn:1,sw:id});G.fx.push({k:'nova',x:G.p.x,y:G.p.y,r:0,R:600,t:30,T:30,col:'#ff3020'})}});break;
+    case'genesis':{const n=24+Math.floor(lv/10);for(let i=0;i<n;i++)laser(P.x,P.y,i*TAU/n,900,26,pw*10*g,'#fffff0',{sw:id});P.hp=Math.min(G.S.maxhp,P.hp+G.S.maxhp*.3);G.flash=25;sfx('evolve');break}
+    case'starfall':G.starf={t:480,n:1+Math.floor(lv/20)};sfx('magic');break;
+    case'eclipse':G.tstop=Math.max(G.tstop||0,360);G.eclip={t:360};G.flash=20;sfx('magic');break;
+    case'zenith':G.flash=40;G.shake=40;sfx('nuke');for(const e of G.enemies)if(alive(e)&&Math.abs(e.x-P.x)<560&&Math.abs(e.y-P.y)<380)hurt(e,e.max*(e.boss?.08:.3)/(SWPM.zenith||1)+pw*20*g,{sw:id});G.fx.push({k:'nova',x:P.x,y:P.y,r:0,R:700,t:40,T:40,col:'#ffd700'});break;
   }
 }
 function updSW2(){
@@ -2752,6 +2897,8 @@ function updSW2(){
     if(v.t%10===0)for(const e of G.enemies)if(alive(e)&&Math.hypot(e.x-v.x,e.y-v.y)<90)hurt(e,pw*1.3*lvm('vortex'),{sw:'vortex'});if(G.t%3===0)G.parts.push({x:v.x+rnd(-40,40),y:v.y+rnd(-40,40),vx:rnd(-2,2),vy:-2,t:20,col:'#80ffc0',s:4})}
   G.vorts=G.vorts.filter(v=>v.t>0);
   if(G.phantom){const s=G.phantom;if(--s.cd<=0){s.cd=4;const e=nearest(s.x,s.y,600);if(e){G.fx.push({k:'bolt',x:s.x,y:s.y,ex:e.x,ey:e.y,t:8,T:8,col:'#a080ff'});s.x=e.x;s.y=e.y;slash(e.x,e.y,rnd(0,TAU),90,TAU,pw*3*lvm('phantom'),'#a080ff',{sw:'phantom'})}s.t--;if(s.t<=0)G.phantom=null}}
+  if(G.starf){const s=G.starf;s.t--;if(s.t%5===0)for(let i=0;i<s.n;i++){const e=nearest(P.x+rnd(-450,450),P.y+rnd(-320,320),450);if(e)meteor(e.x,e.y,90,pw*8*lvm('starfall'),'#a0c0ff',20,{sw:'starfall'})}if(s.t<=0)G.starf=null}
+  if(G.eclip){const s=G.eclip;s.t--;if(s.t%6===0){const e=nearest(P.x+rnd(-300,300),P.y+rnd(-200,200),500);if(e)slash(e.x,e.y,rnd(0,TAU),110,TAU,pw*5*lvm('eclipse'),'#8040c0',{sw:'eclipse'})}if(s.t<=0)G.eclip=null}
   if(G.apoc){const s=G.apoc;s.t--;const m=lvm('apocalypse');
     if(s.t%10===0){const e=nearest(P.x+rnd(-450,450),P.y+rnd(-320,320),450);if(e)meteor(e.x,e.y,100,pw*6*m,'#ff4020',25,{sw:'apocalypse'})}
     if(s.t%7===0){const e=nearest(P.x+rnd(-450,450),P.y+rnd(-320,320),450);if(e)bolt(e,pw*4*m,60,'#ffff80',{sw:'apocalypse'})}
@@ -2774,7 +2921,7 @@ function v5Dmg(e){let m=1;const S=G.S;
   if(S.longsh||S.close){const P=G.p,d=Math.hypot(e.x-P.x,e.y-P.y);if(S.longsh&&d>250)m*=1+S.longsh;if(S.close&&d<90)m*=1+S.close}
   if(S.wavep)m*=1+S.wavep*Math.min(10,Math.floor(G.wave/10));if(S.giant&&e.r>=24)m*=1+S.giant;if(S.endur)m*=1+S.endur*Math.min(5,G.time/3600);
   if(S.lucky7){G.h7=(G.h7||0)+1;if(G.h7%7===0)m*=1+S.lucky7}if(S.healthy&&G.p.hp>=G.S.maxhp*.9)m*=1+S.healthy;if(S.cold&&G.time-(G.lhT||0)>600)m*=1+S.cold;
-  if(S.spdpow)m*=1+S.spdpow*Math.max(0,Math.floor((G.S.spd/3.1-1)*10));if(S.warcry&&G.waveT<900&&!G.noWave)m*=1+S.warcry;if(S.anchor&&!G.p.moving)m*=1+S.anchor;if(S.surround)m*=1+S.surround*Math.min(1,(G.nearCnt||0)/10);if(G.netNear&&G.mode==='coop')m*=1+.1*Math.min(5,G.netNear);if(S.frenzy&&G.streak>=25)m*=1+S.frenzy;if(S.mirage&&G.mirT>0)m*=1+S.mirage;return m}
+  if(S.spdpow)m*=1+S.spdpow*Math.max(0,Math.floor((G.S.spd/3.1-1)*10));if(S.warcry&&G.waveT<900&&!G.noWave)m*=1+S.warcry;if(S.anchor&&!G.p.moving)m*=1+S.anchor;if(S.surround)m*=1+S.surround*Math.min(1,(G.nearCnt||0)/10);if(G.netNear&&G.mode==='coop')m*=1+.1*Math.min(5,G.netNear);if(S.frenzy&&G.streak>=25)m*=1+S.frenzy;if(S.mirage&&G.mirT>0)m*=1+S.mirage;return m*v65Dmg(e,S)}
 function v5DrawWorld(){
   netDrawWorld();
   if(G.S.aura){const x=G.p.x-cam.x,y=G.p.y-cam.y;cx.globalAlpha=.12+Math.sin(G.t*.2)*.05;cx.fillStyle='#ff6020';cx.beginPath();cx.arc(x,y,110,0,TAU);cx.fill();cx.globalAlpha=1}
@@ -2884,7 +3031,74 @@ function drawHotbar(){
 }
 function hotTap(x,y){const L=hotList();for(let i=0;i<9;i++){const r=hotRect(i);if(x>=r.x&&x<r.x+r.s&&y>=r.y&&y<r.y+r.s){if(L[i])useSW(L[i].id);return true}}return false}
 
-const chTierLv=c=>CHARM_TIER_N[c.t]+' <b>Lv'+chLv(c)+'</b>'+(chLv(c)>=CH_LVMAX?'（最大）':'');
+const chTierLv=c=>CHARM_TIER_N[c.t]+(chLv(c)>1?' <b>Lv'+chLv(c)+'</b>':'');/* v6.4：レベルは前の合成で上げたものだけ表示 */
+
+/* v6.4：チャーム合成はティアを上げる（能力は作り直し）。チャームガチャ（魔石） */
+const chUpCost=c=>Math.round(chCoin({t:Math.min(CH_TMAX,c.t+1)})*1.5*(c.t>=5?Math.pow(2,c.t-4):1));
+function chReroll(c,t){const tmp=makeCharm(t);save.charms=save.charms.filter(x=>x!==tmp);save.cuid--;save.st.charms=Math.max(0,(save.st.charms||1)-1);c.t=t;c.st=tmp.st;c.sp=tmp.sp}
+const CHG_COST=3000,CHG_ODDS=[35,30,20,9,3.5,1.5,.6,.25,.1,.05];
+function chgTier(){let r=Math.random()*100;for(let i=0;i<CHG_ODDS.length;i++){r-=CHG_ODDS[i];if(r<0)return i+1}return 1}
+
+/* ---- v6.5：サブスキル62種の動き ---- */
+function v65Dmg(e,S){let m=1;const P=G.p;
+  if(S.dotfoe&&(e.poison>0||e.burn>0))m*=1+S.dotfoe;if(S.lone&&!G.pet)m*=1+S.lone;
+  if(S.midr){const d=Math.hypot(e.x-P.x,e.y-P.y);if(d>=90&&d<=250)m*=1+S.midr}
+  if(S.fresh&&G.time-(e.born||0)<180)m*=1+S.fresh;if(S.potp&&G.time-(G.potT||-1e9)<600)m*=1+S.potp;if(S.swp&&G.time-(G.swT||-1e9)<300)m*=1+S.swp;
+  if(S.minion&&!e.elite&&!e.boss)m*=1+S.minion;if(S.lvpow)m*=1+S.lvpow*Math.min(1,G.lvl/100);if(S.kcnt)m*=1+S.kcnt*Math.min(1,(G.kills||0)/5000);
+  if(S.shp&&G.shield>0)m*=1+S.shp;if(S.nor&&G.time-(G.rollT||-1e9)>600)m*=1+S.nor;if(S.even&&G.wave%2===0)m*=1+S.even;if(S.quiet&&(G.nearCnt||0)<=3)m*=1+S.quiet;
+  if(S.front){const dx=e.x-P.x,dy=e.y-P.y,d=Math.hypot(dx,dy)||1;if((dx*P.fx+dy*P.fy)/d>.7)m*=1+S.front}
+  if(S.back&&((e.vx||0)*(e.x-P.x)+(e.vy||0)*(e.y-P.y))>0)m*=1+S.back;
+  if(S.bexe&&e.boss&&e.hp<e.max*.1)m*=1+S.bexe;if(S.early&&G.time<3600)m*=1+S.early;if(S.late&&G.wave>=50)m*=1+S.late;
+  if(S.markt&&G.markE===e)m*=1+S.markt;if(S.tiny&&e.r<14)m*=1+S.tiny;if(S.shooter&&(e.beh==='shoot'||e.beh==='spray'))m*=1+S.shooter;if(S.fast&&e.spd>2.2)m*=1+S.fast;
+  if(S.young&&G.lvl<=20)m*=1+S.young;if(S.revenge&&G.time-(G.lhT||-1e9)<180)m*=1+S.revenge;
+  return m}
+function v65Kill(e){const S=G.S,P=G.p;if(!S||e.rival)return;
+  if(S.kheal)P.hp=Math.min(S.maxhp,P.hp+S.maxhp*S.kheal);
+  if(S.shard&&Math.random()<S.shard)for(let i=0;i<3;i++)addProj(e.x,e.y,rnd(0,TAU),8,G.power*.8,{kind:'arrow',col:'#d0b080',r:6,pierce:2,life:40});
+  if(S.kfrz&&Math.random()<S.kfrz){for(const o of G.enemies)if(alive(o)&&!o.boss&&Math.hypot(o.x-e.x,o.y-e.y)<120)o.frz=Math.max(o.frz||0,60);G.fx.push({k:'nova',x:e.x,y:e.y,r:0,R:120,t:16,T:16,col:'#c0f0ff'})}
+  if(S.kpool&&Math.random()<S.kpool)G.pools.push({x:e.x,y:e.y,R:70,t:180,dmg:G.power*.3,col:'#60a020'});
+  if(S.kcoin&&Math.random()<S.kcoin)G.drops.push({x:e.x+rnd(-10,10),y:e.y+rnd(-10,10),k:'coin',v:Math.ceil((1+G.wave/12)*COM[G.si])*2});
+  if(S.kxp&&Math.random()<S.kxp)G.drops.push({x:e.x+rnd(-10,10),y:e.y+rnd(-10,10),k:'xp',v:e.xp||1});
+  if(S.kshld){G.kc65=(G.kc65||0)+1;if(G.kc65>=Math.max(20,60-8*S.kshld)){G.kc65=0;if(G.shield<3){G.shield++;text(P.x,P.y-40,'勝利の盾','#80c0ff')}}}
+  if(S.ebomb&&e.elite&&!G.v65in){explode(e.x,e.y,170,G.power*6*S.ebomb,'#ffa020');G.shake=Math.max(G.shake,8)}
+  if(S.bcoin&&e.boss){const v=Math.ceil((1+G.wave/12)*COM[G.si])*3;for(let i=0;i<15*S.bcoin;i++)G.drops.push({x:e.x+rnd(-90,90),y:e.y+rnd(-90,90),k:'coin',v,mag:true})}
+  if(S.ckill&&!e.boss&&!G.v65ck){G.v65ck=1;const dmg=Math.min(e.max*S.ckill,G.power*40);for(const o of G.enemies)if(alive(o)&&o!==e&&Math.abs(o.x-e.x)<110&&Math.abs(o.y-e.y)<110)hurt(o,dmg,{});G.v65ck=0}
+}
+function v65Crit(e,dmg){const S=G.S;if(S.cheal)G.p.hp=Math.min(S.maxhp,G.p.hp+S.maxhp*S.cheal);if(S.cboom&&!G.v65in&&Math.random()<S.cboom){G.v65in=1;explode(e.x,e.y,60,dmg*.3,'#ffc060');G.v65in=0}if(S.cfrz&&!e.boss)e.frz=Math.max(e.frz||0,30)}
+function v65Taken(){const S=G.S;let k=1;if(S.bdef&&G.boss&&!G.boss.dead)k*=1-Math.min(.5,S.bdef);if(G.blt&&S.bltdef)k*=1-Math.min(.5,S.bltdef);if(!G.blt&&S.tdef)k*=1-Math.min(.5,S.tdef);return k}
+function v65Roll(){const S=G.S,P=G.p;G.rollT=G.time;if(S.rheal)P.hp=Math.min(S.maxhp,P.hp+S.maxhp*S.rheal);
+  if(S.rfrz){for(const e of G.enemies)if(alive(e)&&!e.boss&&Math.hypot(e.x-P.x,e.y-P.y)<100)e.frz=Math.max(e.frz||0,30+S.rfrz*12);G.fx.push({k:'nova',x:P.x,y:P.y,r:0,R:100,t:14,T:14,col:'#c0f0ff'})}}
+function v65Wave(){const S=G.S;if(!S||G.wave<=1)return;
+  if(S.interest){const g=Math.min(Math.floor(G.coins*S.interest),Math.ceil(3000*COM[G.si]));if(g>0){G.coins+=g;note('利子 +'+fmt(g)+'コイン')}}
+  if(S.xpwave)G.xp+=G.need*.08*S.xpwave}
+function v65Update(){const S=G.S,P=G.p,t=G.time;if(!S||G.state!=='play')return;
+  if(S.starf&&t%480===0){const hit=new Set();for(let i=0;i<2+S.starf;i++){const e=nearest(P.x,P.y,500,hit);if(!e)break;hit.add(e);bolt(e,G.power*3,60,'#ffff80')}}
+  if(S.hpul&&t%900===0&&t)P.hp=Math.min(S.maxhp,P.hp+S.maxhp*S.hpul);
+  if(S.spark&&t%60===0){const e=nearest(P.x,P.y,300);if(e){hurt(e,G.power*.6*S.spark,{});burst(e.x,e.y,'#ffff60',4,2)}}
+  if(S.kbpulse&&t%600===0&&t)nova(P.x,P.y,150+S.kbpulse*10,G.power*.5,'#e0e0ff',{kb:60});
+  if(S.bless&&t%1800===0&&t){P.inv=Math.max(P.inv,60+S.bless*30);text(P.x,P.y-44,'祝福！','#fff0a0',true)}
+  if(S.bombr&&t%720===0&&t){for(let i=0;i<2+S.bombr;i++){const e=nearest(P.x+rnd(-400,400),P.y+rnd(-260,260),300);if(e)meteor(e.x,e.y,80,G.power*2.5,'#ff6040',30+i*6)}}
+  if(S.bcut&&t%180===0){for(let k=0;k<S.bcut;k++){let bb=null,bd=200*200;for(const b of G.ebul){if(b.life<=0)continue;const d=(b.x-P.x)**2+(b.y-P.y)**2;if(d<bd){bd=d;bb=b}}if(!bb)break;bb.life=0;burst(bb.x,bb.y,'#e0e0e0',4,2)}}
+  if(S.lowheal&&t%60===0&&P.hp<S.maxhp*.2)P.hp=Math.min(S.maxhp,P.hp+S.maxhp*S.lowheal);
+  if(S.slam&&t%15===0)for(const e of G.enemies)if(alive(e)&&Math.abs(e.x-P.x)<e.r+16&&Math.abs(e.y-P.y)<e.r+16)hurt(e,G.power*.5*S.slam,{kb:10});
+  if(S.swind&&!G.swind&&P.hp>0&&P.hp<S.maxhp*.25){G.swind=1;P.hp=Math.min(S.maxhp,P.hp+S.maxhp*(.1+.08*S.swind));G.banner={t:80,txt:'起死回生！',sub:''};sfx('evolve')}
+  if(S.pheal&&G.pet&&!G.pet.dead&&t%600===0&&t)P.hp=Math.min(S.maxhp,P.hp+S.maxhp*S.pheal);
+  if(S.markt&&t%300===0)G.markE=nearest(P.x,P.y,450);if(G.markE&&G.markE.dead)G.markE=null;
+  if(S.ovh&&P.hp>=S.maxhp){G.ovhT=(G.ovhT||0)+1;if(G.ovhT>=Math.max(240,720-S.ovh*90)){G.ovhT=0;if(G.shield<2){G.shield++;text(P.x,P.y-40,'盾+1','#60ffa0')}}}
+}
+function v65DrawMark(){const e=G.markE;if(!e||e.dead||!G.S.markt)return;const x=e.x-cam.x,y=e.y-cam.y;cx.strokeStyle='#ff4040';cx.lineWidth=2;cx.beginPath();cx.arc(x,y,e.r+10+Math.sin(G.time*.2)*3,0,TAU);cx.stroke();cx.beginPath();cx.moveTo(x-e.r-16,y);cx.lineTo(x+e.r+16,y);cx.moveTo(x,y-e.r-16);cx.lineTo(x,y+e.r+16);cx.stroke()}
+
+/* ---- v6.6：レア個体・激レア個体（ステージが上がるほど出やすい。倒すとチャーム20%） ---- */
+function rareP(si){const n=Math.min(si,99)+1;return{r:n>=2?.002+n*.0002:0,s:n>=10?.0002+n*.00003:0}}/* ステージ2：0.24%→ステージ100：2.2%／激レア ステージ10：0.05%→ステージ100：0.32% */
+function rareRoll(e){const p=rareP(G.si||0),r=Math.random();
+  if(r<p.s){e.rare=2;e.hp*=12;e.r*=1.35;e.xp*=30;e.dmg*=1.5}else if(r<p.s+p.r){e.rare=1;e.hp*=4;e.r*=1.2;e.xp*=10;e.dmg*=1.2}}
+function rareKill(e){if(!e.rare)return;const v=Math.ceil((1+G.wave/12)*COM[G.si]);for(let i=0;i<(e.rare===2?24:8);i++)G.drops.push({x:e.x+rnd(-40,40),y:e.y+rnd(-40,40),k:'coin',v:v*(e.rare===2?5:2)});
+  G.drops.push({x:e.x,y:e.y,k:'mat',v:e.rare===2?20:4});save.st.rare=(save.st.rare||0)+1;note((e.rare===2?'★★激レア個体':'★レア個体')+'を倒した！');sfx('coin')}
+function drawRare(e,x,y,s){const t=G.t,R=s.width*.62;cx.save();
+  if(e.rare===2){for(let i=0;i<6;i++){const a=t*.05+i*TAU/6;cx.globalAlpha=.55;cx.fillStyle=`hsl(${(t*4+i*60)%360},100%,60%)`;cx.beginPath();cx.arc(x+Math.cos(a)*R,y+Math.sin(a)*R*.7,5,0,TAU);cx.fill()}
+    cx.globalAlpha=.3+Math.sin(t*.2)*.1;cx.strokeStyle=`hsl(${(t*4)%360},100%,60%)`;cx.lineWidth=4;cx.beginPath();cx.arc(x,y,R,0,TAU);cx.stroke()}
+  else{cx.globalAlpha=.35+Math.sin(t*.15)*.15;cx.strokeStyle='#ffe040';cx.lineWidth=3;cx.beginPath();cx.arc(x,y,R,0,TAU);cx.stroke();if(t%8===0)G.parts.length<600&&G.parts.push({x:e.x+rnd(-R,R),y:e.y+rnd(-R,R),vx:0,vy:-.6,t:20,col:'#fff080',s:3})}
+  cx.globalAlpha=1;cx.font='bold 13px DotGothic16,monospace';cx.textAlign='center';cx.fillStyle='#000';const L=e.rare===2?'激レア':'レア';cx.fillText(L,x+1,y-s.height/2-17);cx.fillStyle=e.rare===2?`hsl(${(t*4)%360},100%,65%)`:'#ffe040';cx.fillText(L,x,y-s.height/2-18);cx.restore()}
 
 
 // ================= 描画 =================
@@ -2979,10 +3193,12 @@ function draw(){
   cx.fillStyle='rgba(0,0,0,.7)';const L=-ARENA-cam.x,R=ARENA-cam.x,T=-ARENA-cam.y,B=ARENA-cam.y;
   if(L>0)cx.fillRect(0,0,L,H);if(R<W)cx.fillRect(R,0,W-R,H);if(T>0)cx.fillRect(0,0,W,T);if(B<H)cx.fillRect(0,B,W,H-B);
   cx.strokeStyle='#000';cx.lineWidth=6;cx.strokeRect(L,T,R-L,B-T);
+  v65DrawMark();
+  fxA(1);
   for(const q of G.pools){cx.globalAlpha=.45*Math.min(1,q.t/30);cx.fillStyle=q.col||'#50c030';cx.beginPath();cx.ellipse(q.x-cam.x,q.y-cam.y,q.R,q.R*.6,0,0,TAU);cx.fill();cx.globalAlpha=1;if(G.t%6===0)G.parts.push({x:q.x+rnd(-q.R,q.R)*.7,y:q.y+rnd(-q.R,q.R)*.4,vx:0,vy:-.8,t:20,col:q.fire?pick(['#ffb030','#ff6020']):'#90ff60',s:3})}
   for(const h of G.holes){const x=h.x-cam.x,y=h.y-cam.y;cx.globalAlpha=.3;cx.fillStyle='#4010a0';cx.beginPath();cx.arc(x,y,h.R,0,TAU);cx.fill();cx.globalAlpha=.9;cx.fillStyle='#08000f';cx.beginPath();cx.arc(x,y,h.R*.22*(1+Math.sin(G.t*.3)*.1),0,TAU);cx.fill();cx.strokeStyle='#c080ff';cx.lineWidth=3;cx.beginPath();cx.arc(x,y,h.R*.26,G.t*.2,G.t*.2+4);cx.stroke();cx.globalAlpha=1;if(G.t%2===0){const a=rnd(0,TAU);G.parts.push({x:h.x+Math.cos(a)*h.R,y:h.y+Math.sin(a)*h.R,vx:-Math.cos(a)*6,vy:-Math.sin(a)*6,t:25,col:'#c080ff',s:3})}}
   for(const m of G.mines){const x=m.x-cam.x,y=m.y-cam.y;cx.fillStyle=m.cl?'#502020':'#303030';cx.fillRect(x-8,y-4,16,8);cx.fillStyle=(G.t>>4)%2?'#ff3030':'#601010';cx.fillRect(x-2,y-3,4,3)}
-  for(const f of G.fx){if(f.k==='warn'){const k=1-f.t/f.T;cx.strokeStyle='#ff3040';cx.lineWidth=3;cx.globalAlpha=.8;cx.beginPath();cx.arc(f.x-cam.x,f.y-cam.y,f.R,0,TAU);cx.stroke();cx.fillStyle='rgba(255,40,60,.25)';cx.beginPath();cx.arc(f.x-cam.x,f.y-cam.y,f.R*k,0,TAU);cx.fill();cx.globalAlpha=1}
+  for(const f of G.fx){fxA(EFX.has(f.k)||f.k==='warn2'?0:1);if(f.k==='warn'){const k=1-f.t/f.T;cx.strokeStyle='#ff3040';cx.lineWidth=3;cx.globalAlpha=.8;cx.beginPath();cx.arc(f.x-cam.x,f.y-cam.y,f.R,0,TAU);cx.stroke();cx.fillStyle='rgba(255,40,60,.25)';cx.beginPath();cx.arc(f.x-cam.x,f.y-cam.y,f.R*k,0,TAU);cx.fill();cx.globalAlpha=1}
     else if(f.k==='strike'){cx.strokeStyle=f.col;cx.globalAlpha=.6;cx.lineWidth=2;cx.beginPath();cx.arc(f.x-cam.x,f.y-cam.y,f.R*(f.t/f.T),0,TAU);cx.stroke();cx.globalAlpha=1;const fy2=f.y-cam.y-f.t*12;
       if(f.pillar){if(f.t<=f.T*.5){const hh=(1-f.t/(f.T*.5))*70,x=f.x-cam.x,y=f.y-cam.y;cx.globalAlpha=.85;cx.fillStyle=f.col;cx.fillRect(x-f.R*.35,y-hh,f.R*.7,hh);cx.fillStyle='#ffd060';cx.fillRect(x-f.R*.15,y-hh,f.R*.3,hh);cx.globalAlpha=1}}
       else if(f.sword){const s=spr('sword',f.col,2);cx.save();cx.translate(f.x-cam.x,fy2);cx.rotate(Math.PI*.75);cx.drawImage(s,-s.width/2,-s.height/2);cx.restore()}else{cx.fillStyle=f.col;cx.fillRect(f.x-cam.x-3,fy2-14,6,14);cx.fillStyle='#fff';cx.fillRect(f.x-cam.x-1,fy2-10,2,10)}}
@@ -2990,14 +3206,14 @@ function draw(){
     else if(f.k==='warn2'){cx.strokeStyle=f.col;cx.globalAlpha=.7;cx.lineWidth=3;cx.beginPath();cx.arc(f.x-cam.x,f.y-cam.y,f.R*(1-f.t/f.T*.5),0,TAU);cx.stroke();cx.globalAlpha=1}
     else if(f.k==='line'){cx.strokeStyle='rgba(255,40,40,.5)';cx.lineWidth=30*(f.t/f.T);cx.beginPath();cx.moveTo(f.x-cam.x,f.y-cam.y);cx.lineTo(f.x-cam.x+Math.cos(f.a)*600,f.y-cam.y+Math.sin(f.a)*600);cx.stroke()}
     else if(f.k==='blaser'){cx.strokeStyle='rgba(255,40,80,'+(.2+.3*(1-f.t/f.T))+')';cx.lineWidth=4+(1-f.t/f.T)*20;cx.beginPath();cx.moveTo(f.x-cam.x,f.y-cam.y);cx.lineTo(f.x-cam.x+Math.cos(f.a)*900,f.y-cam.y+Math.sin(f.a)*900);cx.stroke()}}
-  for(const d of G.drops){const x=d.x-cam.x,y=d.y-cam.y;if(x<-20||x>W+20||y<-20||y>H+20)continue;const bob=Math.sin(G.t*.1+d.x)*2;let s;
+  fxA(0);for(const d of G.drops){const x=d.x-cam.x,y=d.y-cam.y;if(x<-20||x>W+20||y<-20||y>H+20)continue;const bob=Math.sin(G.t*.1+d.x)*2;let s;cx.globalAlpha=d.k==='xp'?save.vis.orb:1;
     if(d.k==='xp')s=spr('gem',ORBC[d.ol||0],2+((d.ol||0)>=3?1:0));else if(d.k==='coin')s=spr('coin','#ffd040',2);else if(d.k==='mat')s=spr('crys','#c060ff',2);else if(d.k==='cr'){s=spr(d.c[4],d.c[2],4);cx.globalAlpha=.3+Math.sin(G.t*.2)*.15;cx.fillStyle=d.c[2];cx.beginPath();cx.arc(x,y,28,0,TAU);cx.fill();cx.globalAlpha=1}else s=spr('heart','#ff4060',2);
     cx.drawImage(s,Math.floor(x-s.width/2),Math.floor(y-s.height/2+bob))}
   for(const c of G.crates)drawCrate(c);
   for(const t of G.turrets){const s=spr('robot','#e09040',2);cx.drawImage(s,t.x-cam.x-s.width/2,t.y-cam.y-s.height/2)}
   const list=G.enemies.slice();list.push({player:1,y:P.y});if(G.pet&&!G.pet.dead)list.push({pet:1,y:G.pet.y});list.sort((a,b2)=>a.y-b2.y);
-  for(const o of list){if(o.player)drawPlayer();else if(o.pet)drawPet();else drawEnemy(o)}
-  const k=G.sk;
+  cx.globalAlpha=1;const vtop=save.vis.top;for(const o of list){if(o.player)drawPlayer();else if(o.pet)drawPet();else if(!vtop)drawEnemy(o)}
+  fxA(1);const k=G.sk;
   if(k.orbit){const e=k.orbit>=6,n=e?8:1+k.orbit,R2=(e?135:85)*G.S.sarea,ic=e?spr('sword','#ffe080',3):spr('sword','#80e0ff',2);for(let i=0;i<n;i++){const a=G.orb+i*TAU/n;cx.save();cx.translate(P.x+Math.cos(a)*R2-cam.x,P.y+Math.sin(a)*R2-cam.y);cx.rotate(a*3);if(e){cx.globalAlpha=.4;cx.fillStyle='#fff6c0';cx.beginPath();cx.arc(0,0,22,0,TAU);cx.fill();cx.globalAlpha=1}cx.drawImage(ic,-ic.width/2,-ic.height/2);cx.restore()}}
   if(k.drone){const e=k.drone>=6,ic=e?spr('robot','#ffd060',3):spr('robot','#80a0ff',2);for(let i=0;i<(e?3:Math.min(3,k.drone));i++){const a=G.t*.03+i*TAU/3;cx.drawImage(ic,P.x+Math.cos(a)*55-cam.x-ic.width/2,P.y+Math.sin(a)*55-20-cam.y-ic.height/2)}}
   if(k.aura){const e=k.aura>=6,R2=(e?220:70+k.aura*14)*G.S.sarea;cx.globalAlpha=.15+Math.sin(G.t*.1)*.05;cx.fillStyle=e?'#3080ff':'#ff6020';cx.beginPath();cx.arc(P.x-cam.x,P.y-cam.y,R2,0,TAU);cx.fill();cx.globalAlpha=1;if(G.t%2===0){const a=rnd(0,TAU),r=rnd(0,R2);G.parts.push({x:P.x+Math.cos(a)*r,y:P.y+Math.sin(a)*r,vx:0,vy:-1,t:18,col:e?pick(['#60a0ff','#c0e0ff']):pick(['#ff8030','#ffc040']),s:3})}}
@@ -3008,14 +3224,16 @@ function draw(){
   if(G.shield>0){cx.strokeStyle='rgba(120,200,255,.7)';cx.lineWidth=3;cx.beginPath();cx.arc(P.x-cam.x,P.y-cam.y-6,34,0,TAU);cx.stroke()}
   extDrawHigh();v5DrawWorld();
   for(const p of G.projs)drawProj(p);
-  for(const e of G.ebul){const x=e.x-cam.x,y=e.y-cam.y;if(x<-20||x>W+20||y<-20||y>H+20)continue;cx.fillStyle=e.col;cx.globalAlpha=.4;cx.fillRect(x-e.r-2,y-e.r-2,e.r*2+4,e.r*2+4);cx.globalAlpha=1;cx.fillRect(x-e.r,y-e.r,e.r*2,e.r*2);cx.fillStyle='#fff';cx.fillRect(x-e.r/2,y-e.r/2,e.r,e.r)}
-  for(const f of G.fx)drawFx(f);
+  fxA(0);for(const e of G.ebul){const x=e.x-cam.x,y=e.y-cam.y;if(x<-20||x>W+20||y<-20||y>H+20)continue;cx.fillStyle=e.col;cx.globalAlpha=.4;cx.fillRect(x-e.r-2,y-e.r-2,e.r*2+4,e.r*2+4);cx.globalAlpha=1;cx.fillRect(x-e.r,y-e.r,e.r*2,e.r*2);cx.fillStyle='#fff';cx.fillRect(x-e.r/2,y-e.r/2,e.r,e.r)}fxA(1);
+  for(const f of G.fx){const en=EFX.has(f.k);if(en)fxA(0);drawFx(f);if(en)fxA(1)}
   if(G.beam){const b2=G.beam,x=P.x-cam.x,y=P.y-cam.y,ex=x+Math.cos(b2.a)*1100,ey=y+Math.sin(b2.a)*1100,w=26+b2.lv*.25;cx.globalAlpha=.4;cx.strokeStyle='#ff3010';cx.lineWidth=w*2.6+Math.sin(G.t*.5)*6;cx.beginPath();cx.moveTo(x,y);cx.lineTo(ex,ey);cx.stroke();cx.globalAlpha=1;cx.strokeStyle='#ffb040';cx.lineWidth=w*1.4;cx.stroke();cx.strokeStyle='#fff';cx.lineWidth=w*.5;cx.stroke()}
-  for(const q of G.parts){cx.globalAlpha=Math.min(1,q.t/15);cx.fillStyle=q.col;cx.fillRect(q.x-cam.x,q.y-cam.y,q.s,q.s)}cx.globalAlpha=1;
+  for(const q of G.parts){cx.globalAlpha=Math.min(1,q.t/15);cx.fillStyle=q.col;cx.fillRect(q.x-cam.x,q.y-cam.y,q.s,q.s)}fxA(0);cx.globalAlpha=1;
+  if(vtop)for(const o of list)if(!o.player&&!o.pet)drawEnemy(o);
+  if(save.vis.ol)drawOutl();
   if(G.finale){const f=G.finale,x=f.x-cam.x,y=f.y-cam.y;cx.save();cx.translate(x,y);cx.globalAlpha=Math.min(.6,f.t/80);for(let i=0;i<12;i++){cx.rotate(TAU/12);cx.fillStyle=i%2?'#fff6c0':'#ffd040';cx.beginPath();cx.moveTo(0,0);cx.lineTo(900,-40-f.t*.2);cx.lineTo(900,40+f.t*.2);cx.fill()}cx.restore();cx.globalAlpha=1;
     if(f.t<200){const s=f.spr;cx.globalAlpha=1-f.t/200;cx.drawImage((f.t>>2)%2?flashOf(s):s,x-s.width/2+rnd(-4,4),y-s.height/2+rnd(-4,4));cx.globalAlpha=1}}
   cx.textAlign='center';
-  for(const t of G.texts){cx.globalAlpha=Math.min(1,t.t/15);cx.font=(t.big?'20px':'14px')+' DotGothic16,monospace';cx.fillStyle='#000';cx.fillText(t.s,t.x-cam.x+2,t.y-cam.y+2);cx.fillStyle=t.col;cx.fillText(t.s,t.x-cam.x,t.y-cam.y)}cx.globalAlpha=1;
+  const vd=save.vis.dmg;for(const t of G.texts){if(vd&&isDmgTxt(t)&&(vd===2||!t.big))continue;cx.globalAlpha=Math.min(1,t.t/15);cx.font=(t.big?'20px':'14px')+' DotGothic16,monospace';cx.fillStyle='#000';cx.fillText(t.s,t.x-cam.x+2,t.y-cam.y+2);cx.fillStyle=t.col;cx.fillText(t.s,t.x-cam.x,t.y-cam.y)}cx.globalAlpha=1;
   weather(cx,b,G.wx,cam.x,cam.y,G.t);
   cx.restore();
   if(b.tint){cx.fillStyle=b.tint;cx.fillRect(0,0,W,H)}
@@ -3063,13 +3281,18 @@ function drawEnemy(e){
   let bob=Math.sin(G.t*.15+e.ph)*2;if(e.beh==='zig')bob=Math.sin(G.t*.4+e.ph)*4;if(e.frz>0||G.tstop>0)bob=0;
   drawShadow(x,y+s.height*.4,s.width*.32,e.slow>0?'rgba(120,200,255,.5)':e.poison>0?'rgba(100,255,80,.45)':null);
   if(e.fin){const p=Math.sin(G.t*.1);cx.globalAlpha=.25+p*.1;const g=cx.createRadialGradient(x,y,10,x,y,s.width*.7);g.addColorStop(0,'#ff2040');g.addColorStop(1,'rgba(80,0,120,0)');cx.fillStyle=g;cx.beginPath();cx.arc(x,y,s.width*.7,0,TAU);cx.fill();cx.globalAlpha=1}
-  else if(e.elite||e.boss){cx.globalAlpha=.25+Math.sin(G.t*.12)*.1;cx.fillStyle=e.boss?'#ff3040':e.ev?'#ff60ff':'#ffd040';cx.beginPath();cx.arc(x,y,s.width*.55,0,TAU);cx.fill();cx.globalAlpha=1}
+  else if(e.boss){/* v6.4：ボスのオーラと魔法陣 */const R0=s.width*.62,c=e.col||'#ff3040';cx.save();cx.translate(x,y+s.height*.28);cx.scale(1,.45);cx.rotate(G.t*.02);cx.globalAlpha=.55;cx.strokeStyle=c;cx.lineWidth=3;cx.beginPath();cx.arc(0,0,R0,0,TAU);cx.stroke();cx.beginPath();cx.arc(0,0,R0*.78,0,TAU);cx.stroke();
+      for(let i=0;i<6;i++){const a=i*TAU/6;cx.beginPath();cx.moveTo(Math.cos(a)*R0,Math.sin(a)*R0);cx.lineTo(Math.cos(a+TAU/3)*R0,Math.sin(a+TAU/3)*R0);cx.stroke()}cx.restore();
+      cx.globalAlpha=.3+Math.sin(G.t*.12)*.1;const g=cx.createRadialGradient(x,y,s.width*.1,x,y,s.width*.75);g.addColorStop(0,c);g.addColorStop(1,'rgba(0,0,0,0)');cx.fillStyle=g;cx.beginPath();cx.arc(x,y,s.width*.75,0,TAU);cx.fill();cx.globalAlpha=1;
+      if(G.t%4===0&&G.parts.length<600)G.parts.push({x:e.x+rnd(-s.width*.4,s.width*.4),y:e.y+rnd(-s.height*.2,s.height*.4),vx:rnd(-.3,.3),vy:-rnd(1,2),t:28,col:Math.random()<.5?c:'#fff0c0',s:3})}
+  else if(e.elite){cx.globalAlpha=.25+Math.sin(G.t*.12)*.1;cx.fillStyle=e.ev?'#ff60ff':'#ffd040';cx.beginPath();cx.arc(x,y,s.width*.55,0,TAU);cx.fill();cx.globalAlpha=1}
   if(e.st===1&&e.beh==='explode'&&(e.stT>>2)%2){cx.globalAlpha=.3;cx.fillStyle='#ff4020';cx.beginPath();cx.arc(x,y,75,0,TAU);cx.fill();cx.globalAlpha=1}
   if(e.beh==='phase')cx.globalAlpha=.55+Math.sin(e.ph)*.3;
   cx.save();cx.translate(Math.floor(x),Math.floor(y+bob));if(e.vx<0&&!e.boss)cx.scale(-1,1);
   if(e.st===1&&e.beh==='charge')cx.translate(rnd(-2,2),0);
   cx.drawImage(e.flash>0?flashOf(s):(e.frz>0||G.tstop>0)?iceOf(s):s,-s.width/2,-s.height/2);cx.restore();cx.globalAlpha=1;
   if(e.elite){const c=spr('coin','#ffd040',2);cx.drawImage(c,x-c.width/2,y-s.height/2-14)}
+  if(e.rare)drawRare(e,x,y,s);
   if(!e.boss&&e.hp<e.max){const w=s.width*.6;cx.fillStyle='#000';cx.fillRect(x-w/2,y-s.height/2-4,w,4);cx.fillStyle=e.elite?'#ffd040':'#ff5050';cx.fillRect(x-w/2,y-s.height/2-4,w*Math.max(0,e.hp/e.max),4)}
 }
 function drawProj(p){
@@ -3111,8 +3334,8 @@ function drawHUD(){
   if(G.revives>0)hudText('復活 ×'+G.revives,220,62,'#ffe080',13);
   // 特殊武器・回復薬
   const slots=[];for(const key of['1','2','3','4','5','6','7','8','9','0'])if(save.swKeys[key]&&save.sw[save.swKeys[key]])slots.push([key,SWEP.find(w=>w.id===save.swKeys[key])]);
-  if(!isMob()){let x0=12;const y0=H-44;
-  const slot=(key,ic,cdr,lab)=>{cx.fillStyle='rgba(0,0,0,.55)';cx.fillRect(x0-2,y0-2,36,36);cx.drawImage(ic,x0+16-ic.width/2,y0+16-ic.height/2);if(cdr>0){cx.fillStyle='rgba(0,0,0,.6)';cx.fillRect(x0-2,y0-2,36,36*cdr)}hudText(key,x0,y0+10,'#ffe060',11);if(lab)hudText(lab,x0+32,y0+32,'#fff',11,'right');x0+=40};
+  G.hudSlots=[];if(!isMob()){let x0=12;const y0=H-44;
+  const slot=(key,ic,cdr,lab)=>{G.hudSlots.push({x:x0-2,y:y0-2,k:key});cx.fillStyle='rgba(0,0,0,.55)';cx.fillRect(x0-2,y0-2,36,36);cx.drawImage(ic,x0+16-ic.width/2,y0+16-ic.height/2);if(cdr>0){cx.fillStyle='rgba(0,0,0,.6)';cx.fillRect(x0-2,y0-2,36,36*cdr)}hudText(key,x0,y0+10,'#ffe060',11);if(lab)hudText(lab,x0+32,y0+32,'#fff',11,'right');x0+=40};
   slot('Q',spr('potion','#ff4060',2),G.potcd/POTION.cd,'×'+save.potions);
   for(const[key,w]of slots)slot(key,spr(w.icon,w.col,2),(G.swcd[w.id]||0)/w.cd,'');
   hudText('Shift:回避',x0+4,y0+20,G.roll.cd>0?'#808080':'#80d0ff',12)}
@@ -3143,7 +3366,7 @@ function rollChoices(){
   const ch=[];
   while(ch.length<5&&pool.length){let tot=pool.reduce((a,p)=>a+p.w,0),r=Math.random()*tot,i=0;for(;i<pool.length;i++){r-=pool[i].w;if(r<0)break}ch.push(pool.splice(Math.min(i,pool.length-1),1)[0].s)}
   return ch}
-function openLevel(){const c0=rollChoices();if(c0.length===1&&c0[0].id==='heal'){/* v6.3：選べるのがHP全回復だけなら、画面を出さずに自動で回復 */G.p.hp=G.S.maxhp;G.pending=0;sfx('potion');G.fx.push({k:'nova',x:G.p.x,y:G.p.y,r:0,R:90,t:20,T:20,col:'#60ff90'});return}
+function openLevel(){const c0=rollChoices();if(c0.length===1&&c0[0].id==='heal'){/* v6.3：選べるのがHP全回復だけなら、画面を出さずに自動で回復 */G.p.hp=G.S.maxhp;G.pending=0;sfx('potion');text(G.p.x,G.p.y-46,'LvUP！HP全回復','#60ff90',true);G.fx.push({k:'nova',x:G.p.x,y:G.p.y,r:0,R:90,t:20,T:20,col:'#60ff90'});return}
   G.state='level';G.rr=G.rrPer;G.choices=c0;G.sel=Math.floor(G.choices.length/2);lvOpenAt=performance.now();renderLevel();$('ovLv').classList.add('on');sfx('level')}
 function renderLevel(){
   $('lvc').innerHTML=G.choices.map((s,i)=>{
@@ -3159,7 +3382,7 @@ function choose(i){const s=G.choices[i];if(!s)return;
   G.choices.forEach((c,j)=>{if(j!==i&&SK[c.id])G.skipT[c.id]=4});
   if(s.char){G.csk++;if(G.ch.sk==='dark')recalc()}
   else if(s.id==='heal'){G.p.hp=G.S.maxhp;G.pending=1}/* v6.3：HP全回復は何回ぶんたまっていても1回だけ（残りは消える） */
-  else{let l=(G.sk[s.id]||0)+1;if(s.main&&l===1&&TR('s11'))l=2;G.sk[s.id]=l;if(s.id==='fate')G.rrPer++;const old=G.S.maxhp;recalc();if(s.id==='hp')G.p.hp=G.S.maxhp;else G.p.hp+=Math.max(0,G.S.maxhp-old);
+  else{let l=(G.sk[s.id]||0)+1;if(s.main&&l===1&&TR('s11'))l=2;G.sk[s.id]=l;if(s.id==='fate')G.rrPer++;if(s.id==='potiongain'){save.potions++;note('回復薬+1')}const old=G.S.maxhp;recalc();if(s.id==='hp')G.p.hp=G.S.maxhp;else G.p.hp+=Math.max(0,G.S.maxhp-old);
     if(s.main&&l===6){G.banner={t:150,txt:'進化！',sub:s.name+' → '+s.evo};sfx('evolve');G.flash=15}}
   G.pending--;$('ovLv').classList.remove('on');G.state='play';G.p.inv=Math.max(G.p.inv,40);sfx('click')}
 function reroll(){if(G.rr<=0)return;G.rr--;G.choices=rollChoices();renderLevel();sfx('click')}
@@ -3286,6 +3509,18 @@ function drawMinimap(){const S2=isMob()?100:124,x0=isMob()?12:W-S2-10,y0=isMob()
   const[a,b]=m(G.p.x,G.p.y);cx.fillStyle='#ffffff';cx.fillRect(a-2,b-2,5,5);
   const vw=W*k,vh=H*k;cx.strokeStyle='rgba(255,255,255,.4)';cx.strokeRect(a-vw/2,b-vh/2,vw,vh)}
 
+/* v6.4：PCで戦闘中、左下のマス（回復薬・特殊武器）をクリックすると使える */
+cv.addEventListener('pointerdown',e=>{if(!G||G.state!=='play'||!G.hudSlots||isMob())return;const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*W/r.width,y=(e.clientY-r.top)*H/r.height;
+  for(const s of G.hudSlots)if(x>=s.x&&x<s.x+36&&y>=s.y&&y<s.y+36){if(s.k==='Q')usePotion();else if(save.swKeys[s.k])useSW(save.swKeys[s.k]);e.preventDefault();return}});
+
+/* v6.6：見やすさの設定。スキル・攻撃の描画中だけ、透明度に「濃さ」を掛ける */
+const GA0=Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype,'globalAlpha');let FXA=1;
+Object.defineProperty(cx,'globalAlpha',{get(){return GA0.get.call(this)/FXA},set(v){GA0.set.call(this,Math.min(1,v)*FXA)},configurable:true});
+function fxA(on){const v=on?(save.vis&&save.vis.fx)||1:1;cx.globalAlpha=1;FXA=v;cx.globalAlpha=1}
+const isDmgTxt=t=>typeof t.s==='string'&&/^-?[0-9][0-9.,]*[A-Za-z]{0,2}!?$/.test(t.s)&&t.s[0]!=='-';
+function drawOutl(){cx.strokeStyle='#ff2040';cx.lineWidth=2;cx.globalAlpha=.8;cx.beginPath();for(const e of G.enemies){if(e.dead||e.under)continue;const x=e.x-cam.x,y=e.y-cam.y;if(x<-40||x>W+40||y<-40||y>H+40)continue;const r=e.r+4;cx.moveTo(x+r,y);cx.arc(x,y,r,0,TAU)}cx.stroke();cx.globalAlpha=1}
+const EFX=new Set(['warn','blaser','line','hole']);
+
 
 // ================= モバイル（タッチ）操作 =================
 const JOY={on:false,id:null,ox:0,oy:0,x:0,y:0};
@@ -3303,6 +3538,7 @@ function drawJoy(){if(!isMob()||!JOY.on)return;cx.globalAlpha=.35;cx.fillStyle='
 let touchKey='';
 // v5：マイクラ風ホットバー（9マス）。中身は「持ち物」画面で入れ替えられる
 function updTouch(){
+  if($('touch').classList.contains('tpedit'))return;/* v6.6：ボタンの位置を編集中 */
   const show=isMob()&&G&&G.state==='play'&&cv.style.display==='block';const t=$('touch');t.style.display=show?'block':'none';if(!show){if(JOY.on)joyReset();return}
   hotAuto();const key=save.hot.join(',');
   if(key!==touchKey){touchKey=key;$('tsw').innerHTML=save.hot.map((id,i)=>{const w=id&&save.sw[id]?SWEP.find(x=>x.id===id):null;return`<button data-t="${w?'sw:'+id:'inv'}" class="hs"><b>${i+1}</b>${w?`<img src="${url(w.icon,w.col,2)}" alt="">`:''}<i></i></button>`}).join('')+'<button data-t="inv" class="hs inv">持ち物</button>'}
@@ -3314,12 +3550,14 @@ function updTouch(){
 let invSel=null,invOn=false;
 function openInv(){if(!G||G.state!=='play')return;invOn=true;G.state='pause';invSel=null;renderInv();$('ovInv').classList.add('on');sfx('click')}
 function closeInv(){invOn=false;$('ovInv').classList.remove('on');touchKey='';if(G&&G.state==='pause')G.state='play'}
-function renderInv(){
-  const own=SWEP.filter(w=>save.sw[w.id]);
-  $('invC').innerHTML=`<p class="help">①下の一覧から特殊武器を選ぶ → ②上のホットバーのマスを押すと入る（PCでは1〜0キーの割り当ても同じ）</p>
+function renderInv(){if(!invOn&&$('home').style.display!=='none'){renderHome();return}$('invC').innerHTML=invInner()}
+/* v6.4：装備タブにも同じ持ち物の画面を出す */
+function invHome(){return`<div class="sec" style="background:#f2eeff"><h2>特殊武器の持ち物（戦闘中にタップで使う）</h2>${invInner(1)}</div>`}
+function invInner(home){hotAuto();const own=SWEP.filter(w=>save.sw[w.id]);
+  return`<p class="help">①下の一覧から特殊武器を選ぶ → ②上のマス（1〜9）を押すと入る。戦闘中は、画面のマスをタップ（PCはクリックか数字キー）で使える。使うとクールタイムが始まる。<br>ショップで買う特殊武器と、武器の「時剣クロノス・永劫の弓・刻の杖」（持っていると自動で入る）が使える。</p>
   <div class="hbar">${save.hot.map((id,i)=>{const w=id&&save.sw[id]?SWEP.find(x=>x.id===id):null;return`<button class="hs${invSel!==null?' tgt':''}" data-a="hotset" data-v="${i}"><b>${i+1}</b>${w?`<img src="${url(w.icon,w.col,2)}" alt="">`:''}</button>`}).join('')}</div>
   <div class="invg">${own.map(w=>`<button class="hs big${invSel===w.id?' sel':''}" data-a="invsel" data-v="${w.id}" title="${w.n}"><img src="${url(w.icon,w.col,3)}" alt=""><span>${w.n}</span><em>Lv${save.sw[w.id].lv}</em></button>`).join('')||'<p class="help">特殊武器を持っていません（ショップで買えます）</p>'}</div>
-  <div class="row" style="justify-content:center"><button class="btn" data-a="hotclear">ホットバーを空にする</button><button class="btn" data-a="hotauto">自動で並べる</button><button class="btn gr" data-a="invclose">閉じる</button></div>`}
+  <div class="row" style="justify-content:center"><button class="btn" data-a="hotclear">ホットバーを空にする</button><button class="btn" data-a="hotauto">自動で並べる</button>${home?'':'<button class="btn gr" data-a="invclose">閉じる</button>'}</div>`}
 setTimeout(()=>{$('tpoti').src=url('potion','#ff4060',3)},0);
 function checkRot(){$('rot').style.display=isMob()&&innerHeight>innerWidth*1.05?'flex':'none'}
 addEventListener('resize',checkRot);
@@ -3409,13 +3647,14 @@ function hCharm(){const cs=save.charms.slice().sort((a,b)=>b.t-a.t||chLv(b)-chLv
   const eq=save.chEq.map(u=>save.charms.find(c=>c.u===u));
   const box=(c,i)=>`<div class="it" style="border-color:${c?CHARM_COL[c.t]:'#999'};min-height:120px">${c?`<img src="${url('charm',CHARM_COL[c.t],3)}" alt=""><div><b>${charmName(c)}</b></div><div class="help" style="font-size:11px">${chTierLv(c)}<br>${charmDesc(c)}</div><button class="btn" style="min-height:28px" data-a="chun" data-v="${i}">はずす</button>`:`<p class="help">スロット${i+1}<br>空き</p>`}</div>`;
   return`<div class="sec"><h2>装備中のチャーム（最大5個）</h2><div class="shopg">${eq.map(box).join('')}</div>
-  <p class="help">チャームは敵がまれに落とす（ふつうの敵 約6000体に1個・エリート 約300体に1個・ボス 約20体に1個）。ティア1〜3は能力アップ（ランダム）、ティア4・5はさらに特殊能力つき。<br>能力は「ふつう」（会心率・会心ダメ・ダメージ・スピード・攻撃速度・スキル速度・スキルダメージ・攻撃範囲・スキル範囲など18種）と、出にくい「<b style="color:#c04000">★レア</b>」（回避率・ノックバック・確率で死亡回避・チャームドロップ率・吸血など14種。1つの能力がレアになる確率18%）がある。出る確率：ティア1 50%・2 28%・3 14%・4 6%・5 2%。</p></div>
-  <div class="sec" style="background:#fdf0ff"><h2>チャーム合成（レベル1〜${CH_LVMAX}）</h2><p class="help">1）下のチャームで「合成のもとにする」を押す → 2）ほかのチャームの「素材にする」を押す。素材のチャームはなくなり、もとのチャームのレベルが上がる（素材のレベルぶん。素材がLv3なら+3）。コインも少しかかる（レベルが高いほど高い）。<br>1レベルごとに能力の値が +15%（Lv10で2.35倍）。<b>Lv${CH_SP2LV}になると、2つ目の特殊能力がランダムで付く</b>（ティア1〜3のチャームにも付く）。装備中・SPEXのチャームは素材にできない。</p>${base?`<p>合成のもと：<b>${charmName(base)}</b>（${chTierLv(base)}）　${chLv(base)>=CH_LVMAX?'最大レベルです':'次の合成：'+fmt(chMergeCost(base))+'コイン'}　<button class="btn" style="min-height:28px" data-a="chbase" data-v="0">選ぶのをやめる</button></p>`:'<p class="help">まだ合成のもとを選んでいない</p>'}</div>
-  <div class="sec"><h2>チャームの一括分解</h2><p class="help">ティアを選ぶと、そのティアのチャームをまとめて魔石とコインに分解する。<b>装備中・合成のもと・レベル2以上・SPEX のチャームは分解しない</b>（守られる）。</p><div class="row" style="flex-wrap:wrap">${[1,2,3,4,5].map(t=>{const l=chBulk(t);return`<button class="btn" data-a="chbulk" data-v="${t}" ${l.length?'':'disabled'} style="border-color:${CHARM_COL[t]}">ティア${t}（${l.length}個）</button>`}).join('')}</div></div>
-  <div class="sec"><h2>持っているチャーム（${cs.length}）</h2><div class="shopg">${cs.map(c=>{const on=save.chEq.includes(c.u);return`<div class="it" style="border-color:${CHARM_COL[c.t]}"><img src="${url('charm',CHARM_COL[c.t],3)}" alt=""><div><b>${charmName(c)}</b></div><div class="help" style="font-size:11px">${chTierLv(c)}<br>${charmDesc(c)}</div><div class="row" style="justify-content:center;flex-wrap:wrap">${!base?`<button class="btn" style="min-height:28px;background:#f0c0ff" data-a="chbase" data-v="${c.u}" ${chLv(c)>=CH_LVMAX?'disabled':''}>${chLv(c)>=CH_LVMAX?'Lv最大':'合成のもとにする'}</button>`:c.u===chBase?'<b style="color:#a03080">合成のもと</b>':`<button class="btn" style="min-height:28px;background:#f0c0ff" data-a="chmerge" data-v="${c.u}" ${on||c.t>=6||chLv(base)>=CH_LVMAX?'disabled':''}>素材にする（+${chLv(c)}）</button>`}<button class="btn${on?'':' gr'}" style="min-height:28px" data-a="cheq" data-v="${c.u}" ${on?'disabled':''}>${on?'装備中':'装備'}</button><button class="btn" style="min-height:28px" data-a="chsell" data-v="${c.u}" ${on||c.t>=6?'disabled':''}>${c.t>=6?'分解できない':'分解（魔石'+c.t*c.t*5+'＋'+fmt(chCoin(c))+'コイン）'}</button></div></div>`}).join('')||'<p class="help">まだ持っていない</p>'}</div></div>`}
+  <p class="help">チャームは敵がまれに落とす（ふつうの敵 約1万体に1個・エリート 約300体に1個・ボス 約20体に1個・<b>レア個体／激レア個体 20%</b>）。ティア1〜3は能力アップ（ランダム）、ティア4以上はさらに特殊能力つき、<b>ティア7以上は2つ目の特殊能力</b>もつく（最大ティア10）。<br>能力は「ふつう」（会心率・会心ダメ・ダメージ・スピード・攻撃速度・スキル速度・スキルダメージ・攻撃範囲・スキル範囲など18種）と、出にくい「<b style="color:#c04000">★レア</b>」（回避率・ノックバック・確率で死亡回避・チャームドロップ率・吸血など14種。1つの能力がレアになる確率18%）がある。出る確率：ティア1 50%・2 28%・3 14%・4 5.5%・5 1.8%・6 0.45%・7 0.17%・8 0.06%・9 0.015%・10 0.005%。</p></div>
+  <div class="sec" style="background:#fdf0ff"><h2>チャーム合成（ティアを上げる）</h2><p class="help">1）下のチャームで「合成のもとにする」を押す → 2）同じティアか、それより上のティアのチャームの「素材にする」を押す。素材のチャームはなくなり、もとのチャームが<b>ティア+1</b>になる（最大ティア10）。<br><b>ティアが上がると、能力が新しいティアのものに作り直される</b>（効果が変わる。ティア4以上は特殊能力つき、<b>ティア7以上は2つ目の特殊能力</b>もつく）。コインもかかる（上のティアほど高い）。装備中・SPEX・遊び人のお守りは使えない。<br>（前のバージョンの合成で上げた「Lv」はそのまま残る）</p>${base?`<p>合成のもと：<b>${charmName(base)}</b>（${chTierLv(base)}）　${base.t>=CH_TMAX?'ティア10なのでこれ以上は上がらない':'ティア'+(base.t+1)+'にする：'+fmt(chUpCost(base))+'コイン・素材はティア'+base.t+'以上'}　<button class="btn" style="min-height:28px" data-a="chbase" data-v="0">選ぶのをやめる</button></p>`:'<p class="help">まだ合成のもとを選んでいない</p>'}</div>
+  <div class="sec" style="background:#eef8ff"><h2>チャームガチャ（魔石で引く）</h2><p class="help">大量の魔石を使ってチャームを引く。出る確率：${CHG_ODDS.map((p,i)=>(i?'':'ティア')+(i+1)+' '+p+'%').join('・')}（敵が落とすものより高いティアが出やすい）。10連はティア3以上が1個確定。</p><div class="row"><button class="btn g" data-a="chgacha" data-v="1" ${save.mat<CHG_COST?'disabled':''}>1回（魔石${fmt(CHG_COST)}）</button><button class="btn r" data-a="chgacha" data-v="10" ${save.mat<CHG_COST*9?'disabled':''}>10連（魔石${fmt(CHG_COST*9)}）</button><span class="help">いま 魔石${fmt(save.mat)}</span></div></div>
+  <div class="sec"><h2>チャームの一括分解</h2><p class="help">ティアを選ぶと、そのティアのチャームをまとめて魔石とコインに分解する。<b>装備中・合成のもと・レベル2以上・SPEX のチャームは分解しない</b>（守られる）。</p><div class="row" style="flex-wrap:wrap">${[1,2,3,4,5,6,7,8,9,10].map(t=>{const l=chBulk(t);return`<button class="btn" data-a="chbulk" data-v="${t}" ${l.length?'':'disabled'} style="border-color:${CHARM_COL[t]}">ティア${t}（${l.length}個）</button>`}).join('')}</div></div>
+  <div class="sec"><h2>持っているチャーム（${cs.length}）</h2><div class="shopg">${cs.map(c=>{const on=save.chEq.includes(c.u);return`<div class="it" style="border-color:${CHARM_COL[c.t]}"><img src="${url('charm',CHARM_COL[c.t],3)}" alt=""><div><b>${charmName(c)}</b></div><div class="help" style="font-size:11px">${chTierLv(c)}<br>${charmDesc(c)}</div><div class="row" style="justify-content:center;flex-wrap:wrap">${!base?`<button class="btn" style="min-height:28px;background:#f0c0ff" data-a="chbase" data-v="${c.u}" ${c.t>=5||c.mini?'disabled':''}>${c.t>=5||c.mini?'ティア最大':'合成のもとにする'}</button>`:c.u===chBase?'<b style="color:#a03080">合成のもと</b>':`<button class="btn" style="min-height:28px;background:#f0c0ff" data-a="chmerge" data-v="${c.u}" ${on||c.t>=6||base.t>=5||c.t<base.t?'disabled':''}>${c.t<base.t?'ティアが低い':'素材にする'}</button>`}<button class="btn${on?'':' gr'}" style="min-height:28px" data-a="cheq" data-v="${c.u}" ${on?'disabled':''}>${on?'装備中':'装備'}</button><button class="btn" style="min-height:28px" data-a="chsell" data-v="${c.u}" ${on||c.t>=6?'disabled':''}>${c.t>=6?'分解できない':'分解（魔石'+c.t*c.t*5+'＋'+fmt(chCoin(c))+'コイン）'}</button></div></div>`}).join('')||'<p class="help">まだ持っていない</p>'}</div></div>`}
 
 // ---- 宝物庫（鍵） ----
-function hKey(){return`<div class="sec"><h2>鍵の宝物庫</h2><p class="help">鍵は敵からとても低い確率で落ちる（ふつうの敵 約10万体に1本・エリート 約2万体に1本・ボス 約1000体に1本）。鍵1本で宝物庫を1回開けられる。</p>
+function hKey(){return`<div class="sec"><h2>鍵の宝物庫</h2><p class="help">鍵は敵からとても低い確率で落ちる（ふつうの敵 約50万体に1本・エリート 約2万体に1本・ボス 約1000体に1本）。鍵1本で宝物庫を1回開けられる。</p>
   <div class="row"><img src="${url('key','#ffd040',5)}" alt="" style="image-rendering:pixelated"><span style="font-size:24px">所持：${save.keys}本</span><button class="btn r" data-a="keyopen" ${save.keys>0?'':'disabled'}>宝物庫を開ける</button></div></div>
   <div class="sec"><h2>宝物庫の中身（確率）</h2><div class="kv">${(()=>{const tot=KEYREW.reduce((a,b)=>a+b[1],0),N={coin:'大量のコイン',mat:'魔石200〜600個',book4:'ティア4のエンチャント本',book5:'ティア5のエンチャント本',charm4:'ティア4チャーム',charm5:'ティア5チャーム',gear:'MRかLRの武器',ticket:'ガチャ券1〜3枚',kweap:'宝物庫限定の武器（ここでしか出ない）',ex:'EX武器'};return KEYREW.map(([k,w])=>`<div><span>${N[k]}</span><span>${(w/tot*100).toFixed(1)}%</span></div>`).join('')})()}</div></div>`}
 
@@ -3448,7 +3687,7 @@ function achVal(k){return{runs:save.runs||0,boss:save.st.boss||0,items:save.st.i
 const achReady=()=>ACH2.some(a=>!save.ach2[a.id]&&achVal(a.k)>=a.v);
 const rwText=rw=>Object.keys(rw).map(k=>({coin:fmt(rw[k])+'コイン',mat:'魔石'+rw[k],book:'ティア'+rw[k]+'の本',ticket:'ガチャ券'+rw[k],charm:'チャーム'})[k]).join('・');
 function hAch(){const done=ACH2.filter(a=>save.ach2[a.id]).length;
-  return`<div class="sec"><h2>実績（${done} / ${ACH2.length}）</h2><p class="help">かんたんなものから、とても難しいものまで。達成したら「受け取る」で報酬。</p><button class="btn g" data-a="achall" ${achReady()?'':'disabled'}>まとめて受け取る</button>
+  return hidAchHTML()+`<div class="sec"><h2>実績（${done} / ${ACH2.length}）</h2><p class="help">かんたんなものから、とても難しいものまで。達成したら「受け取る」で報酬。</p><button class="btn g" data-a="achall" ${achReady()?'':'disabled'}>まとめて受け取る</button>
   ${ACH2.map(a=>{const v=achVal(a.k),ok=v>=a.v,got=save.ach2[a.id];return`<div class="dq" style="${got?'opacity:.55':''}"><b style="width:170px">${a.n}</b><span style="width:260px" class="help">${a.d}</span><div class="pbar"><i style="width:${Math.min(100,v/a.v*100)}%"></i></div><span style="width:120px;font-size:12px">${fmt(Math.min(v,a.v))}/${fmt(a.v)}</span><span class="help" style="width:220px;font-size:11px">${rwText(a.rw)}</span><button class="btn${ok&&!got?' g':''}" data-a="achget" data-v="${a.id}" ${ok&&!got?'':'disabled'}>${got?'済':'受け取る'}</button></div>`}).join('')}</div>`}
 
 // ---- ショップ追加：毎日のエンチャント本10冊・武器防具20個 ----
@@ -3686,13 +3925,17 @@ function v5Click(a,v,el,ev){
     case'chbulk':{const t=+v,l=chBulk(t);if(!l.length)break;const m=l.reduce((a,c)=>a+c.t*c.t*5,0),co=l.reduce((a,c)=>a+chCoin(c),0);
       askBox('チャームの一括分解','ティア'+t+'のチャーム '+l.length+'個を分解して、魔石 +'+fmt(m)+'・'+fmt(co)+'コイン にします。\n（装備中・合成のもと・レベル2以上は分解しません）\nよろしいですか？',null,()=>{const l2=chBulk(t);const m2=l2.reduce((a,c)=>a+c.t*c.t*5,0),c2=l2.reduce((a,c)=>a+chCoin(c),0);
         save.charms=save.charms.filter(c=>!l2.includes(c));save.mat+=m2;save.coins+=c2;persist();sfx('coin');toast(l2.length+'個分解して 魔石+'+fmt(m2)+'・'+fmt(c2)+'コイン');renderHome()});return false}
-    case'chmerge':{const b=save.charms.find(x=>x.u===chBase),m=save.charms.find(x=>x.u===+v);if(!b||!m||b===m||m.t>=6||save.chEq.includes(m.u)||chLv(b)>=CH_LVMAX)break;
-      const cost=chMergeCost(b);if(save.coins<cost){toast('コインが足りない（'+fmt(cost)+'コイン）');break}
-      askBox('チャーム合成','「'+charmName(m)+'」（'+CHARM_TIER_N[m.t]+' Lv'+chLv(m)+'）を素材にして、「'+charmName(b)+'」のレベルを上げます。\n素材のチャームはなくなります。'+fmt(cost)+'コインかかります。よろしいですか？',null,()=>{
+    case'chmerge':{const b=save.charms.find(x=>x.u===chBase),m=save.charms.find(x=>x.u===+v);if(!b||!m||b===m||m.t>=CH_SPT||b.t>=CH_TMAX||b.mini||m.t<b.t||save.chEq.includes(m.u))break;
+      const cost=chUpCost(b);if(save.coins<cost){toast('コインが足りない（'+fmt(cost)+'コイン）');break}
+      askBox('チャーム合成','「'+charmName(m)+'」（'+CHARM_TIER_N[m.t]+'）を素材にして、「'+charmName(b)+'」をティア'+(b.t+1)+'にします。\n能力は新しいティアのものに作り直されます。素材のチャームはなくなります。'+fmt(cost)+'コインかかります。よろしいですか？',null,()=>{
         if(save.coins<cost||!save.charms.includes(m)||!save.charms.includes(b))return;save.coins-=cost;save.charms=save.charms.filter(x=>x!==m);
-        const l0=chLv(b);b.lv=Math.min(CH_LVMAX,l0+chLv(m));let msg='レベル '+l0+' → '+b.lv;if(b.lv>=CH_SP2LV&&!(b.sp2>=0)){chRollSp2(b);msg+='\n2つ目の特殊能力「'+CH_SP[b.sp2][0]+'」が付いた！'}
-        save.st.chmerge=(save.st.chmerge||0)+1;persist();sfx('evolve');showResult('チャーム合成！',`<div class="ch" style="border-color:${CHARM_COL[b.t]}"><img src="${url('charm',CHARM_COL[b.t],4)}" alt=""><div><b>${charmName(b)}</b></div><div class="help">${chTierLv(b)}<br>${charmDesc(b)}</div><p>${msg.replace(/\n/g,'<br>')}</p></div>`,1);renderHome()});return false}
-    case'chsell':{const u=+v,c=save.charms.find(x=>x.u===u);if(!c||c.t>=6||save.chEq.includes(u))break;save.charms=save.charms.filter(x=>x!==c);save.mat+=c.t*c.t*5;save.coins+=chCoin(c);toast('分解して 魔石+'+c.t*c.t*5+'・'+fmt(chCoin(c))+'コイン');break}
+        const t0=b.t;chReroll(b,t0+1);const msg='ティア '+t0+' → '+b.t+'（能力が新しくなった）';
+        save.st.chmerge=(save.st.chmerge||0)+1;persist();sfx('evolve');showResult('チャーム合成！',`<div class="ch" style="border-color:${CHARM_COL[b.t]}"><img src="${url('charm',CHARM_COL[b.t],4)}" alt=""><div><b>${charmName(b)}</b></div><div class="help">${chTierLv(b)}<br>${charmDesc(b)}</div><p>${msg}</p></div>`,1);renderHome()});return false}
+    case'chgacha':{const n=+v===10?10:1,cost=n===10?CHG_COST*9:CHG_COST;if(save.mat<cost)break;save.mat-=cost;const res=[];
+      for(let i=0;i<n;i++){let t=chgTier();if(n===10&&i===9&&!res.some(c=>c.t>=3))t=Math.max(3,t);res.push(makeCharm(t))}
+      save.st.chgacha=(save.st.chgacha||0)+n;persist();sfx('gacha',Math.max(...res.map(c=>c.t))+3);
+      showResult('チャームガチャ結果',res.map((c,i)=>`<div class="ch" style="border-color:${CHARM_COL[c.t]};animation-delay:${i*90}ms"><img src="${url('charm',CHARM_COL[c.t],4)}" alt=""><div><b>${charmName(c)}</b></div><div class="help" style="font-size:11px">${CHARM_TIER_N[c.t]}<br>${charmDesc(c)}</div></div>`).join(''),n);renderHome();return false}
+    case'chsell':{const u=+v,c=save.charms.find(x=>x.u===u);if(!c||c.t>=CH_SPT||save.chEq.includes(u))break;save.charms=save.charms.filter(x=>x!==c);save.mat+=c.t*c.t*5;save.coins+=chCoin(c);toast('分解して 魔石+'+c.t*c.t*5+'・'+fmt(chCoin(c))+'コイン');break}
     case'keyopen':{const r=openKey();if(!r)break;sfx('key');gachaFx(RK(r.r));showResult('宝物庫を開けた！',`<div class="ch r${r.r}" style="width:300px"><img src="${url('key','#ffd040',4)}" alt=""><div style="font-size:16px">${r.msg}</div></div>`,1);break}
     case'trsel':trSel=+v;trTo=null;TRN.sel='i:'+v;break;
     case'trselc':TRN.sel='c:'+v;break;
@@ -4007,16 +4250,16 @@ const TRN={sel:null,to:'',done:{},sig:'',got:{}};
 // 品物：武器・防具は {k,id,r,lv,q,en,ev}、チャームは {c:1,t,st,sp,mini}
 const CH_MAXV=(()=>{const m={};for(const[k,v]of CH_ST.concat(CH_NORM,CH_RARE))m[k]=Math.max(m[k]||0,v*7);return m})();
 function trClean(o){if(!o||typeof o!=='object')return null;
-  if(o.c){const t=Math.floor(+o.t);if(!(t>=1&&t<=5))return null;if(!Array.isArray(o.st))return null;
+  if(o.c){const t=Math.floor(+o.t);if(!(t>=1&&t<=CH_TMAX))return null;if(!Array.isArray(o.st))return null;
     const st=o.st.slice(0,3).map(a=>Array.isArray(a)?[String(a[0]),+a[1]]:null).filter(a=>a&&CH_MAXV[a[0]]&&a[1]>0).map(([k,v])=>[k,Math.min(v,CH_MAXV[k])]);
-    const sp=Math.floor(+o.sp),lv=clamp(Math.floor(+o.lv)||1,1,CH_LVMAX),s2=Math.floor(+o.sp2);return{c:1,t,st,sp:sp>=0&&sp<CH_SP_N&&t>=4?sp:-1,mini:o.mini?1:undefined,lv,sp2:lv>=CH_SP2LV&&s2>=0&&s2<CH_SP_N?s2:-1}}
+    const sp=Math.floor(+o.sp),lv=clamp(Math.floor(+o.lv)||1,1,CH_LVMAX),s2=Math.floor(+o.sp2);return{c:1,t,st,sp:sp>=0&&sp<CH_SP_N&&t>=4?sp:-1,mini:o.mini?1:undefined,lv,sp2:(lv>=CH_SP2LV||t>=CH_SP2T)&&s2>=0&&s2<CH_SP_N?s2:-1}}
   const k=o.k==='w'?'w':o.k==='e'?'e':null;if(!k)return null;
   const id=Math.floor(+o.id);if(!(id>=0)||!(k==='w'?WEAPONS[id]:EQUIPS[id]))return null;const r=Math.floor(+o.r);if(r===8||!RAR[r]||RK(r)<0)return null;
   const it={k,id,r,lv:clamp(Math.floor(+o.lv)||1,1,999),q:clamp(+o.q||1,.5,2)};
   if(Array.isArray(o.en))it.en=o.en.map(Number).filter(x=>ENCH[x]).slice(0,3);if(o.ev)it.ev=1;return it}
 const trPack=it=>it.st?{c:1,t:it.t,st:it.st,sp:it.sp,mini:it.mini?1:undefined,lv:chLv(it),sp2:it.sp2>=0?it.sp2:-1,u:it.u}:{k:it.k,id:it.id,r:it.r,lv:it.lv,q:it.q,en:it.en?it.en.slice(0,3):undefined,ev:it.ev?1:undefined,u:it.u};
 // TRN.sel は 'i:番号'（武器・防具）か 'c:番号'（チャーム）
-function trGet(sel){if(!sel)return null;const[t,u]=String(sel).split(':');const n=+u;if(t==='c'){const c=save.charms.find(x=>x.u===n);return c&&!save.chEq.includes(n)&&c.t<6?c:null}const it=getItem(n);return it&&!isEquipped(it)&&it.r!==8&&it.r!==16?it:null}
+function trGet(sel){if(!sel)return null;const[t,u]=String(sel).split(':');const n=+u;if(t==='c'){const c=save.charms.find(x=>x.u===n);return c&&!save.chEq.includes(n)&&c.t<CH_SPT?c:null}const it=getItem(n);return it&&!isEquipped(it)&&it.r!==8&&it.r!==16?it:null}
 function trTake(o){/* 自分の持ち物から取りのぞく */if(o.c){const c=save.charms.find(x=>x.u===o.u);if(!c||save.chEq.includes(o.u))return false;save.charms=save.charms.filter(x=>x!==c);return true}
   const it=save.inv.find(x=>x.u===o.u);if(!it||isEquipped(it))return false;save.inv=save.inv.filter(x=>x!==it);return true}
 function trAdd(g){/* 受け取った品を持ち物に入れる */if(g.c){const c={u:save.cuid++,t:g.t,st:g.st,sp:g.sp};if(g.lv>1)c.lv=g.lv;if(g.sp2>=0)c.sp2=g.sp2;if(g.mini)c.mini=1;save.charms.push(c);return{charm:c}}
@@ -4066,7 +4309,7 @@ function trHTML(){
     <div class="row"><button class="btn r" data-a="trok" ${back&&!m.ok?'':'disabled'}>${m.ok?'OK済み（相手を待っています）':'OKして交換'}</button><button class="btn" data-a="trcancel">やめる</button></div>`}
   else{const sel=trGet(TRN.sel);const sc=sel&&sel.st?trCard({charm:sel}):sel?card(sel):'<span class="help">まだ選んでいない（下の所持品、またはチャームの「選ぶ」をタップ）</span>';
     h+=`<p>選んだ品：${sc}</p>`+(ps.length?`<div class="row" style="flex-wrap:wrap">${ps.map(p=>`<button class="btn g" data-a="troffer" data-v="${p.peer}" ${sel?'':'disabled'}>${nm(p)}さんと交換</button><button class="btn" data-a="gfsend" data-v="${p.peer}" ${sel&&!save.gPend?'':'disabled'}>🎁 ${nm(p)}さんに渡す</button>`).join('')}</div>`:'<p class="help">部屋にほかの人がいません。</p>')}
-  const cs=save.charms.filter(c=>!save.chEq.includes(c.u)&&c.t<6).sort((a,b)=>b.t-a.t||(b.sp>=0)-(a.sp>=0)).slice(0,40);
+  const cs=save.charms.filter(c=>!save.chEq.includes(c.u)&&c.t<CH_SPT).sort((a,b)=>b.t-a.t||(b.sp>=0)-(a.sp>=0)).slice(0,40);
   h+=`<h3>チャーム（交換・プレゼントに出せるもの。装備中は出せない）</h3><div class="shopg">${cs.map(c=>`<div class="it" style="border-color:${CHARM_COL[c.t]}${TRN.sel==='c:'+c.u?';outline:3px solid #e0306a':''}"><img src="${url('charm',CHARM_COL[c.t],3)}" alt=""><div><b>${charmName(c)}</b></div><div class="help" style="font-size:11px">${chTierLv(c)}<br>${charmDesc(c)}</div><button class="btn" style="min-height:28px" data-a="trselc" data-v="${c.u}">選ぶ</button></div>`).join('')||'<p class="help">出せるチャームがない</p>'}</div>`;
   return h+'</div>'}
 
@@ -4100,7 +4343,7 @@ function renderHome(){dbgGift();swSync();if(save.gPend&&!NET.room)gfCancel();
   renderRes();drawHero();
   const tabs=[['play','出撃'],['net','オンライン'],['dgn','ダンジョン'],['vs','対戦・協力'],['event','イベント'+(evtNow().ev&&!evtDone()?'!':'')],['daily','デイリー'],['gacha','ガチャ'],['char','キャラ'],['equip','装備'],['ench','エンチャント'],['charm','チャーム'],['key','宝物庫'],['craft','作成'],['trade','交換'],['pet','ペット'],['shop','ショップ'],['tree','ツリー'],['skill','スキル'],['list','武器防具一覧'],['dex','図鑑'],['ach','実績'],['rew','報酬'],['mini','ミニゲーム'],['story','物語'],['acc','アカウント']];if(save.cleared)tabs.push(['cheat','チート']);
   $('nav').innerHTML=tabs.map(t=>`<button class="${tab===t[0]?'on':''}" data-a="tab" data-v="${t[0]}">${t[1]}${(t[0]==='tree'&&save.pts)||(t[0]==='rew'&&rewReady())||(t[0]==='ach'&&achReady())||(t[0]==='daily'&&dailyReady())||(t[0]==='key'&&save.keys>0)?'<span class="dot"></span>':''}</button>`).join('');
-  $('hm').innerHTML=(tab==='acc'?'':backupWarn())+({play:hPlay,net:hNet,gacha:hGacha,char:hChar,equip:hEquip,craft:hCraft,pet:hPet,shop:hShop,tree:hTree,skill:hSkill2,dex:hDex,rew:hRew,story:hStory,cheat:hCheat,dgn:hDgn,vs:hVs,event:hEvent,daily:hDaily,ench:hEnch,charm:hCharm,key:hKey,trade:hTrade,list:hList,ach:hAch,mini:hMini,acc:hAcc}[tab]||hPlay)();
+  $('hm').innerHTML=(tab==='acc'?'':backupWarn())+({play:hPlay,net:hNet,gacha:hGacha,char:hChar,equip:()=>invHome()+hEquip(),craft:hCraft,pet:hPet,shop:hShop,tree:hTree,skill:hSkill2,dex:hDex,rew:hRew,story:hStory,cheat:hCheat,dgn:hDgn,vs:hVs,event:hEvent,daily:hDaily,ench:hEnch,charm:hCharm,key:hKey,trade:hTrade,list:hList,ach:hAch,mini:hMini,acc:hAcc}[tab]||hPlay)();
 }
 function statList(){const s=baseStats(),w=getItem(save.eqW);return[['キャラ',charById(save.char).name],['武器攻撃力',w?fmt(weapDmg(w)*s.atk*s.dmg*s.wpm):'-'],['最大HP',fmt(s.hp)],['攻撃力倍率','x'+s.atk.toFixed(2)],['攻撃速度','x'+s.aspd.toFixed(2)],['移動速度',s.spd.toFixed(2)],['会心率',Math.round(s.crit*100)+'%'],['会心ダメージ','x'+s.critd.toFixed(2)],['防御',fmt(s.def)],['回復/秒',s.regen.toFixed(1)],['回避',Math.round(s.dodge*100)+'%'],['経験値','x'+s.xp.toFixed(2)],['コイン','x'+s.coin.toFixed(2)],['復活',s.revive+'回']]}
 const stageBG0=['linear-gradient(#62b552,#2a6a20)','linear-gradient(#e08a3a,#5a1a0a)','linear-gradient(#7aa0d8,#2a1840)','linear-gradient(#fff0c0,#8a70c0)','linear-gradient(#5a5a6a,#300808)'];
@@ -4115,10 +4358,10 @@ function hPlay(){
   const endless=save.cleared?`<div class="sec"><h2>無限モード：${THN[5]}</h2><p class="help">終わりのないウェーブに挑戦。10ウェーブごとにエリアが変わる。最高記録：WAVE ${save.endless}</p><button class="btn r" data-a="start" data-v="${NST}">無限モードに挑む</button></div>`:'';
   const ev=evtNow();
   return`${ev.ev&&!evtDone()?`<div class="sec" style="background:linear-gradient(90deg,#ffe0ff,#e0f0ff)"><h2>★ イベント開催中：${ev.ev.n}</h2><p class="help">${ev.ev.d}（残り ${Math.ceil(ev.left/60000)}分）</p><button class="btn r" data-a="tab" data-v="event">イベントへ</button></div>`:''}
-  <div class="sec"><h2>ステージ選択（${cl} / 100 クリア）</h2><p class="help">ステージ6からは「裏世界」。ステージが進むほど敵のHP・攻撃・数が大きく増える。10ウェーブごとに敵がさらに強くなる（HP×1.3・攻撃×1.12）。</p>${pg}<div class="stage">${st.join('')}</div></div>${endless}
+  <div class="sec"><h2>ステージ選択（${cl} / 100 クリア）</h2><p class="help">ステージ6からは「裏世界」。ステージが進むほど敵のHP・攻撃・数が大きく増える。10ウェーブごとに敵がさらに強くなる（HP×1.5・攻撃×1.3・防御×1.5）。</p>${pg}<div class="stage">${st.join('')}</div></div>${endless}
   <div class="sec"><h2>広告を見てコインGET</h2><div class="row"><p class="help" style="flex:1">15〜30秒の（架空の）広告を見ると、500コインもらえる。見られるのは5分に1回。</p><button class="btn g" data-a="ad" ${adLeft()>0?'disabled':''}>${adLeft()>0?'次の広告まで あと'+Math.ceil(adLeft()/60000)+'分':'広告を見る（+'+fmt(adReward())+'コイン）'}</button></div></div>
   <div class="sec"><h2>あなたのステータス</h2><div class="kv">${statList().map(r=>`<div><span>${r[0]}</span><span>${r[1]}</span></div>`).join('')}</div></div>
-  <div class="sec"><h2>設定</h2>${volHTML()}<div class="row" style="margin-top:8px"><button class="btn" data-a="fs">全画面表示の切り替え</button><span class="help">スマホは横向きで。iPhoneのSafariは全画面に対応していません</span></div></div>
+  <div class="sec"><h2>設定</h2>${volHTML()}<div class="row" style="margin-top:8px"><button class="btn" data-a="fs">全画面表示の切り替え</button><button class="btn${save.noSlow?' g':''}" data-a="noslow">ボス撃破のスローモーション：${save.noSlow?'なし':'あり'}</button><span class="help">スマホは横向きで。iPhoneのSafariは全画面に対応していません</span></div></div>${optHTML()}
   <div class="sec"><h2>遊び方</h2><p class="help">矢印キーで移動。攻撃は自動（設定でスペース長押しに変更可）。Shiftで回避ロール（転がっている間は無敵）。Qで回復薬、1〜0キーで特殊武器、Eキーで持ち物（特殊武器の並べ替え）。経験値でレベルアップすると5択からスキルを選べる（1回の選択ごとにリロール3回）。メインスキルはLv5の次に選ぶと進化。一定数の敵を倒すと次のウェーブへ。10ウェーブごとに中ボス、100ウェーブ目にラスボス。スマホは左側ドラッグで移動、下のホットバーで特殊武器。Esc/Pで一時停止。</p></div>`;
 }
 function hGacha0(){
@@ -4214,8 +4457,8 @@ function hPet(){
 function hShop0(){
   const keysOpt=id=>`<select data-sw="${id}" class="btn" style="min-height:36px;padding:2px 6px"><option value="">キー割当なし</option>${['1','2','3','4','5','6','7','8','9','0'].map(k=>`<option value="${k}" ${save.swKeys[k]===id?'selected':''}>${k}キー${save.swKeys[k]&&save.swKeys[k]!==id?'（'+SWEP.find(w=>w.id===save.swKeys[k]).n+'）':''}</option>`).join('')}</select>`;
   return`<div class="sec"><h2>アイテム</h2><div class="row"><img src="${url('potion','#ff4060',4)}" alt="" style="width:48px;image-rendering:pixelated"><div style="flex:1"><b>回復薬</b>（所持 ${save.potions}個）<p class="help">戦闘中にQキーでいつでも使える。HPを50%回復。クールタイム30秒。</p></div><button class="btn g" data-a="buypot" data-v="1" ${save.coins<POTION.price?'disabled':''}>1個 ${fmt(POTION.price)}</button><button class="btn g" data-a="buypot" data-v="10" ${save.coins<POTION.price*10?'disabled':''}>10個 ${fmt(POTION.price*10)}</button></div></div>
-  <div class="sec"><h2>特殊武器</h2><p class="help">1〜0の数字キーに割り当てて、戦闘中に発動する（クールタイムあり）。敵に当てるほど成長し、最大Lv100まで強くなる。</p>
-  <div class="chars" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))">${SWEP.map(w=>{const s=save.sw[w.id];const need=s?20+s.lv*8:1;return`<div class="ch r${s?6:4}" style="text-align:left"><div class="row"><img src="${url(w.icon,w.col,4)}" alt="" style="width:48px;height:48px"><div><b style="font-size:15px">${w.n}</b><br>${s?'Lv '+s.lv+(s.lv<100?' <span class="lv">('+s.xp+'/'+need+')</span>':' MAX'):w.wi!==undefined?'非売品':fmt(w.price)+'コイン'}</div></div><p class="help" style="font-size:12px">${w.d}<br>クールタイム ${Math.round(w.cd/60)}秒 ／ ${w.g}</p>${s?keysOpt(w.id):w.wi!==undefined?'<p class="help" style="color:#a03080">武器「'+w.n+'」を手に入れると使えるようになる（買えない）</p>':`<button class="btn g" data-a="buysw" data-v="${w.id}" ${save.coins<w.price?'disabled':''}>購入</button>`}</div>`}).join('')}</div></div>`;
+  <div class="sec"><h2>特殊武器</h2><p class="help">1〜0の数字キーに割り当てて、戦闘中に発動する（クールタイムあり）。敵に当てるほど成長し、最大Lv100まで強くなる。<br><b>上から弱い順</b>に並んでいる（★の数が強さ）。下の方は終盤向けのとても高いもの。</p>
+  <div class="chars" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))">${SWEP.slice().sort((a,b)=>(a.wi!==undefined)-(b.wi!==undefined)||a.price-b.price).map(w=>{const s=save.sw[w.id];const need=s?20+s.lv*8:1;return`<div class="ch r${s?6:4}" style="text-align:left"><div class="row"><img src="${url(w.icon,w.col,4)}" alt="" style="width:48px;height:48px"><div><b style="font-size:15px">${w.n}</b>${w.rank?` <span style="color:#c08000;font-size:11px">${'★'.repeat(Math.min(10,Math.ceil(w.rank/3)))}</span>`:''}<br>${s?'Lv '+s.lv+(s.lv<100?' <span class="lv">('+s.xp+'/'+need+')</span>':' MAX'):w.wi!==undefined?'非売品':fmt(w.price)+'コイン'}</div></div><p class="help" style="font-size:12px">${w.d}<br>クールタイム ${Math.round(w.cd/60)}秒 ／ ${w.g}${w.pm&&w.pm!==1?' ／ 威力×'+w.pm:''}</p>${s?keysOpt(w.id):w.wi!==undefined?'<p class="help" style="color:#a03080">武器「'+w.n+'」を手に入れると使えるようになる（買えない）</p>':`<button class="btn g" data-a="buysw" data-v="${w.id}" ${save.coins<w.price?'disabled':''}>購入</button>`}</div>`}).join('')}</div></div>`;
 }
 /* v5.6：上級ツリーは、基本ツリーをすべて最大まで上げてから */
 const basicDone=()=>TREE.every(n=>n.b>=5||TR(n.id)>=n.max);
@@ -4255,7 +4498,7 @@ function dexDetail(){
     <p class="help" style="margin:4px 0 0">※HP・攻撃力はウェーブとステージが進むほど上がる。まれに強い「エリート」（HP6倍）も出る。</p></div></div>`}
   const key=+id,th=Math.floor(key/10),b=key%10,ok=save.bdex[key],s2=bossSpr(th,b),nm=BOSSN[th][b];
   if(!ok)return`<div class="det"><img src="${silOf(s2).toDataURL()}" alt="" style="width:96px"><div><h3 style="margin:0">？？？</h3><p class="help">${th<5?THN[th]:'無限の深淵'}のWAVE ${(b+1)*10}に現れるボス。1回倒すと登録される。</p></div></div>`;
-  const P8=['radial','aimed','spiral','summon','charge','rain','laser','ring'],pats=b===9?P8:[P8[b%8],P8[(b+3)%8]].concat(b>=4?[P8[(b+5)%8]]:[]);
+  const pats=bossPats(th,b,0,b===9);
   const w=(b+1)*10,hp=Math.round(260*monScale(thSi(th),w)*Math.pow(1.3,Math.floor(w/10))*(1+b*.35)*(b===9?12:1));
   return`<div class="det"><img src="${s2.toDataURL()}" alt="" style="width:120px"><div style="flex:1"><h3 style="margin:0">${nm}</h3><p style="margin:4px 0">${b===9?'このステージを支配する王。HPが半分になると怒り、攻撃がいっそう激しくなる。':'WAVE '+w+'で立ちはだかる中ボス。倒すとスキルをまとめて選べる。'}</p>
   ${dexTbl([['出現',(th<5?THN[th]+'（と裏世界）':'無限の深淵')+' WAVE '+w],['HP','約'+fmt(hp)],['攻撃のしかた',pats.map(x=>BPATN[x]).join('・')],['倒した回数',ok+'回']])}</div></div>`}
@@ -4272,7 +4515,7 @@ function rewDesc(r){return[r.coin?fmt(r.coin)+'コイン':'',r.mat?'魔石'+r.ma
 function hRew(){const m=save.play/60;const nx=PLAYREW.find(r=>m<r.m);
   return`<div class="sec"><h2>プレイ時間報酬</h2><p class="help">戦闘中のプレイ時間がたまると報酬がもらえる。現在 <b>${Math.floor(m)}分</b>${nx?`（次は${nx.m}分）`:''}</p><div class="pbar"><i style="width:${nx?Math.min(100,m/nx.m*100):100}%"></i></div>
   <div class="rew">${PLAYREW.map((r,i)=>{const got=save.claimed[i],ok=m>=r.m;return`<div class="rw${got?' got':''}">${r.w!==undefined?`<img src="${url(WEAPONS[r.w].icon,WEAPONS[r.w].col)}" alt="" style="width:40px;image-rendering:pixelated">`:r.ch?`<img src="${charIcon(CHARS[18])}" alt="" style="width:40px;image-rendering:pixelated">`:`<img src="${r.coin?coinU():matU()}" alt="" style="width:32px;image-rendering:pixelated">`}<div><b>${r.m}分</b></div><div>${rewDesc(r)}</div><button class="btn${ok&&!got?' g':''}" data-a="claim" data-v="${i}" ${!ok||got?'disabled':''}>${got?'受取済み':ok?'受け取る':'未達成'}</button></div>`}).join('')}</div></div>
-  <div class="sec"><h2>隠し実績</h2><p class="help">条件はひみつ。達成すると、GRを超える<span class="t7" style="color:#10a090">EX武器</span>が手に入る。金色の3つは最難関で、EXよりさらに上の<span class="t16">SPEX</span>（武器・防具・チャーム）がもらえる。</p><div class="rew">${ACH.map(a=>{const ok=save.ach[a.id],sp=a.sp,rn=sp==='w'?WEAPONS[WSPEX].name:sp==='a'?'神域の防具5部位':sp==='c'?CH_SP[CH_SP_N][0]:WEAPONS[a.w].name,ic=sp==='w'?url(WEAPONS[WSPEX].icon,'#ffd700'):sp==='a'?url('armor','#ffd700'):sp==='c'?url('charm','#ffd700'):url(WEAPONS[a.w].icon,WEAPONS[a.w].col);return`<div class="rw${ok?'':' got'}" style="${ok?'background:#e8fffb':''}${sp?';border:3px solid #ffd700':''}"><img src="${ok?ic:url('ring',sp?'#c0a000':'#4a3a68')}" alt="" style="width:40px;image-rendering:pixelated"><div><b>${sp?'<span class="t16">SPEX</span> ':''}${ok?a.n:'？？？'}</b></div><div class="help" style="font-size:12px">${ok?a.d+'<br>→ '+rn:'ヒント：'+a.hint}</div></div>`}).join('')}</div></div>`}
+  <div class="sec"><h2>隠し実績</h2><p class="help">条件はひみつ。達成すると、GRを超える<span class="t7" style="color:#10a090">EX武器</span>が手に入る。金色の3つは最難関で、EXよりさらに上の<span class="t16">SPEX</span>（武器・防具・チャーム）がもらえる。</p><div class="rew">${ACH.map(a=>{const ok=save.ach[a.id],sp=a.sp,rn=sp==='w'?WEAPONS[WSPEX].name:sp==='a'?'神域の防具5部位':sp==='c'?CH_SP[CH_SP_N][0]:WEAPONS[a.w].name,ic=sp==='w'?url(WEAPONS[WSPEX].icon,'#ffd700'):sp==='a'?url('armor','#ffd700'):sp==='c'?url('charm','#ffd700'):url(WEAPONS[a.w].icon,WEAPONS[a.w].col);return`<div class="rw${ok?'':' got'}" style="${ok?'background:#e8fffb':''}${sp?';border:3px solid #ffd700':''}"><img src="${ok?ic:url('ring',sp?'#c0a000':'#4a3a68')}" alt="" style="width:40px;image-rendering:pixelated"><div><b>${sp?'<span class="t16">SPEX</span> ':''}${ok?a.n:'？？？'}</b></div><div class="help" style="font-size:12px">${ok?a.d+'<br>→ '+rn:'ヒント：'+a.hint}</div>${ok?`<button class="btn g" style="min-height:26px;font-size:12px" data-a="achd" data-v="${a.id}">くわしく</button>`:''}</div>`}).join('')}</div></div>`}
 function hStory(){
   return`<div class="sec"><h2>これまでの物語</h2><p class="help">ステージをクリアするごとに物語が進む。</p><div class="rew">${STORY.map((s,i)=>{const ok=i<=save.story;return`<div class="rw${ok?'':' got'}"><b>${ok?s.t:'？？？'}</b><p class="help" style="font-size:12px;min-height:3em">${ok?s.p[0].slice(0,30)+'…':(i===0?'':'ステージ'+(i<=5?i:(i-5)*10)+'をクリアで解放')}</p><button class="btn${ok?' g':''}" data-a="story" data-v="${i}" ${ok?'':'disabled'}>読む</button></div>`}).join('')}</div></div>`}
 function hCheat(){
@@ -4359,6 +4602,11 @@ document.addEventListener('click',e=>{
     case'adok':if(!el.disabled)closeAd(true);return;
     case'adclose':closeAd(false);return;
     case'gacha':{const[k,gi,n]=v.split(',');doGacha(k,+gi,+n);return}
+    case'kbset':kbWait=v;renderHome();break;case'kbreset':save.kb={};kbWait=null;persist();toast('キーを元に戻しました');break;
+    case'vis':{const[k,x]=v.split(':');save.vis[k]=+x;persist();break}
+    case'tpedit':tpOpen();break;case'tpreset':save.tpos={};persist();tpApply();toast('ボタンの位置を元に戻しました');break;
+    case'achd':achDetail(v);break;
+    case'noslow':save.noSlow=save.noSlow?0:1;toast('ボス撃破のスローモーション：'+(save.noSlow?'なし':'あり'));break;
     case'gbup':{const l=save.gb||0,c=gbCost(l);if(l>=GB_MAX||save.coins<c)break;save.coins-=c;save.gb=l+1;sfx('evolve');toast('ガチャの確率アップ Lv'+save.gb+'！');break}
     case'cgacha':doCGacha(+v);return;
     case'gk':gk=v;break;
@@ -4418,11 +4666,57 @@ function loop(now){acc+=Math.min(100,now-last);last=now;
 function updMode(){const b=$('tmode');if(b)b.textContent='操作モード：'+(isMob()?'モバイル（タッチ）':'PC（キーボード）')+'　［切替］';$('tpress').textContent=isMob()?'タップでスタート':'クリック または スペースキーでスタート'}
 function boot(d){if(d&&d.save)save=migrate(d.save);updMode();checkRot();requestAnimationFrame(loop)}
 hot?.ready?hot.ready(boot):boot(hot?.data);
-window.__T={get G(){return G},get save(){return save},loginGo,v5:{net:()=>NET,netGo:id=>netStartGame(id,netSi),netLoop,vsScores,miniTap,MG:()=>MG,openKey,makeCharm,dgnFloor,vsFinish,evtNow,miniStart,miniEnd,miniClose,openInv,closeInv,accSwitch,giveRew,ensureDaily,shopDay,progSi,v56:()=>({TRN,trTick,achVal,ACH2,ACH,GACHA,ENLV,CH_NORM,CH_RARE,CH_SP,CH_SP_N,WSPEX,ESPEX,WEX2,basicDone,treeOk,TREE,spCheck,evtLv,doGacha,migrate,defSave,makeSpexCharm,v5Bonus,showTut,EQUIPS,RAR,SUBS3,adLeft,showAd,closeAd,orbLv,ensureDaily,miniStart,MG:()=>MG,miniEnd,miniStep,chCoin,dbgGift,chLv,chLvM,chMergeCost,v5Bonus2:()=>v5Bonus(),SKORD,skOpenN,skOpen,gbOdds,GACHA2:()=>GACHA,CH_RARE2:()=>CH_RARE,TRN2:()=>TRN})},startRun,update,draw,choose,keys,hurt,goHome,leaveTitle,renderHome,tick,useSW,storyClose,closeAd,recalc,addItem,checkEvo,wDef,DATA:{MONS,MDESC,PETS,SUBS2,MAINS,SKILLS,WEAPONS}};
+window.__T={get G(){return G},get save(){return save},loginGo,v5:{net:()=>NET,netGo:id=>netStartGame(id,netSi),netLoop,vsScores,miniTap,MG:()=>MG,openKey,makeCharm,dgnFloor,vsFinish,evtNow,miniStart,miniEnd,miniClose,openInv,closeInv,accSwitch,giveRew,ensureDaily,shopDay,progSi,v56:()=>({TRN,trTick,achVal,ACH2,ACH,GACHA,ENLV,CH_NORM,CH_RARE,CH_SP,CH_SP_N,WSPEX,ESPEX,WEX2,basicDone,treeOk,TREE,spCheck,evtLv,doGacha,migrate,defSave,makeSpexCharm,v5Bonus,showTut,EQUIPS,RAR,SUBS3,adLeft,showAd,closeAd,orbLv,ensureDaily,miniStart,MG:()=>MG,miniEnd,miniStep,chCoin,dbgGift,BPATS,bossPats,defScale,THMn:()=>THM.length,chLv,chLvM,chMergeCost,v5Bonus2:()=>v5Bonus(),SKORD,skOpenN,skOpen,gbOdds,GACHA2:()=>GACHA,CH_RARE2:()=>CH_RARE,TRN2:()=>TRN,migrate,rareP,rareRoll,tpApply,kbMap,SWEP2:()=>SWEP,SWPM,chUpCost,CH_TMAX,CH_SPT,rollCharmTier,useSW})},startRun,update,draw,choose,keys,hurt,goHome,leaveTitle,renderHome,tick,useSW,storyClose,closeAd,recalc,addItem,checkEvo,wDef,DATA:{MONS,MDESC,PETS,SUBS2,MAINS,SKILLS,WEAPONS}};
 KV.boot();// claude.ai ならクラウド保存を読みこむ
 // 戦闘中も30秒ごとにデイリーの進み具合を保存（アプリを閉じても消えないように）
 setInterval(()=>{if(G&&G.state==='play'){dqLive();persist()}},30000);
 addEventListener('pagehide',()=>{if(G&&G.state==='play'){dqLive();persist();KV.flushAll()}});
+
+/* ---- v6.6：設定（キー割り当て・ボタンの位置・見やすさ） ---- */
+const KB_ACT=[['up','上に移動','ArrowUp'],['down','下に移動','ArrowDown'],['left','左に移動','ArrowLeft'],['right','右に移動','ArrowRight'],['roll','回避ロール','Shift'],['pot','回復薬','q'],['inv','持ち物','e'],['pause','一時停止','p'],['atk','攻撃（長押しモード）',' ']];
+let kbWait=null;
+const kbName=k=>({' ':'スペース',ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→',Shift:'Shift',Control:'Ctrl',Alt:'Alt',Enter:'Enter',Tab:'Tab'})[k]||(k.length===1?k.toUpperCase():k);
+const kbNorm=k=>k&&k.length===1?k.toLowerCase():k;
+function kbMap(e){const kb=save.kb||{};if(e.target&&(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'||e.target.tagName==='SELECT'))return e.key;const k=kbNorm(e.key);let hit=false;
+  for(const[a,,d]of KB_ACT){if(kb[a]&&kbNorm(kb[a])===k)return d}
+  for(const[a,,d]of KB_ACT){if(kb[a]&&kbNorm(kb[a])!==kbNorm(d)&&k===kbNorm(d))hit=true}
+  return hit&&G&&G.state!=='level'?null:e.key}
+function kbCatch(e){if(!kbWait)return false;e.preventDefault();e.stopPropagation();if(e.key==='Escape'){kbWait=null;renderHome();return true}
+  if(/^[0-9]$/.test(e.key)){toast('数字キーは特殊武器用なので使えません');return true}
+  save.kb=save.kb||{};for(const[a]of KB_ACT)if(a!==kbWait&&save.kb[a]&&kbNorm(save.kb[a])===kbNorm(e.key))delete save.kb[a];save.kb[kbWait]=e.key;toast(KB_ACT.find(x=>x[0]===kbWait)[1]+'：'+kbName(e.key));kbWait=null;persist();renderHome();return true}
+const kbKey=a=>{const x=KB_ACT.find(q=>q[0]===a);return(save.kb||{})[a]||x[2]};
+function optHTML(){const v=save.vis,o=(k,x,l)=>`<button class="btn${v[k]===x?' g':''}" data-a="vis" data-v="${k}:${x}" style="min-height:30px">${l}</button>`;
+  return`<div class="sec"><h2>操作キー（PC）</h2><p class="help">ボタンを押してから、使いたいキーを押すと変わる（Escでやめる）。数字キー1〜0は特殊武器用（ショップで設定）。</p><div class="row" style="flex-wrap:wrap">${KB_ACT.map(([a,l])=>`<button class="btn${kbWait===a?' r':''}" data-a="kbset" data-v="${a}" style="min-height:32px">${l}：<b>${kbWait===a?'キーを押して…':kbName(kbKey(a))}</b></button>`).join('')}<button class="btn" data-a="kbreset">元に戻す</button></div></div>
+  <div class="sec"><h2>操作ボタンの位置（スマホ）</h2><p class="help">「位置を変える」を押すと、回避・回復薬・一時停止・全画面・ホットバーのボタンを指で動かせる。</p><div class="row"><button class="btn g" data-a="tpedit">位置を変える</button><button class="btn" data-a="tpreset">元に戻す</button></div></div>
+  <div class="sec"><h2>見やすさ（敵が見えにくいとき）</h2>
+  <div class="row" style="flex-wrap:wrap">スキル・攻撃の見た目の濃さ：${o('fx',1,'ふつう')}${o('fx',.6,'うすめ')}${o('fx',.35,'かなりうすい')}${o('fx',.15,'ほぼ見えない')}</div>
+  <div class="row" style="flex-wrap:wrap">経験値オーブの濃さ：${o('orb',1,'ふつう')}${o('orb',.5,'うすめ')}${o('orb',.25,'かなりうすい')}</div>
+  <div class="row" style="flex-wrap:wrap">ダメージの数字：${o('dmg',0,'全部出す')}${o('dmg',1,'会心だけ')}${o('dmg',2,'出さない')}</div>
+  <div class="row" style="flex-wrap:wrap">敵の表示：${o('top',0,'ふつう')}${o('top',1,'攻撃より前に出す')}　敵の輪郭：${o('ol',0,'なし')}${o('ol',1,'赤い輪で目立たせる')}</div></div>`}
+/* ボタンの位置の編集 */
+const TP_IDS=[['troll','回避'],['tpot','回復薬'],['tpz','一時停止'],['tfs','全画面'],['tsw','ホットバー']];
+function tpApply(){const t=$('touch');if(!t)return;for(const[id]of TP_IDS){const el=$(id);if(!el)continue;const p=(save.tpos||{})[id];
+  if(p){if(el.parentNode!==t)t.appendChild(el);Object.assign(el.style,{position:'absolute',left:p.x+'px',top:p.y+'px',right:'auto',bottom:'auto',transform:'none',margin:'0'})}
+  else{el.removeAttribute('style');if((id==='troll'||id==='tpot')&&el.parentNode!==$('tbtns')){if(id==='tpot')$('tbtns').prepend(el);else $('tbtns').appendChild(el)}}}}
+function tpOpen(){let ov=$('ovTp');if(!ov){ov=document.createElement('div');ov.id='ovTp';$('wrap').appendChild(ov)}
+  const prev=save.mode;ov.innerHTML='<div class="tpbg"><p>ボタンを指（マウス）でドラッグして動かす。終わったら「決定」</p><button class="btn g" id="tpOk">決定</button><button class="btn" id="tpRs">元に戻す</button></div>';ov.style.display='block';
+  const t=$('touch');t.style.display='block';t.classList.add('tpedit');if(!$('tsw').children.length)$('tsw').innerHTML=Array.from({length:9},(_,i)=>`<button class="hs"><b>${i+1}</b></button>`).join('')+'<button class="hs inv">持ち物</button>';
+  const W0=$('wrap').getBoundingClientRect();let drag=null;
+  const down=e=>{const el=e.target.closest('#troll,#tpot,#tpz,#tfs,#tsw');if(!el||!t.classList.contains('tpedit'))return;e.preventDefault();e.stopPropagation();const r=el.getBoundingClientRect(),s=$('wrap').getBoundingClientRect().width/960;drag={el,id:el.id,dx:(e.clientX-r.left)/s,dy:(e.clientY-r.top)/s,s}};
+  const move=e=>{if(!drag)return;e.preventDefault();const p=toWrap(e),el=drag.el;const x=clamp(Math.round(p.x-drag.dx),0,960-el.offsetWidth),y=clamp(Math.round(p.y-drag.dy),0,640-el.offsetHeight);save.tpos=save.tpos||{};save.tpos[drag.id]={x,y};tpApply()};
+  const up=()=>{drag=null};
+  t.addEventListener('pointerdown',down,true);addEventListener('pointermove',move);addEventListener('pointerup',up);
+  const end=()=>{t.removeEventListener('pointerdown',down,true);removeEventListener('pointermove',move);removeEventListener('pointerup',up);t.classList.remove('tpedit');ov.style.display='none';if(!G||G.state!=='play')t.style.display='none';touchKey='';persist();toast('ボタンの位置を保存しました')};
+  $('tpOk').onclick=end;$('tpRs').onclick=()=>{save.tpos={};tpApply()};
+  /* 位置を決めやすいよう、いまの場所を一度すべて記録 */
+  tpApply()}
+setTimeout(tpApply,0);
+
+/* v6.6：クリアした隠し実績の中身を見る */
+const achRew=a=>a.sp==='w'?WEAPONS[WSPEX].name+'（SPEX武器）':a.sp==='a'?'神域の防具5部位（SPEX防具）':a.sp==='c'?CH_SP[CH_SP_N][0]+'（SPEXチャーム）':WEAPONS[a.w].name+'（EX武器）';
+function achDetail(id){const a=ACH.find(x=>x.id===id);if(!a||!save.ach[id])return;askBox('隠し実績「'+a.n+'」','達成の条件：'+a.d+'\nヒント（達成前に出ていた文）：'+a.hint+'\nもらった報酬：'+achRew(a),null,()=>{})}
+function hidAchHTML(){const n=ACH.filter(a=>save.ach[a.id]).length;
+  return`<div class="sec" style="background:#fffbe8"><h2>隠し実績（${n} / ${ACH.length}）</h2><p class="help">達成した隠し実績は、条件と報酬が見られる。まだのものはヒントだけ。</p>${ACH.map(a=>{const ok=save.ach[a.id];return`<div class="dq" style="${ok?'':'opacity:.6'}"><b style="width:170px">${a.sp?'★':''}${ok?a.n:'？？？'}</b><span style="width:360px" class="help">${ok?'条件：'+a.d:'ヒント：'+a.hint}</span><span class="help" style="width:240px;font-size:12px">${ok?'報酬：'+achRew(a):''}</span>${ok?`<button class="btn" data-a="achd" data-v="${a.id}">くわしく</button>`:''}</div>`}).join('')}</div>`}
 
 }
 </script>
