@@ -1525,7 +1525,7 @@ const SK_START=40,SK_PER=4;
 const SKEY='dotsurv_save_v1';
 function defSave(){return{v:5,dex56:1,tut:0,bk:0,coins:300,mat:0,inv:[{u:1,k:'w',id:0,r:0,lv:1}],uid:2,eqW:1,eq:{head:0,body:0,hand:0,foot:0,acc:0},pets:{},pet:null,clear:new Array(100).fill(0),best:new Array(100).fill(0),endless:0,cleared:false,cheat:{},runs:0,kills:0,
   alv:1,axp:0,pts:0,tree:{},dex:{},bdex:{},play:0,claimed:{},chars:{c0:1},char:'c0',vol:{bgm:.5,se:.6},auto:true,mode:('ontouchstart' in window||navigator.maxTouchPoints>0)?'mobile':'pc',potions:0,sw:{},swKeys:{},ach:{},dexPaid:0,story:0,storySeen:-1,adT:0,pro:0,
-  books:{},charms:[],chEq:[0,0,0],keys:0,tickets:0,dgn:{best:0,first:{}},daily:{},st:{},ach2:{},shop:{},evt:{},hot:['','','','','','','','',''],cuid:1,name:'ぼうけんしゃ'}}
+  books:{},charms:[],chEq:[0,0,0,0,0],keys:0,tickets:0,dgn:{best:0,first:{}},daily:{},st:{},ach2:{},shop:{},evt:{},hot:['','','','','','','','',''],cuid:1,name:'ぼうけんしゃ'}}
 function migrate(s){
   if(!s.v){(s.inv||[]).forEach(it=>{if(it.k==='w'&&it.r===5){it.r=7;it.id=CHEAT0+(it.id-30)}else if(it.k==='e'){it.id=Math.floor(it.id/16)*20+it.id%16}});s.v=2}
   if(s.v===2){(s.inv||[]).forEach(it=>{if(it.r===7)it.r=8;if(it.k==='e')it.id=Math.floor(it.id/20)*26+it.id%20});
@@ -1539,7 +1539,7 @@ function migrate(s){
   if(!s.tut&&s.runs>3)s.tut=1;/* 遊んだことがある人にはチュートリアルを自動で出さない */
   while(s.clear.length<100)s.clear.push(0);while(s.best.length<100)s.best.push(0);
   for(const k of['dgn','daily','st','ach2','shop','evt','books'])if(!s[k]||typeof s[k]!=='object')s[k]=d[k];if(!s.dgn.first)s.dgn.first={};
-  if(!Array.isArray(s.hot)||s.hot.length!==9)s.hot=d.hot;if(!Array.isArray(s.chEq)||s.chEq.length!==3)s.chEq=[0,0,0];
+  if(!Array.isArray(s.hot)||s.hot.length!==9)s.hot=d.hot;if(!Array.isArray(s.chEq))s.chEq=[0,0,0,0,0];while(s.chEq.length<5)s.chEq.push(0);if(s.chEq.length>5)s.chEq.length=5;/* v6.0：チャームは5個まで */
   s.inv=s.inv.filter(it=>(it.k==='w'?WEAPONS[it.id]:EQUIPS[it.id]));
   s.inv.forEach(it=>{if(it.k==='w'&&!it.ev&&it.r!==8&&it.lv>=50)it.ev=1});
   return s;
@@ -2476,7 +2476,7 @@ function v5Bonus(){
   const b={},S={},add=(o,k,v)=>o[k]=(o[k]||0)+v;
   const its=[getItem(save.eqW)].concat(SLOT_KEYS.map(k=>getItem(save.eq[k])));
   for(const it of its)if(it&&it.en)for(const id of it.en){const e=ENCH[id];if(e)add(e.tg==='b'?b:S,e.k,e.v)}
-  for(const u of save.chEq||[]){const c=(save.charms||[]).find(c=>c.u===u);if(!c)continue;for(const[k,v]of c.st){if(k.startsWith('S.'))add(S,k.slice(2),v);else add(b,k,v)}if(c.sp>=0){const sp=CH_SP[c.sp];add(sp[2]==='b'?b:S,sp[3],sp[4])}if(c.mini)add(b,'fun',1)}
+  for(const u of save.chEq||[]){const c=(save.charms||[]).find(c=>c.u===u);if(!c)continue;const lm=chLvM(c);for(const[k,v]of c.st){if(k.startsWith('S.'))add(S,k.slice(2),v*lm);else add(b,k,v*lm)}for(const si of[c.sp,c.sp2])if(si>=0&&CH_SP[si]){const sp=CH_SP[si];add(sp[2]==='b'?b:S,sp[3],sp[4])}if(c.mini)add(b,'fun',1)}
   for(const n of TREE)if(n.fx&&save.tree[n.id])for(const[t,k,v]of n.fx)add(t==='b'?b:S,k,v*save.tree[n.id]);
   return{b,S}}
 function v5Stats(s){
@@ -2505,12 +2505,16 @@ function makeCharm(t,mini){
   save.charms.push(c);save.st.charms=(save.st.charms||0)+1;return c}
 // SPEXチャーム（隠し実績「完全なる者」の報酬）
 function makeSpexCharm(){const c={u:save.cuid++,t:6,st:[['dmgM',.3],['crit',.08],['S.dsave',.1],['dodge',.06]],sp:CH_SP_N};save.charms.push(c);save.st.charms=(save.st.charms||0)+1;return c}
+/* v6.0：チャームのレベル（1〜10）。合成で上がる。1レベルごとに能力の値 +15%（Lv10で2.35倍）。Lv7で2つ目の特殊能力 */
+const CH_LVMAX=10,CH_SP2LV=7,chLv=c=>c.lv||1,chLvM=c=>1+.15*(chLv(c)-1);
+const chMergeCost=c=>Math.round(chCoin(c)*.5*Math.pow(1.8,chLv(c)-1));
+function chRollSp2(c){const o=[];for(let i=0;i<CH_SP_N;i++)if(i!==c.sp)o.push(i);c.sp2=o[Math.floor(Math.random()*o.length)]}
 const charmName=c=>c.mini?CH_MINI.n:(c.sp>=0?CH_SP[c.sp][0]:['','小さな','守りの','輝く','英雄の','神々の'][c.t]+'お守り');
 const CH_LB={atk:'攻撃',aspd:'攻撃速度',crit:'会心率',critd:'会心ダメ',hpP:'最大HP',def:'防御',regen:'回復/秒',spdP:'スピード',xp:'経験値',coin:'コイン',luck:'ドロップ率',dr:'被ダメ軽減',bossd:'ボス特効',skm:'スキルダメージ',dodge:'回避率',dmgM:'ダメージ',cdmM:'スキル速度',area:'攻撃範囲',sarea:'スキル範囲',magP:'回収範囲',wpm:'武器攻撃','S.kbm':'ノックバック','S.dsave':'確率で死亡回避',charmR:'チャームドロップ率',keyR:'鍵の出やすさ',vamp:'吸血',matm:'魔石',  'S.exe':'即撃破ライン','S.dbl':'2回攻撃',healm:'回復効果','S.first':'満タンの敵へ',petm:'ペット攻撃',waveb:'ウェーブボーナス'};
 const CH_RK=new Set(CH_RARE.map(x=>x[0]));
 function charmDesc(c){
-  const p=c.st.map(([k,v])=>(CH_RK.has(k)?'<b style="color:#c04000">★':'')+(CH_LB[k]||k)+(k==='def'||k==='regen'?' +'+Math.round(v*10)/10:' +'+Math.round(v*1000)/10+'%')+(CH_RK.has(k)?'</b>':'')).join('・');
-  return p+(c.sp>=0?'【特殊】'+CH_SP[c.sp][1]:'')+(c.mini?'【特殊】'+CH_MINI.sp[1]:'')}
+  const lm=chLvM(c);const p=c.st.map(([k,v0])=>{const v=v0*lm;return(CH_RK.has(k)?'<b style="color:#c04000">★':'')+(CH_LB[k]||k)+(k==='def'||k==='regen'?' +'+Math.round(v*10)/10:' +'+Math.round(v*1000)/10+'%')+(CH_RK.has(k)?'</b>':'')}).join('・');
+  return p+(c.sp>=0?'【特殊】'+CH_SP[c.sp][1]:'')+(c.sp2>=0&&CH_SP[c.sp2]?'<b style="color:#a03080">【Lv7特殊】'+CH_SP[c.sp2][0]+'：'+CH_SP[c.sp2][1]+'</b>':'')+(c.mini?'【特殊】'+CH_MINI.sp[1]:'')}
 function addBook(t){const fi=Math.floor(Math.random()*ENF.length),id=fi*5+t-1;save.books[id]=(save.books[id]||0)+1;return ENCH[id]}
 function giveRew(rw,mult){mult=mult||1;const out=[];
   if(rw.coin){const v=Math.floor(rw.coin*mult);save.coins+=v;out.push(fmt(v)+'コイン')}
@@ -2864,6 +2868,8 @@ function drawHotbar(){
 }
 function hotTap(x,y){const L=hotList();for(let i=0;i<9;i++){const r=hotRect(i);if(x>=r.x&&x<r.x+r.s&&y>=r.y&&y<r.y+r.s){if(L[i])useSW(L[i].id);return true}}return false}
 
+const chTierLv=c=>CHARM_TIER_N[c.t]+' <b>Lv'+chLv(c)+'</b>'+(chLv(c)>=CH_LVMAX?'（最大）':'');
+
 
 // ================= 描画 =================
 const tileCache=new Map();
@@ -3004,7 +3010,7 @@ function draw(){
   if(G.p.hitT>30){cx.fillStyle='rgba(255,60,60,'+((G.p.hitT-30)/30)+')';cx.fillRect(0,0,W,H)}
   if(G.flash>0){cx.fillStyle='rgba(255,255,255,'+(G.flash/30)+')';cx.fillRect(0,0,W,H)}
   if(G.state==='dying'){const k=Math.min(1,G.dieT/120);cx.fillStyle='rgba(20,0,0,'+(k*.45)+')';cx.fillRect(0,0,W,H);if(G.dieT>70){cx.globalAlpha=Math.min(1,(G.dieT-70)/40);hudText('力尽きた…',W/2,H/2-120,'#ff5060',56,'center');cx.globalAlpha=1}return}
-  if(G.finale){if(G.finale.t>200){cx.globalAlpha=Math.min(1,(G.finale.t-200)/40);hudText('★ VICTORY ★',W/2,H/2-60,'#ffe060',72,'center');hudText(STAGEN[G.si]+' を制覇した！',W/2,H/2,'#ffffff',26,'center');cx.globalAlpha=1}return}
+  if(G.finale){if(G.finale.t>200){cx.globalAlpha=Math.min(1,(G.finale.t-200)/40);hudText('★ VICTORY ★',W/2,H/2-60,'#ffe060',72,'center');hudText((G.mode==='event'&&G.evDef?'イベント「'+G.evDef.n+'」':G.mode==='dgn'?'地下1000階のダンジョン':STAGEN[G.si])+' を制覇した！',/* v6.0：イベントでもステージ名が出ていたのを直した */W/2,H/2,'#ffffff',26,'center');cx.globalAlpha=1}return}
   drawHUD();v5DrawHUD();
 }
 function drawCrate(c){
@@ -3379,12 +3385,17 @@ function enchListHTML(){
   <table class="etab"><tr><th>系統</th><th>効果</th><th>ティア1</th><th>ティア2</th><th>ティア3</th><th>ティア4</th><th>ティア5</th></tr>${ENF.map((f,fi)=>`<tr><td>${f[0]}</td><td>${f[4]}</td>${[0,1,2,3,4].map(t=>`<td>${enchText(ENCH[fi*5+t]).replace(f[4],'')}</td>`).join('')}</tr>`).join('')}</table></div>`}
 
 // ---- チャーム ----
-function hCharm(){const cs=save.charms.slice().sort((a,b)=>b.t-a.t||b.u-a.u);
+let chBase=0;
+/* v6.0：一括分解の対象（装備中・合成のもと・Lv2以上・SPEXは守る） */
+const chBulk=t=>save.charms.filter(c=>c.t===t&&!save.chEq.includes(c.u)&&c.u!==chBase&&chLv(c)<=1);
+function hCharm(){const cs=save.charms.slice().sort((a,b)=>b.t-a.t||chLv(b)-chLv(a)||b.u-a.u);const base=save.charms.find(c=>c.u===chBase);if(!base)chBase=0;
   const eq=save.chEq.map(u=>save.charms.find(c=>c.u===u));
-  const box=(c,i)=>`<div class="it" style="border-color:${c?CHARM_COL[c.t]:'#999'};min-height:120px">${c?`<img src="${url('charm',CHARM_COL[c.t],3)}" alt=""><div><b>${charmName(c)}</b></div><div class="help" style="font-size:11px">${CHARM_TIER_N[c.t]}<br>${charmDesc(c)}</div><button class="btn" style="min-height:28px" data-a="chun" data-v="${i}">はずす</button>`:`<p class="help">スロット${i+1}<br>空き</p>`}</div>`;
-  return`<div class="sec"><h2>装備中のチャーム（最大3個）</h2><div class="shopg">${eq.map(box).join('')}</div>
+  const box=(c,i)=>`<div class="it" style="border-color:${c?CHARM_COL[c.t]:'#999'};min-height:120px">${c?`<img src="${url('charm',CHARM_COL[c.t],3)}" alt=""><div><b>${charmName(c)}</b></div><div class="help" style="font-size:11px">${chTierLv(c)}<br>${charmDesc(c)}</div><button class="btn" style="min-height:28px" data-a="chun" data-v="${i}">はずす</button>`:`<p class="help">スロット${i+1}<br>空き</p>`}</div>`;
+  return`<div class="sec"><h2>装備中のチャーム（最大5個）</h2><div class="shopg">${eq.map(box).join('')}</div>
   <p class="help">チャームは敵がまれに落とす（ふつうの敵 約6000体に1個・エリート 約300体に1個・ボス 約20体に1個）。ティア1〜3は能力アップ（ランダム）、ティア4・5はさらに特殊能力つき。<br>能力は「ふつう」（会心率・会心ダメ・ダメージ・スピード・攻撃速度・スキル速度・スキルダメージ・攻撃範囲・スキル範囲など18種）と、出にくい「<b style="color:#c04000">★レア</b>」（回避率・ノックバック・確率で死亡回避・チャームドロップ率・吸血など14種。1つの能力がレアになる確率18%）がある。出る確率：ティア1 50%・2 28%・3 14%・4 6%・5 2%。</p></div>
-  <div class="sec"><h2>持っているチャーム（${cs.length}）</h2><div class="shopg">${cs.map(c=>{const on=save.chEq.includes(c.u);return`<div class="it" style="border-color:${CHARM_COL[c.t]}"><img src="${url('charm',CHARM_COL[c.t],3)}" alt=""><div><b>${charmName(c)}</b></div><div class="help" style="font-size:11px">${CHARM_TIER_N[c.t]}<br>${charmDesc(c)}</div><div class="row" style="justify-content:center"><button class="btn${on?'':' gr'}" style="min-height:28px" data-a="cheq" data-v="${c.u}" ${on?'disabled':''}>${on?'装備中':'装備'}</button><button class="btn" style="min-height:28px" data-a="chsell" data-v="${c.u}" ${on||c.t>=6?'disabled':''}>${c.t>=6?'分解できない':'分解（魔石'+c.t*c.t*5+'＋'+fmt(chCoin(c))+'コイン）'}</button></div></div>`}).join('')||'<p class="help">まだ持っていない</p>'}</div></div>`}
+  <div class="sec" style="background:#fdf0ff"><h2>チャーム合成（レベル1〜${CH_LVMAX}）</h2><p class="help">1）下のチャームで「合成のもとにする」を押す → 2）ほかのチャームの「素材にする」を押す。素材のチャームはなくなり、もとのチャームのレベルが上がる（素材のレベルぶん。素材がLv3なら+3）。コインも少しかかる（レベルが高いほど高い）。<br>1レベルごとに能力の値が +15%（Lv10で2.35倍）。<b>Lv${CH_SP2LV}になると、2つ目の特殊能力がランダムで付く</b>（ティア1〜3のチャームにも付く）。装備中・SPEXのチャームは素材にできない。</p>${base?`<p>合成のもと：<b>${charmName(base)}</b>（${chTierLv(base)}）　${chLv(base)>=CH_LVMAX?'最大レベルです':'次の合成：'+fmt(chMergeCost(base))+'コイン'}　<button class="btn" style="min-height:28px" data-a="chbase" data-v="0">選ぶのをやめる</button></p>`:'<p class="help">まだ合成のもとを選んでいない</p>'}</div>
+  <div class="sec"><h2>チャームの一括分解</h2><p class="help">ティアを選ぶと、そのティアのチャームをまとめて魔石とコインに分解する。<b>装備中・合成のもと・レベル2以上・SPEX のチャームは分解しない</b>（守られる）。</p><div class="row" style="flex-wrap:wrap">${[1,2,3,4,5].map(t=>{const l=chBulk(t);return`<button class="btn" data-a="chbulk" data-v="${t}" ${l.length?'':'disabled'} style="border-color:${CHARM_COL[t]}">ティア${t}（${l.length}個）</button>`}).join('')}</div></div>
+  <div class="sec"><h2>持っているチャーム（${cs.length}）</h2><div class="shopg">${cs.map(c=>{const on=save.chEq.includes(c.u);return`<div class="it" style="border-color:${CHARM_COL[c.t]}"><img src="${url('charm',CHARM_COL[c.t],3)}" alt=""><div><b>${charmName(c)}</b></div><div class="help" style="font-size:11px">${chTierLv(c)}<br>${charmDesc(c)}</div><div class="row" style="justify-content:center;flex-wrap:wrap">${!base?`<button class="btn" style="min-height:28px;background:#f0c0ff" data-a="chbase" data-v="${c.u}" ${chLv(c)>=CH_LVMAX?'disabled':''}>${chLv(c)>=CH_LVMAX?'Lv最大':'合成のもとにする'}</button>`:c.u===chBase?'<b style="color:#a03080">合成のもと</b>':`<button class="btn" style="min-height:28px;background:#f0c0ff" data-a="chmerge" data-v="${c.u}" ${on||c.t>=6||chLv(base)>=CH_LVMAX?'disabled':''}>素材にする（+${chLv(c)}）</button>`}<button class="btn${on?'':' gr'}" style="min-height:28px" data-a="cheq" data-v="${c.u}" ${on?'disabled':''}>${on?'装備中':'装備'}</button><button class="btn" style="min-height:28px" data-a="chsell" data-v="${c.u}" ${on||c.t>=6?'disabled':''}>${c.t>=6?'分解できない':'分解（魔石'+c.t*c.t*5+'＋'+fmt(chCoin(c))+'コイン）'}</button></div></div>`}).join('')||'<p class="help">まだ持っていない</p>'}</div></div>`}
 
 // ---- 宝物庫（鍵） ----
 function hKey(){return`<div class="sec"><h2>鍵の宝物庫</h2><p class="help">鍵は敵からとても低い確率で落ちる（ふつうの敵 約1万体に1本・エリート 約2000体に1本・ボス 約100体に1本）。鍵1本で宝物庫を1回開けられる。</p>
@@ -3652,8 +3663,18 @@ function v5Click(a,v,el,ev){
     case'enapply':{const s=getItem(enSel),id=+v,e=ENCH[id],c=0;if(!s||!save.books[id])break;s.en=s.en||[];
       const j=s.en.findIndex(x=>ENCH[x].fam===e.fam);if(j<0&&s.en.length>=ENCH_SLOTS(s))break;if(j>=0)s.en[j]=id;else s.en.push(id);
       save.books[id]--;save.mat-=c;save.st.ench=(save.st.ench||0)+1;dqAdd('ench',1);sfx('enchant');toast('「'+e.n+'」を付けた！');break}
-    case'cheq':{const u=+v;if(save.chEq.includes(u))break;const j=save.chEq.findIndex(x=>!x||!save.charms.find(c=>c.u===x));if(j<0){toast('チャームは3個まで。先にはずしてね');break}save.chEq[j]=u;sfx('charm');break}
+    case'cheq':{const u=+v;if(save.chEq.includes(u))break;const j=save.chEq.findIndex(x=>!x||!save.charms.find(c=>c.u===x));if(j<0){toast('チャームは5個まで。先にはずしてね');break}save.chEq[j]=u;sfx('charm');break}
     case'chun':save.chEq[+v]=0;break;
+    case'chbase':chBase=+v;break;
+    case'chbulk':{const t=+v,l=chBulk(t);if(!l.length)break;const m=l.reduce((a,c)=>a+c.t*c.t*5,0),co=l.reduce((a,c)=>a+chCoin(c),0);
+      askBox('チャームの一括分解','ティア'+t+'のチャーム '+l.length+'個を分解して、魔石 +'+fmt(m)+'・'+fmt(co)+'コイン にします。\n（装備中・合成のもと・レベル2以上は分解しません）\nよろしいですか？',null,()=>{const l2=chBulk(t);const m2=l2.reduce((a,c)=>a+c.t*c.t*5,0),c2=l2.reduce((a,c)=>a+chCoin(c),0);
+        save.charms=save.charms.filter(c=>!l2.includes(c));save.mat+=m2;save.coins+=c2;persist();sfx('coin');toast(l2.length+'個分解して 魔石+'+fmt(m2)+'・'+fmt(c2)+'コイン');renderHome()});return false}
+    case'chmerge':{const b=save.charms.find(x=>x.u===chBase),m=save.charms.find(x=>x.u===+v);if(!b||!m||b===m||m.t>=6||save.chEq.includes(m.u)||chLv(b)>=CH_LVMAX)break;
+      const cost=chMergeCost(b);if(save.coins<cost){toast('コインが足りない（'+fmt(cost)+'コイン）');break}
+      askBox('チャーム合成','「'+charmName(m)+'」（'+CHARM_TIER_N[m.t]+' Lv'+chLv(m)+'）を素材にして、「'+charmName(b)+'」のレベルを上げます。\n素材のチャームはなくなります。'+fmt(cost)+'コインかかります。よろしいですか？',null,()=>{
+        if(save.coins<cost||!save.charms.includes(m)||!save.charms.includes(b))return;save.coins-=cost;save.charms=save.charms.filter(x=>x!==m);
+        const l0=chLv(b);b.lv=Math.min(CH_LVMAX,l0+chLv(m));let msg='レベル '+l0+' → '+b.lv;if(b.lv>=CH_SP2LV&&!(b.sp2>=0)){chRollSp2(b);msg+='\n2つ目の特殊能力「'+CH_SP[b.sp2][0]+'」が付いた！'}
+        save.st.chmerge=(save.st.chmerge||0)+1;persist();sfx('evolve');showResult('チャーム合成！',`<div class="ch" style="border-color:${CHARM_COL[b.t]}"><img src="${url('charm',CHARM_COL[b.t],4)}" alt=""><div><b>${charmName(b)}</b></div><div class="help">${chTierLv(b)}<br>${charmDesc(b)}</div><p>${msg.replace(/\n/g,'<br>')}</p></div>`,1);renderHome()});return false}
     case'chsell':{const u=+v,c=save.charms.find(x=>x.u===u);if(!c||c.t>=6||save.chEq.includes(u))break;save.charms=save.charms.filter(x=>x!==c);save.mat+=c.t*c.t*5;save.coins+=chCoin(c);toast('分解して 魔石+'+c.t*c.t*5+'・'+fmt(chCoin(c))+'コイン');break}
     case'keyopen':{const r=openKey();if(!r)break;sfx('key');gachaFx(RK(r.r));showResult('宝物庫を開けた！',`<div class="ch r${r.r}" style="width:300px"><img src="${url('key','#ffd040',4)}" alt=""><div style="font-size:16px">${r.msg}</div></div>`,1);break}
     case'trsel':trSel=+v;trTo=null;TRN.sel='i:'+v;break;
@@ -3971,19 +3992,19 @@ const CH_MAXV=(()=>{const m={};for(const[k,v]of CH_ST.concat(CH_NORM,CH_RARE))m[
 function trClean(o){if(!o||typeof o!=='object')return null;
   if(o.c){const t=Math.floor(+o.t);if(!(t>=1&&t<=5))return null;if(!Array.isArray(o.st))return null;
     const st=o.st.slice(0,3).map(a=>Array.isArray(a)?[String(a[0]),+a[1]]:null).filter(a=>a&&CH_MAXV[a[0]]&&a[1]>0).map(([k,v])=>[k,Math.min(v,CH_MAXV[k])]);
-    const sp=Math.floor(+o.sp);return{c:1,t,st,sp:sp>=0&&sp<CH_SP_N&&t>=4?sp:-1,mini:o.mini?1:undefined}}
+    const sp=Math.floor(+o.sp),lv=clamp(Math.floor(+o.lv)||1,1,CH_LVMAX),s2=Math.floor(+o.sp2);return{c:1,t,st,sp:sp>=0&&sp<CH_SP_N&&t>=4?sp:-1,mini:o.mini?1:undefined,lv,sp2:lv>=CH_SP2LV&&s2>=0&&s2<CH_SP_N?s2:-1}}
   const k=o.k==='w'?'w':o.k==='e'?'e':null;if(!k)return null;
   const id=Math.floor(+o.id);if(!(id>=0)||!(k==='w'?WEAPONS[id]:EQUIPS[id]))return null;const r=Math.floor(+o.r);if(r===8||!RAR[r]||RK(r)<0)return null;
   const it={k,id,r,lv:clamp(Math.floor(+o.lv)||1,1,999),q:clamp(+o.q||1,.5,2)};
   if(Array.isArray(o.en))it.en=o.en.map(Number).filter(x=>ENCH[x]).slice(0,3);if(o.ev)it.ev=1;return it}
-const trPack=it=>it.st?{c:1,t:it.t,st:it.st,sp:it.sp,mini:it.mini?1:undefined,u:it.u}:{k:it.k,id:it.id,r:it.r,lv:it.lv,q:it.q,en:it.en?it.en.slice(0,3):undefined,ev:it.ev?1:undefined,u:it.u};
+const trPack=it=>it.st?{c:1,t:it.t,st:it.st,sp:it.sp,mini:it.mini?1:undefined,lv:chLv(it),sp2:it.sp2>=0?it.sp2:-1,u:it.u}:{k:it.k,id:it.id,r:it.r,lv:it.lv,q:it.q,en:it.en?it.en.slice(0,3):undefined,ev:it.ev?1:undefined,u:it.u};
 // TRN.sel は 'i:番号'（武器・防具）か 'c:番号'（チャーム）
 function trGet(sel){if(!sel)return null;const[t,u]=String(sel).split(':');const n=+u;if(t==='c'){const c=save.charms.find(x=>x.u===n);return c&&!save.chEq.includes(n)&&c.t<6?c:null}const it=getItem(n);return it&&!isEquipped(it)&&it.r!==8&&it.r!==16?it:null}
 function trTake(o){/* 自分の持ち物から取りのぞく */if(o.c){const c=save.charms.find(x=>x.u===o.u);if(!c||save.chEq.includes(o.u))return false;save.charms=save.charms.filter(x=>x!==c);return true}
   const it=save.inv.find(x=>x.u===o.u);if(!it||isEquipped(it))return false;save.inv=save.inv.filter(x=>x!==it);return true}
-function trAdd(g){/* 受け取った品を持ち物に入れる */if(g.c){const c={u:save.cuid++,t:g.t,st:g.st,sp:g.sp};if(g.mini)c.mini=1;save.charms.push(c);return{charm:c}}
+function trAdd(g){/* 受け取った品を持ち物に入れる */if(g.c){const c={u:save.cuid++,t:g.t,st:g.st,sp:g.sp};if(g.lv>1)c.lv=g.lv;if(g.sp2>=0)c.sp2=g.sp2;if(g.mini)c.mini=1;save.charms.push(c);return{charm:c}}
   const n=addItem(g.k,g.id,g.r,g.q);n.lv=g.lv;if(g.en&&g.en.length)n.en=g.en;if(g.ev)n.ev=1;save.st.items=Math.max(0,(save.st.items||1)-1);return{item:n}}
-const trCard=r=>r.item?card(r.item):`<div class="ch" style="border-color:${CHARM_COL[r.charm.t]}"><img src="${url('charm',CHARM_COL[r.charm.t],4)}" alt=""><div><b>${charmName(r.charm)}</b></div><div class="help">${CHARM_TIER_N[r.charm.t]}<br>${charmDesc(r.charm)}</div></div>`;
+const trCard=r=>r.item?card(r.item):`<div class="ch" style="border-color:${CHARM_COL[r.charm.t]}"><img src="${url('charm',CHARM_COL[r.charm.t],4)}" alt=""><div><b>${charmName(r.charm)}</b></div><div class="help">${chTierLv(r.charm)}<br>${charmDesc(r.charm)}</div></div>`;
 function trPeers(){return NET.room?NET.peers.filter(p=>!p.sameTab&&p.presence&&p.presence.jt):[]}
 function trMine(){const me=netMe();return me&&me.presence&&me.presence.tr||null}
 function trOffer(sel,to){const it=trGet(sel);if(!it){toast('その品は出せません（装備中・SPEX・チートは出せない）');return}
@@ -4015,7 +4036,7 @@ function trTick(){
 function trHTML(){
   if(!NET.room)return`<div class="sec"><h2>ほかの人と交換・プレゼント</h2><p class="help">「オンライン」タブで部屋を作る（入る）と、同じ部屋の人と武器・防具・チャームを交換したり、プレゼントしたりできます。</p></div>`;
   const m=trMine(),ps=trPeers(),nm=p=>netEsc(netStr(p.presence.nm,10));
-  const itDesc=o=>{const c=trClean(o);if(!c)return'？';if(c.c)return`<img src="${url('charm',CHARM_COL[c.t],3)}" alt="" style="width:30px;image-rendering:pixelated"> <b>${netEsc(charmName(c))}</b>（${CHARM_TIER_N[c.t]}）<span class="help">${charmDesc(c)}</span>`;
+  const itDesc=o=>{const c=trClean(o);if(!c)return'？';if(c.c)return`<img src="${url('charm',CHARM_COL[c.t],3)}" alt="" style="width:30px;image-rendering:pixelated"> <b>${netEsc(charmName(c))}</b>（${CHARM_TIER_N[c.t]} Lv${chLv(c)}）<span class="help">${charmDesc(c)}</span>`;
     const d=c.k==='w'?WEAPONS[c.id]:EQUIPS[c.id];return`<img src="${url(d.icon,d.col,3)}" alt="" style="width:36px;image-rendering:pixelated"> <b>${netEsc(d.name)}</b> ${rtag(c.r)} Lv${c.lv}${c.en&&c.en.length?'・エンチャント'+c.en.length:''}`};
   const incoming=ps.filter(p=>p.presence.tr&&p.presence.tr.to===NET.myId&&p.presence.tr.my);
   const gifts=ps.filter(p=>p.presence.gf&&p.presence.gf.to===NET.myId&&!(save.gGot||[]).includes(p.peer+':'+p.presence.gf.id));
@@ -4029,7 +4050,7 @@ function trHTML(){
   else{const sel=trGet(TRN.sel);const sc=sel&&sel.st?trCard({charm:sel}):sel?card(sel):'<span class="help">まだ選んでいない（下の所持品、またはチャームの「選ぶ」をタップ）</span>';
     h+=`<p>選んだ品：${sc}</p>`+(ps.length?`<div class="row" style="flex-wrap:wrap">${ps.map(p=>`<button class="btn g" data-a="troffer" data-v="${p.peer}" ${sel?'':'disabled'}>${nm(p)}さんと交換</button><button class="btn" data-a="gfsend" data-v="${p.peer}" ${sel&&!save.gPend?'':'disabled'}>🎁 ${nm(p)}さんに渡す</button>`).join('')}</div>`:'<p class="help">部屋にほかの人がいません。</p>')}
   const cs=save.charms.filter(c=>!save.chEq.includes(c.u)&&c.t<6).sort((a,b)=>b.t-a.t||(b.sp>=0)-(a.sp>=0)).slice(0,40);
-  h+=`<h3>チャーム（交換・プレゼントに出せるもの。装備中は出せない）</h3><div class="shopg">${cs.map(c=>`<div class="it" style="border-color:${CHARM_COL[c.t]}${TRN.sel==='c:'+c.u?';outline:3px solid #e0306a':''}"><img src="${url('charm',CHARM_COL[c.t],3)}" alt=""><div><b>${charmName(c)}</b></div><div class="help" style="font-size:11px">${CHARM_TIER_N[c.t]}<br>${charmDesc(c)}</div><button class="btn" style="min-height:28px" data-a="trselc" data-v="${c.u}">選ぶ</button></div>`).join('')||'<p class="help">出せるチャームがない</p>'}</div>`;
+  h+=`<h3>チャーム（交換・プレゼントに出せるもの。装備中は出せない）</h3><div class="shopg">${cs.map(c=>`<div class="it" style="border-color:${CHARM_COL[c.t]}${TRN.sel==='c:'+c.u?';outline:3px solid #e0306a':''}"><img src="${url('charm',CHARM_COL[c.t],3)}" alt=""><div><b>${charmName(c)}</b></div><div class="help" style="font-size:11px">${chTierLv(c)}<br>${charmDesc(c)}</div><button class="btn" style="min-height:28px" data-a="trselc" data-v="${c.u}">選ぶ</button></div>`).join('')||'<p class="help">出せるチャームがない</p>'}</div>`;
   return h+'</div>'}
 
 
@@ -4375,7 +4396,7 @@ function loop(now){acc+=Math.min(100,now-last);last=now;
 function updMode(){const b=$('tmode');if(b)b.textContent='操作モード：'+(isMob()?'モバイル（タッチ）':'PC（キーボード）')+'　［切替］';$('tpress').textContent=isMob()?'タップでスタート':'クリック または スペースキーでスタート'}
 function boot(d){if(d&&d.save)save=migrate(d.save);updMode();checkRot();requestAnimationFrame(loop)}
 hot?.ready?hot.ready(boot):boot(hot?.data);
-window.__T={get G(){return G},get save(){return save},loginGo,v5:{net:()=>NET,netGo:id=>netStartGame(id,netSi),netLoop,vsScores,miniTap,MG:()=>MG,openKey,makeCharm,dgnFloor,vsFinish,evtNow,miniStart,miniEnd,miniClose,openInv,closeInv,accSwitch,giveRew,ensureDaily,shopDay,progSi,v56:()=>({TRN,trTick,achVal,ACH2,ACH,GACHA,ENLV,CH_NORM,CH_RARE,CH_SP,CH_SP_N,WSPEX,ESPEX,WEX2,basicDone,treeOk,TREE,spCheck,evtLv,doGacha,migrate,defSave,makeSpexCharm,v5Bonus,showTut,EQUIPS,RAR,SUBS3,adLeft,showAd,closeAd,orbLv,ensureDaily,miniStart,MG:()=>MG,miniEnd,miniStep,chCoin,dbgGift,SKORD,skOpenN,skOpen,gbOdds,GACHA2:()=>GACHA,CH_RARE2:()=>CH_RARE,TRN2:()=>TRN})},startRun,update,draw,choose,keys,hurt,goHome,leaveTitle,renderHome,tick,useSW,storyClose,closeAd,recalc,addItem,checkEvo,wDef,DATA:{MONS,MDESC,PETS,SUBS2,MAINS,SKILLS,WEAPONS}};
+window.__T={get G(){return G},get save(){return save},loginGo,v5:{net:()=>NET,netGo:id=>netStartGame(id,netSi),netLoop,vsScores,miniTap,MG:()=>MG,openKey,makeCharm,dgnFloor,vsFinish,evtNow,miniStart,miniEnd,miniClose,openInv,closeInv,accSwitch,giveRew,ensureDaily,shopDay,progSi,v56:()=>({TRN,trTick,achVal,ACH2,ACH,GACHA,ENLV,CH_NORM,CH_RARE,CH_SP,CH_SP_N,WSPEX,ESPEX,WEX2,basicDone,treeOk,TREE,spCheck,evtLv,doGacha,migrate,defSave,makeSpexCharm,v5Bonus,showTut,EQUIPS,RAR,SUBS3,adLeft,showAd,closeAd,orbLv,ensureDaily,miniStart,MG:()=>MG,miniEnd,miniStep,chCoin,dbgGift,chLv,chLvM,chMergeCost,v5Bonus2:()=>v5Bonus(),SKORD,skOpenN,skOpen,gbOdds,GACHA2:()=>GACHA,CH_RARE2:()=>CH_RARE,TRN2:()=>TRN})},startRun,update,draw,choose,keys,hurt,goHome,leaveTitle,renderHome,tick,useSW,storyClose,closeAd,recalc,addItem,checkEvo,wDef,DATA:{MONS,MDESC,PETS,SUBS2,MAINS,SKILLS,WEAPONS}};
 KV.boot();// claude.ai ならクラウド保存を読みこむ
 // 戦闘中も30秒ごとにデイリーの進み具合を保存（アプリを閉じても消えないように）
 setInterval(()=>{if(G&&G.state==='play'){dqLive();persist()}},30000);
