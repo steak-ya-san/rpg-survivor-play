@@ -1242,7 +1242,7 @@ const ENCH_SLOTS=it=>{const k=RK(it.r);return it.r===8?1:k>=7?3:k>=3?2:1};
 // ---- チャーム（ティア1〜5、最大3個装備） ----
 // v5.6：チャームの能力。通常（よく出る）とレア（出にくい）に分けた。'S.' で始まるものは戦闘中の特別な能力
 const CH_NORM=[['crit',.008],['critd',.06],['dmgM',.025],['spdP',.015],['aspd',.025],['cdmM',.015],['skm',.03],['area',.025],['sarea',.025],['atk',.03],['hpP',.03],['regen',.25],['xp',.03],['coin',.04],['magP',.06],['bossd',.04],['wpm',.03],['def',3]];
-const CH_RARE=[['dodge',.008],['S.kbm',.12],['S.dsave',.012],['charmR',.06],['vamp',.0015],['dr',.008],['luck',.025],['matm',.05],['S.exe',.005],['S.dbl',.02],['healm',.06],['S.first',.05],['petm',.06],['waveb',.05]];
+const CH_RARE=[['dodge',.008],['S.kbm',.12],['S.dsave',.012],['charmR',.06],['vamp',.0015],['dr',.008],['luck',.025],['matm',.05],['S.exe',.005],['S.dbl',.02],['healm',.06],['S.first',.05],['petm',.06],['waveb',.05],['keyR',.01]];// v5.8：keyR＝鍵の出やすさ（ほんの少し）
 const CH_RARE_P=.18;// 1つの能力がレアになる確率
 const CH_ST=[['atk',.03],['aspd',.025],['crit',.008],['critd',.06],['hpP',.03],['def',3],['regen',.25],['spdP',.015],['xp',.03],['coin',.04],['luck',.025],['dr',.008],['bossd',.04],['skm',.03],['dodge',.008]];
 const CH_SP=[
@@ -1410,9 +1410,30 @@ const MAINS3=[
  ['earthspike','岩槍','敵の足元から岩の槍が2回突き出る','lrock','#a08060','大地の怒り','6か所で岩槍が4回突き出る',MP('erupt',{cd:100,n:2,nl:2,dmg:1,R:50,times:2}),MP('erupt',{cd:75,n:6,dmg:2,R:70,times:4,col:'#c0a070'})],
  ['dragonbreath','竜の息','前方へ細い炎の息を吐く','bomb','#ff8040','真竜の咆哮','3方向へ巨大な炎の息',MP('cone',{cd:60,dmg:1,R:240,Rl:10,kb:10,arc:.7}),MP('cone',{cd:40,n:3,dmg:2,R:360,kb:20,arc:1,col:'#ff4000'})],
  ['mine2','魔導機雷','敵にくっつく機雷。少しして大爆発','bomb','#60ff90','連鎖機雷網','10個の機雷が次々に爆発',MP('mark',{cd:120,n:3,nl:2,dmg:3,R:80,delay:90}),MP('mark',{cd:80,n:10,dmg:5,R:120,delay:60,col:'#a0ffc0'})],
+ /* v5.8：メインスキル20種追加（ステージをクリアするごとに少しずつ解放） */
+ ['sunorb','太陽球','小さな太陽が周りを回って焼く','gem','#ffb030','灼熱の衛星','6つの太陽が二重に回る',MP('orbit',{spd:.06,R:110,n:2,nl:2,dmg:.8,icon:'gem'}),MP('orbit',{spd:.09,R:150,n:6,dmg:1.6,col:'#ff6000',icon:'gem',isc:3})],
+ ['rainbow','虹光線','回転する虹色の光線','crys','#ff80ff','七色の天幕','7本の虹が回転して焼き払う',MP('laser',{cd:120,n:1,nl:3,rot:.04,len:420,wid:12,dmg:.6}),MP('laser',{cd:80,n:7,rot:.05,len:560,wid:18,dmg:1.2,col:'#ffffff'})],
+ ['thunderfist','雷撃','近くの敵に雷のこぶしを落とす','hammer','#ffff60','雷神の鉄槌','7発の巨大な雷が落ちる',MP('strike',{cd:70,n:2,nl:2,R:60,dmg:1.3}),MP('strike',{cd:45,n:7,R:90,dmg:2.4,col:'#ffffff'})],
+ ['quakewave','地鳴り','自分の周りの地面をゆらして吹き飛ばす','lrock','#c09060','大地震動','画面の半分をゆらす大地震',MP('nova',{cd:150,R:150,Rl:10,dmg:1.1,kb:12}),MP('nova',{cd:100,R:320,dmg:2.4,kb:24,col:'#e0b080'})],
+ ['leafstorm','木の葉の嵐','全方位に木の葉を飛ばす','flower','#60d060','千葉吹雪','20枚の葉が舞い踊る',MP('proj',{cd:80,n:8,nl:2,spd:6,dmg:.5,ring:1,r:6,life:70}),MP('proj',{cd:50,n:20,spd:7,dmg:1,ring:1,r:8,life:90,pierce:2,col:'#a0ff80'})],
+ ['kunai','苦無','いちばん近い敵へすばやく苦無を投げる','dagger','#a0a0c0','影苦無乱舞','5本の苦無が敵を貫く',MP('proj',{cd:30,n:1,nl:2,spd:13,aim:1,spread:.08,dmg:.7,r:5,life:50}),MP('proj',{cd:18,n:5,spd:15,aim:1,spread:.1,dmg:1.3,r:6,life:60,pierce:3,col:'#404060'})],
+ ['returnscythe','戻り鎌','投げた鎌が手もとに戻ってくる','axe','#c060ff','双月鎌','4本の鎌が行って戻る',MP('proj',{cd:90,n:1,nl:3,spd:9,aim:1,ret:1,dmg:1.2,r:12,life:90,pierce:9999}),MP('proj',{cd:60,n:4,spd:10,aim:1,spread:.4,ret:1,dmg:2.2,r:16,life:100,pierce:9999,col:'#ff80ff'})],
+ ['poisonmist','毒霧','敵の群れに毒の霧をまく','pool','#80c040','死の瘴気','4つの呪いの霧が広がる',MP('pool',{cd:160,n:1,nl:2,R:110,life:240,dmg:.25}),MP('pool',{cd:110,n:4,R:170,life:300,dmg:.6,curse:1,col:'#40a020'})],
+ ['flamepillar','炎の柱','敵の足元から炎の柱が3回ふき上がる','bomb','#ff5020','炎獄の柱','6か所で炎が5回ふき上がる',MP('erupt',{cd:110,n:2,nl:2,R:55,times:3,dmg:1}),MP('erupt',{cd:80,n:6,R:80,times:5,dmg:2,col:'#ff2000'})],
+ ['icewall','氷壁','敵の前に氷の壁を作る','snow','#c0f0ff','氷の城壁','6枚の大きな氷壁',MP('wall',{cd:260,n:2,nl:2,life:280,R:24,dmg:.5}),MP('wall',{cd:200,n:6,life:360,R:34,dmg:1.1,col:'#ffffff'})],
+ ['starcross','星十字','十字に星の光がのびる','crys','#fff080','天の十字星','6つの大きな十字星',MP('cross',{cd:120,n:2,nl:2,dmg:1.2,R:40,steps:3,gap:70}),MP('cross',{cd:85,n:6,dmg:2.2,R:56,steps:5,gap:80,col:'#ffffff'})],
+ ['sniper','狙撃光','強い敵を細い光線でねらい撃つ','gun','#80ffff','天眼の光','3本の太い光線でねらい撃つ',MP('focus',{cd:10,n:1,dmg:.4,len:600,wid:6}),MP('focus',{cd:6,n:3,dmg:.8,len:800,wid:12,col:'#ffffff'})],
+ ['sandstorm','砂嵐','前方に砂嵐をふかせる','tornado','#e0c080','大砂漠の嵐','全方位に大砂嵐',MP('gust',{cd:220,dur:100,dmg:.22,R:240,Rl:10,arc:1.2}),MP('gust',{cd:160,dur:160,R:380,dmg:.5,arc:3.2,col:'#ffe0a0'})],
+ ['shadowstep','影渡り','影から影へ移りながら斬る','sword','#6040a0','影分身斬','9回の影斬り',MP('dash',{cd:90,n:3,nl:2,dmg:1.1,R:55}),MP('dash',{cd:60,n:9,dmg:2.2,R:75,col:'#a080ff'})],
+ ['hailstorm','雹','頭上の雲から雹が降る','snow','#e0f0ff','氷河期','巨大な雲から雹が降りそそぐ',MP('cloud',{cd:300,dur:240,R:220,rate:8,dmg:.7}),MP('cloud',{cd:220,dur:320,R:340,rate:3,dmg:1.4,col:'#ffffff'})],
+ ['bubbleblast','泡沫砲','前方に泡を吹きつけて押し返す','pool','#60c0ff','大海嘯','2方向へ大波を吹きつける',MP('cone',{cd:70,dmg:.9,R:220,Rl:8,kb:14,arc:.9}),MP('cone',{cd:45,n:2,R:340,kb:28,arc:1.3,dmg:1.9,col:'#2080ff'})],
+ ['soulchain','魂の鎖','敵から敵へ魂の鎖がつながる','skull','#a080ff','冥府の鎖','4本の鎖が12体までつながる',MP('chain',{cd:80,n:1,nl:2,jumps:5,dmg:.8}),MP('chain',{cd:50,n:4,jumps:12,dmg:1.6,col:'#e0c0ff'})],
+ ['comet','彗星','大きな彗星を1つ落とす','meteor','#80c0ff','大彗星','4つの大彗星が落ちる',MP('meteor',{cd:150,n:1,nl:3,R:90,dmg:2.2}),MP('meteor',{cd:110,n:4,R:150,dmg:4,col:'#c0e0ff'})],
+ ['timebomb','時限爆弾','敵に時限爆弾をつける。2秒後に大爆発','bomb','#ff4040','終末時計','8個の爆弾が次々に爆発',MP('mark',{cd:140,n:2,nl:2,dmg:3.5,R:90,delay:120}),MP('mark',{cd:100,n:8,dmg:6,R:140,delay:80,col:'#ff8080'})],
+ ['lightdance','光の輪舞','光の輪が広がって敵を打つ','ring','#ffffa0','天輪','4つの光輪が戦場に広がる',MP('ring',{cd:110,n:1,dmg:1,R:180,Rl:10}),MP('ring',{cd:70,n:4,dmg:2,R:340,col:'#ffffff'})],
 ].map(s=>({id:s[0],name:s[1],d:s[2],ic:[s[3],s[4]],evo:s[5],evd:s[6],max:6,main:true,g:s[7],ge:s[8]}));
 const SUBS3=[
- ['anchor','不動の構え','立ち止まっている間、与ダメージ +7%',5,'helmet','#c0a060',[['anchor','a',.07]]],
+ ['anchor','仁王立ち','立ち止まっている間、与ダメージ +7%',5,'helmet','#c0a060',[['anchor','a',.07]]],
  ['surround','包囲突破','近くに敵が多いほど与ダメージアップ（10体以上で +6%）',5,'saw','#ff6060',[['surround','a',.06]]],
  ['frenzy','熱狂','25体以上の連続撃破中、与ダメージ +6%',5,'dagger','#ff4080',[['frenzy','a',.06]]],
  ['mirage','蜃気楼','回避ロールのあと2秒間、与ダメージ +10%',5,'boot','#80e0ff',[['mirage','a',.1]]],
@@ -1420,6 +1441,17 @@ const SUBS3=[
  ['swcharge','充填','敵を倒すたびに特殊武器のクールタイムが少し短くなる',5,'hammer','#e0e0ff',[['swchg','a',2]]],
  ['herb','薬草採り','敵を倒すと、まれに回復薬を拾う（1Lvごと0.05%）',5,'potion','#60ff90',[['herb','a',.0005]]],
  ['tenacity','不屈','HPが半分を切ると、攻撃を防ぐ盾が付く（10秒に1回・Lv個）',5,'armor','#ffe080',[['tenac','a',1]]],
+ /* v5.8：サブスキル10種追加 */
+ ['longshot','遠距離射撃','250pxより遠い敵への与ダメージ +8%',5,'bow','#80c0ff',[['longsh','a',.08]]],
+ ['closecombat','接近戦','90px以内の敵への与ダメージ +8%',5,'glove','#ff8040',[['close','a',.08]]],
+ ['wavepower','波乗り','ウェーブが進むほど与ダメージアップ（10ウェーブごと +1%、最大 +10%）',5,'tornado','#40a0ff',[['wavep','a',.01]]],
+ ['giantslayer','巨人殺し','体の大きい敵への与ダメージ +12%',5,'axe','#c08040',[['giant','a',.12]]],
+ ['endurance','持久戦','出撃してからの時間が長いほど与ダメージアップ（1分ごと +1%、最大 +5%）',5,'heart','#ff6080',[['endur','a',.01]]],
+ ['lucky7','ラッキーセブン','7回目の攻撃ごとに与ダメージ +50%',5,'coin','#ffe040',[['lucky7','a',.5]]],
+ ['healthy','健康第一','HPが90%以上のとき与ダメージ +6%',5,'potion','#60ff90',[['healthy','a',.06]]],
+ ['coldblood','冷静沈着','10秒間ダメージを受けていないと与ダメージ +8%',5,'gem','#a0e0ff',[['cold','a',.08]]],
+ ['spdpow','速さは力','移動速度が基本より速いほど与ダメージアップ（10%ごと +3%）',5,'boot','#80ff80',[['spdpow','a',.03]]],
+ ['warcry','号令','各ウェーブの最初の15秒間、与ダメージ +12%',5,'staff','#ff4040',[['warcry','a',.12]]],
 ].map(s=>({id:s[0],name:s[1],d:s[2],max:s[3],ic:[s[4],s[5]],main:false,fx:s[6]}));
 MAINS2.push(...MAINS3);MAINS.push(...MAINS3);SUBS.push(...SUBS3);SKILLS.push(...MAINS3,...SUBS3);for(const s of MAINS3.concat(SUBS3))SK[s.id]=s;
 
@@ -1482,6 +1514,12 @@ const TUT=[
  ['セーブ','アカウントタブの「🔑 IDとパスワード」を作ると、アプリを消しても続きから遊べます。<br>さあ、冒険に出よう！','key'],
 ];
 
+// ---- v5.8：スキルはステージをクリアするごとに少しずつ解放 ----
+// 最初はメイン16種＋サブ24種＝40種。ステージを1つクリアするごとに4種ずつ増える（メインとサブを交互に）
+const SKORD=(()=>{const m=SKILLS.filter(s=>s.main),u=SKILLS.filter(s=>!s.main),o=m.slice(0,16).concat(u.slice(0,24));let i=16,j=24;
+  while(i<m.length||j<u.length){if(i<m.length)o.push(m[i++]);if(j<u.length)o.push(u[j++]);if(j<u.length)o.push(u[j++])}return o.map(s=>s.id)})();
+const SK_START=40,SK_PER=4;
+
 
 // ================= セーブ =================
 const SKEY='dotsurv_save_v1';
@@ -1522,7 +1560,7 @@ const TR=id=>save.tree[id]||0;
 // セット効果はZR（ゼニス）のセット装備だけが数に入る（v5.2）
 function setCounts(){const c=SETS.map(()=>0);const w=getItem(save.eqW);if(w&&w.r===15&&WEAPONS[w.id].set>=0)c[WEAPONS[w.id].set]++;for(const k of SLOT_KEYS){const it=getItem(save.eq[k]);if(it&&it.r===15&&EQUIPS[it.id].set>=0)c[EQUIPS[it.id].set]++}return c}
 function baseStats(){
-  const s={hp:100,atk:1,aspd:1,spd:2.6,crit:.05,critd:2,def:0,regen:0,mag:80,xp:1,coin:1,dodge:0,dr:0,bossd:1,dmg:1,matm:1,crate:1,luck:1,vamp:0,
+  const s={hp:100,atk:1,aspd:1,spd:3.1,/* v5.8：足の速さの初期値 2.6→3.1 */crit:.05,critd:2,def:0,regen:0,mag:80,xp:1,coin:1,dodge:0,dr:0,bossd:1,dmg:1,matm:1,crate:1,luck:1,vamp:0,
     skm:1,wpm:1,petm:1,pethp:1,csm:1,ccd:1,petcd:1,healm:1,rollm:1,proj:0,area:1,sarea:1,reroll:0,xpneed:1,lvlheal:0,evow:1,revive:0,waveb:1,crateMat:false,cdm:1,burn:false,fx:[]};
   for(const k of SLOT_KEYS){const it=getItem(save.eq[k]);if(!it)continue;const st=eqStat(it);for(const n in st){if(n==='spd')s.spd*=1+st[n];else s[n]+=st[n]}}
   const c=charById(save.char),cl=save.chars[c.id]||1,cm=1+.05*TR('p7');
@@ -2088,6 +2126,11 @@ const ORBC=['#50a8ff','#60e060','#ffe040','#ff9040','#ff4060','#ff60ff','#a080ff
 /* v5.7：デバッグ用。アカウント名「からあげ屋さん」に1回だけ大量のコイン */
 function dbgGift(){if(!save||save.dbgGift||save.name!=='からあげ屋さん')return;save.dbgGift=1;save.coins+=1e15;save.mat+=1e7;persist();toast('🍗 デバッグ用：1000兆コイン＋魔石1000万を配布しました')}
 
+/* v5.8：スキルの解放（ステージをクリアするごとに4種ずつ） */
+const skOpenN=()=>Math.min(SKORD.length,SK_START+SK_PER*save.clear.filter(Boolean).length);
+const skOpen=id=>{const i=SKORD.indexOf(id);return i<0||i<skOpenN()};
+const skOpenAt=id=>{const i=SKORD.indexOf(id);return i<SK_START?0:Math.ceil((i+1-SK_START)/SK_PER)};
+
 
 // ---- メインスキル30種（自動攻撃）----
 function autoSkills(){
@@ -2463,7 +2506,7 @@ function makeCharm(t,mini){
 // SPEXチャーム（隠し実績「完全なる者」の報酬）
 function makeSpexCharm(){const c={u:save.cuid++,t:6,st:[['dmgM',.3],['crit',.08],['S.dsave',.1],['dodge',.06]],sp:CH_SP_N};save.charms.push(c);save.st.charms=(save.st.charms||0)+1;return c}
 const charmName=c=>c.mini?CH_MINI.n:(c.sp>=0?CH_SP[c.sp][0]:['','小さな','守りの','輝く','英雄の','神々の'][c.t]+'お守り');
-const CH_LB={atk:'攻撃',aspd:'攻撃速度',crit:'会心率',critd:'会心ダメ',hpP:'最大HP',def:'防御',regen:'回復/秒',spdP:'スピード',xp:'経験値',coin:'コイン',luck:'ドロップ率',dr:'被ダメ軽減',bossd:'ボス特効',skm:'スキルダメージ',dodge:'回避率',dmgM:'ダメージ',cdmM:'スキル速度',area:'攻撃範囲',sarea:'スキル範囲',magP:'回収範囲',wpm:'武器攻撃','S.kbm':'ノックバック','S.dsave':'確率で死亡回避',charmR:'チャームドロップ率',vamp:'吸血',matm:'魔石',  'S.exe':'即撃破ライン','S.dbl':'2回攻撃',healm:'回復効果','S.first':'満タンの敵へ',petm:'ペット攻撃',waveb:'ウェーブボーナス'};
+const CH_LB={atk:'攻撃',aspd:'攻撃速度',crit:'会心率',critd:'会心ダメ',hpP:'最大HP',def:'防御',regen:'回復/秒',spdP:'スピード',xp:'経験値',coin:'コイン',luck:'ドロップ率',dr:'被ダメ軽減',bossd:'ボス特効',skm:'スキルダメージ',dodge:'回避率',dmgM:'ダメージ',cdmM:'スキル速度',area:'攻撃範囲',sarea:'スキル範囲',magP:'回収範囲',wpm:'武器攻撃','S.kbm':'ノックバック','S.dsave':'確率で死亡回避',charmR:'チャームドロップ率',keyR:'鍵の出やすさ',vamp:'吸血',matm:'魔石',  'S.exe':'即撃破ライン','S.dbl':'2回攻撃',healm:'回復効果','S.first':'満タンの敵へ',petm:'ペット攻撃',waveb:'ウェーブボーナス'};
 const CH_RK=new Set(CH_RARE.map(x=>x[0]));
 function charmDesc(c){
   const p=c.st.map(([k,v])=>(CH_RK.has(k)?'<b style="color:#c04000">★':'')+(CH_LB[k]||k)+(k==='def'||k==='regen'?' +'+Math.round(v*10)/10:' +'+Math.round(v*1000)/10+'%')+(CH_RK.has(k)?'</b>':'')).join('・');
@@ -2632,7 +2675,7 @@ function v5Kill(e){
   if(e.boss){G.bossKills++;if(e.dgn)dgnCleared()}
   if(G.mode==='vs')return;
   const lk=G.S.luck;
-  const cr=(e.boss?1/8:e.elite?1/120:1/2500)*lk*(1+(S.charmR||0)+(G.S.charmS||0))*(S.keyR?2:1);
+  const cr=(e.boss?1/8:e.elite?1/120:1/2500)*lk*(1+(S.charmR||0)+(G.S.charmS||0))*(S.keyR>=1?2:1);
   if(Math.random()<cr){const c=makeCharm(rollCharmTier());G.loot.push('チャーム');pillar(e.x,e.y,CHARM_COL[c.t]);note('★'+CHARM_TIER_N[c.t]+'チャーム「'+charmName(c)+'」を拾った！');sfx('charm')}
   const kr=(e.boss?1/100:e.elite?1/2000:1/10000)*(1+(S.keyR||0)+(G.S.keyS||0))*(S.keyR>=1?2:1);
   if(G.S.swchg)for(const k in G.swcd)if(G.swcd[k]>0)G.swcd[k]=Math.max(0,G.swcd[k]-G.S.swchg);
@@ -2646,6 +2689,7 @@ function v5Wave(){if(G.wave>1&&G.wave%10===1&&!G.mode){G.flash=Math.max(G.flash,
 
 // ---- 毎フレーム ----
 function v5Update(){
+  if(G.p.hp<(G.lhp||0))G.lhT=G.time;G.lhp=G.p.hp;
   if(G.S.surround&&G.time%20===0){let n=0;const P=G.p;for(const e of G.enemies){if(!e.dead&&Math.abs(e.x-P.x)<220&&Math.abs(e.y-P.y)<220&&++n>=10)break}G.nearCnt=n}
   if(G.streakT>0&&--G.streakT===0)G.streak=0;
   if(G.stkShow&&--G.stkShow.t<=0)G.stkShow=null;
@@ -2706,7 +2750,11 @@ function finExtra(e){
 }
 
 // ---- 描画（世界の中） ----
-function v5Dmg(e){let m=1;const S=G.S;if(S.anchor&&!G.p.moving)m*=1+S.anchor;if(S.surround)m*=1+S.surround*Math.min(1,(G.nearCnt||0)/10);if(G.netNear&&G.mode==='coop')m*=1+.1*Math.min(5,G.netNear);if(S.frenzy&&G.streak>=25)m*=1+S.frenzy;if(S.mirage&&G.mirT>0)m*=1+S.mirage;return m}
+function v5Dmg(e){let m=1;const S=G.S;
+  if(S.longsh||S.close){const P=G.p,d=Math.hypot(e.x-P.x,e.y-P.y);if(S.longsh&&d>250)m*=1+S.longsh;if(S.close&&d<90)m*=1+S.close}
+  if(S.wavep)m*=1+S.wavep*Math.min(10,Math.floor(G.wave/10));if(S.giant&&e.r>=24)m*=1+S.giant;if(S.endur)m*=1+S.endur*Math.min(5,G.time/3600);
+  if(S.lucky7){G.h7=(G.h7||0)+1;if(G.h7%7===0)m*=1+S.lucky7}if(S.healthy&&G.p.hp>=G.S.maxhp*.9)m*=1+S.healthy;if(S.cold&&G.time-(G.lhT||0)>600)m*=1+S.cold;
+  if(S.spdpow)m*=1+S.spdpow*Math.max(0,Math.floor((G.S.spd/3.1-1)*10));if(S.warcry&&G.waveT<900&&!G.noWave)m*=1+S.warcry;if(S.anchor&&!G.p.moving)m*=1+S.anchor;if(S.surround)m*=1+S.surround*Math.min(1,(G.nearCnt||0)/10);if(G.netNear&&G.mode==='coop')m*=1+.1*Math.min(5,G.netNear);if(S.frenzy&&G.streak>=25)m*=1+S.frenzy;if(S.mirage&&G.mirT>0)m*=1+S.mirage;return m}
 function v5DrawWorld(){
   netDrawWorld();
   if(G.S.aura){const x=G.p.x-cam.x,y=G.p.y-cam.y;cx.globalAlpha=.12+Math.sin(G.t*.2)*.05;cx.fillStyle='#ff6020';cx.beginPath();cx.arc(x,y,110,0,TAU);cx.fill();cx.globalAlpha=1}
@@ -3065,7 +3113,7 @@ function canPierce(){return true}/* v5：貫通は全武器で有効（近接・
 function rollChoices(){
   for(const id in G.skipT)if(G.skipT[id]>0)G.skipT[id]--;
   const pool=[];
-  for(const s of SKILLS){const l=G.sk[s.id]||0;
+  for(const s of SKILLS){const l=G.sk[s.id]||0;if(!l&&!skOpen(s.id))continue;
     if(s.main){if(l>=6)continue}else{if(l>=s.max)continue}
     let w=1;if(l>0)w*=8;/* v5：一度取ったスキルはとても出やすい（8倍） */if(s.main&&l===5)w*=3+G.base.evow;if(G.skipT[s.id]>0)w*=.2;pool.push({s,w})}
   if(G.ch.sk&&G.csk<5)pool.push({s:{id:'@char',name:G.ch.skn,d:G.ch.skd,char:1},w:G.csk>1?3:2});
@@ -3608,7 +3656,11 @@ function v5Click(a,v,el,ev){
     case'chun':save.chEq[+v]=0;break;
     case'chsell':{const u=+v,c=save.charms.find(x=>x.u===u);if(!c||c.t>=6||save.chEq.includes(u))break;save.charms=save.charms.filter(x=>x!==c);save.mat+=c.t*c.t*5;save.coins+=chCoin(c);toast('分解して 魔石+'+c.t*c.t*5+'・'+fmt(chCoin(c))+'コイン');break}
     case'keyopen':{const r=openKey();if(!r)break;sfx('key');gachaFx(RK(r.r));showResult('宝物庫を開けた！',`<div class="ch r${r.r}" style="width:300px"><img src="${url('key','#ffd040',4)}" alt=""><div style="font-size:16px">${r.msg}</div></div>`,1);break}
-    case'trsel':trSel=+v;trTo=null;TRN.sel=+v;break;
+    case'trsel':trSel=+v;trTo=null;TRN.sel='i:'+v;break;
+    case'trselc':TRN.sel='c:'+v;break;
+    case'gfsend':gfSend(TRN.sel,v);return false;
+    case'gfcancel':gfCancel();return false;
+    case'gfget':gfAccept(v);return false;
     case'troffer':trOffer(TRN.sel,v);return false;
     case'trok':trOk();return false;
     case'trcancel':trCancel();return false;
@@ -3913,45 +3965,71 @@ function netClick(a,v,el){
 //  ・両方が「この組み合わせでOK」を出したら、それぞれの端末で入れかえる（片方が先に終わっていてもOK）。
 //  ・受け取った品はおかしな値がないか必ず調べる（チート品・装備中は出せない）。
 // ============================================================
-const TRN={sel:null,to:'',done:{},sig:''};
-function trClean(o){if(!o||typeof o!=='object')return null;const k=o.k==='w'?'w':o.k==='e'?'e':null;if(!k)return null;
+const TRN={sel:null,to:'',done:{},sig:'',got:{}};
+// 品物：武器・防具は {k,id,r,lv,q,en,ev}、チャームは {c:1,t,st,sp,mini}
+const CH_MAXV=(()=>{const m={};for(const[k,v]of CH_ST.concat(CH_NORM,CH_RARE))m[k]=Math.max(m[k]||0,v*7);return m})();
+function trClean(o){if(!o||typeof o!=='object')return null;
+  if(o.c){const t=Math.floor(+o.t);if(!(t>=1&&t<=5))return null;if(!Array.isArray(o.st))return null;
+    const st=o.st.slice(0,3).map(a=>Array.isArray(a)?[String(a[0]),+a[1]]:null).filter(a=>a&&CH_MAXV[a[0]]&&a[1]>0).map(([k,v])=>[k,Math.min(v,CH_MAXV[k])]);
+    const sp=Math.floor(+o.sp);return{c:1,t,st,sp:sp>=0&&sp<CH_SP_N&&t>=4?sp:-1,mini:o.mini?1:undefined}}
+  const k=o.k==='w'?'w':o.k==='e'?'e':null;if(!k)return null;
   const id=Math.floor(+o.id);if(!(id>=0)||!(k==='w'?WEAPONS[id]:EQUIPS[id]))return null;const r=Math.floor(+o.r);if(r===8||!RAR[r]||RK(r)<0)return null;
   const it={k,id,r,lv:clamp(Math.floor(+o.lv)||1,1,999),q:clamp(+o.q||1,.5,2)};
   if(Array.isArray(o.en))it.en=o.en.map(Number).filter(x=>ENCH[x]).slice(0,3);if(o.ev)it.ev=1;return it}
-const trPack=it=>({k:it.k,id:it.id,r:it.r,lv:it.lv,q:it.q,en:it.en?it.en.slice(0,3):undefined,ev:it.ev?1:undefined,u:it.u});
+const trPack=it=>it.st?{c:1,t:it.t,st:it.st,sp:it.sp,mini:it.mini?1:undefined,u:it.u}:{k:it.k,id:it.id,r:it.r,lv:it.lv,q:it.q,en:it.en?it.en.slice(0,3):undefined,ev:it.ev?1:undefined,u:it.u};
+// TRN.sel は 'i:番号'（武器・防具）か 'c:番号'（チャーム）
+function trGet(sel){if(!sel)return null;const[t,u]=String(sel).split(':');const n=+u;if(t==='c'){const c=save.charms.find(x=>x.u===n);return c&&!save.chEq.includes(n)&&c.t<6?c:null}const it=getItem(n);return it&&!isEquipped(it)&&it.r!==8&&it.r!==16?it:null}
+function trTake(o){/* 自分の持ち物から取りのぞく */if(o.c){const c=save.charms.find(x=>x.u===o.u);if(!c||save.chEq.includes(o.u))return false;save.charms=save.charms.filter(x=>x!==c);return true}
+  const it=save.inv.find(x=>x.u===o.u);if(!it||isEquipped(it))return false;save.inv=save.inv.filter(x=>x!==it);return true}
+function trAdd(g){/* 受け取った品を持ち物に入れる */if(g.c){const c={u:save.cuid++,t:g.t,st:g.st,sp:g.sp};if(g.mini)c.mini=1;save.charms.push(c);return{charm:c}}
+  const n=addItem(g.k,g.id,g.r,g.q);n.lv=g.lv;if(g.en&&g.en.length)n.en=g.en;if(g.ev)n.ev=1;save.st.items=Math.max(0,(save.st.items||1)-1);return{item:n}}
+const trCard=r=>r.item?card(r.item):`<div class="ch" style="border-color:${CHARM_COL[r.charm.t]}"><img src="${url('charm',CHARM_COL[r.charm.t],4)}" alt=""><div><b>${charmName(r.charm)}</b></div><div class="help">${CHARM_TIER_N[r.charm.t]}<br>${charmDesc(r.charm)}</div></div>`;
 function trPeers(){return NET.room?NET.peers.filter(p=>!p.sameTab&&p.presence&&p.presence.jt):[]}
 function trMine(){const me=netMe();return me&&me.presence&&me.presence.tr||null}
-function trOffer(u,to){const it=getItem(u);if(!it||isEquipped(it)||it.r===8){toast('その品は出せません');return}
+function trOffer(sel,to){const it=trGet(sel);if(!it){toast('その品は出せません（装備中・SPEX・チートは出せない）');return}
   netPres({tr:{to,my:trPack(it),id:Math.random().toString(36).slice(2,10),ok:''}});setTimeout(()=>{netGotPeers();renderHome()},120)}
 function trCancel(){netPres({tr:null});setTimeout(renderHome,120)}
-function trOk(){const m=trMine();if(!m||!m.my)return;const p=NET.peers.find(x=>x.peer===m.to),t=p&&p.presence&&p.presence.tr;if(!t||t.to!==NET.myId||!t.my)return;
-  netPres({tr:Object.assign({},m,{ok:m.id+':'+t.id})})}
+function trOk(){const m=trMine();if(!m||!m.my||m.done)return;const p=NET.peers.find(x=>x.peer===m.to),t=p&&p.presence&&p.presence.tr;if(!t||t.to!==NET.myId||!t.my)return;
+  TRN.peerIt=TRN.peerIt||{};TRN.peerIt[m.id+':'+t.id]=t.my;netPres({tr:Object.assign({},m,{ok:m.id+':'+t.id})})}
+// ---- v5.8：プレゼント（相手に渡すだけ。渡した品は相手が受け取るまで「預かり」になる） ----
+function gfSend(sel,to){if(!NET.room)return;if(save.gPend){toast('いま渡している品があります（受け取られるか、やめるまで待ってね）');return}const it=trGet(sel);if(!it){toast('その品は渡せません（装備中・SPEX・チートは渡せない）');return}
+  const pk=trPack(it);if(!trTake(pk))return;const id=Math.random().toString(36).slice(2,10);save.gPend={to,it:pk,id};persist();netPres({gf:{to,it:pk,id}});TRN.sel=null;toast('渡しています…（相手が受け取ると完了）');setTimeout(renderHome,120)}
+function gfCancel(){const g=save.gPend;if(!g)return;const back=trClean(g.it);if(back){if(back.c){back.u=undefined}trAdd(back)}save.gPend=null;persist();netPres({gf:null});toast('渡すのをやめました（品物はもどった）');setTimeout(renderHome,120)}
+function gfAccept(peer){const p=NET.peers.find(x=>x.peer===peer),g=p&&p.presence&&p.presence.gf;if(!g||g.to!==NET.myId)return;const k=peer+':'+g.id;
+  save.gGot=save.gGot||[];if(save.gGot.includes(k)||TRN.got[k])return;const c=trClean(g.it);if(!c){toast('受け取れませんでした');return}
+  TRN.got[k]=1;save.gGot.push(k);if(save.gGot.length>40)save.gGot.shift();const r=trAdd(c);save.st.gift=(save.st.gift||0)+1;persist();netPres({gg:g.id});sfx('daily');
+  showResult('プレゼントを受け取った！',trCard(r),1);renderHome()}
+function gfTick(){const g=save.gPend;if(!g||!NET.room)return;const p=NET.peers.find(x=>x.peer===g.to);if(p&&p.presence&&p.presence.gg===g.id){save.gPend=null;persist();netPres({gf:null});toast('プレゼントを渡しました！');renderHome()}}
 function trTick(){
-  if(!NET.room)return;const m=trMine();
-  // 画面の書きかえ（交換タブを見ているとき、相手の状態が変わったら）
-  const sig=JSON.stringify(trPeers().map(p=>p.presence.tr||0))+JSON.stringify(m||0);
+  if(!NET.room){if(save.gPend&&!NET.room&&NET.kind)gfCancel();return}gfTick();const m=trMine();
+  const sig=JSON.stringify(trPeers().map(p=>[p.presence.tr||0,p.presence.gf||0]))+JSON.stringify(m||0)+(save.gPend?1:0);
   if(sig!==TRN.sig){TRN.sig=sig;if(typeof tab!=='undefined'&&tab==='trade'&&$('home').style.display!=='none'&&!netInGame())renderHome()}
   if(!m||!m.ok||!m.my)return;const p=NET.peers.find(x=>x.peer===m.to),t=p&&p.presence&&p.presence.tr;if(!t)return;
   const key=m.id+':'+t.id;if(m.ok!==key||TRN.done[key])return;
   if(!(t.ok===t.id+':'+m.id||t.done===t.id+':'+m.id))return;
-  // 入れかえる
-  const mine=save.inv.find(x=>x.u===m.my.u),got=trClean(t.my);TRN.done[key]=1;
-  if(!mine||isEquipped(mine)||!got){netPres({tr:null});toast('交換できませんでした（品物が見つからない）');return}
-  save.inv=save.inv.filter(x=>x!==mine);const n=addItem(got.k,got.id,got.r,got.q);n.lv=got.lv;if(got.en&&got.en.length)n.en=got.en;if(got.ev)n.ev=1;save.st.items=Math.max(0,(save.st.items||1)-1);
-  save.st.trade=(save.st.trade||0)+1;persist();sfx('gacha',RK(n.r));
-  netPres({tr:{id:m.id,done:key}});TRN.sel=null;
-  showResult('交換成功！',card(n),1);renderHome()}
+  const got=trClean(t.my||(TRN.peerIt||{})[key]);TRN.done[key]=1;/* 相手が先に終わっていても、OKしたときに覚えた品を使う */
+  if(!got||!trTake(m.my)){netPres({tr:null});toast('交換できませんでした（品物が見つからない）');return}
+  const r=trAdd(got);save.st.trade=(save.st.trade||0)+1;persist();sfx('gacha',r.item?RK(r.item.r):7);
+  netPres({tr:{id:m.id,done:key,my:m.my}});TRN.sel=null;
+  showResult('交換成功！',trCard(r),1);renderHome()}
 function trHTML(){
-  if(!NET.room)return`<div class="sec"><h2>ほかの人と交換</h2><p class="help">「オンライン」タブで部屋を作る（入る）と、同じ部屋の人と武器・防具を交換できます。</p></div>`;
+  if(!NET.room)return`<div class="sec"><h2>ほかの人と交換・プレゼント</h2><p class="help">「オンライン」タブで部屋を作る（入る）と、同じ部屋の人と武器・防具・チャームを交換したり、プレゼントしたりできます。</p></div>`;
   const m=trMine(),ps=trPeers(),nm=p=>netEsc(netStr(p.presence.nm,10));
-  const itDesc=o=>{const c=trClean(o);if(!c)return'？';const d=c.k==='w'?WEAPONS[c.id]:EQUIPS[c.id];return`<img src="${url(d.icon,d.col,3)}" alt="" style="width:36px;image-rendering:pixelated"> <b>${netEsc(d.name)}</b> ${rtag(c.r)} Lv${c.lv}${c.en&&c.en.length?'・エンチャント'+c.en.length:''}`};
+  const itDesc=o=>{const c=trClean(o);if(!c)return'？';if(c.c)return`<img src="${url('charm',CHARM_COL[c.t],3)}" alt="" style="width:30px;image-rendering:pixelated"> <b>${netEsc(charmName(c))}</b>（${CHARM_TIER_N[c.t]}）<span class="help">${charmDesc(c)}</span>`;
+    const d=c.k==='w'?WEAPONS[c.id]:EQUIPS[c.id];return`<img src="${url(d.icon,d.col,3)}" alt="" style="width:36px;image-rendering:pixelated"> <b>${netEsc(d.name)}</b> ${rtag(c.r)} Lv${c.lv}${c.en&&c.en.length?'・エンチャント'+c.en.length:''}`};
   const incoming=ps.filter(p=>p.presence.tr&&p.presence.tr.to===NET.myId&&p.presence.tr.my);
-  let h=`<div class="sec" style="background:#eef6ff"><h2>部屋の人と交換（部屋：${netEsc(NET.rdisp)}）</h2><p class="help">1）下の所持品から出す品を選ぶ → 2）交換したい人の「この人に出す」を押す → 3）相手も自分に品を出したら、両方が「OKして交換」を押すと入れかわる。</p>`;
-  if(incoming.length)h+=`<h3>あなたに品を出している人</h3>${incoming.map(p=>`<div class="row">${nm(p)}さん：${itDesc(p.presence.tr.my)}${p.presence.tr.ok?' <span style="color:#208040">（OK済み）</span>':''}</div>`).join('')}`;
-  if(m&&m.my){const p=ps.find(x=>x.peer===m.to),t=p&&p.presence.tr;const back=t&&t.to===NET.myId&&t.my;
+  const gifts=ps.filter(p=>p.presence.gf&&p.presence.gf.to===NET.myId&&!(save.gGot||[]).includes(p.peer+':'+p.presence.gf.id));
+  let h=`<div class="sec" style="background:#eef6ff"><h2>部屋の人と交換・プレゼント（部屋：${netEsc(NET.rdisp)}）</h2><p class="help">1）下の所持品かチャームから品を選ぶ → 2）「○○さんと交換」か「○○さんに渡す」を押す。<br>交換：相手も自分に品を出したら、2人とも「OKして交換」で入れかわる。　渡す：相手が「受け取る」を押すと渡る（それまでは預かり。やめれば戻る）。</p>`;
+  if(gifts.length)h+=`<h3>🎁 あなたへのプレゼント</h3>${gifts.map(p=>`<div class="row">${nm(p)}さんから：${itDesc(p.presence.gf.it)} <button class="btn g" data-a="gfget" data-v="${p.peer}">受け取る</button></div>`).join('')}`;
+  if(save.gPend){const p=ps.find(x=>x.peer===save.gPend.to);h+=`<h3>渡している品</h3><div class="row">${p?nm(p):'（相手がいない）'}さんへ：${itDesc(save.gPend.it)} <span class="help">相手が受け取るのを待っています…</span> <button class="btn" data-a="gfcancel">やめる（品物を戻す）</button></div>`}
+  if(incoming.length)h+=`<h3>あなたに交換の品を出している人</h3>${incoming.map(p=>`<div class="row">${nm(p)}さん：${itDesc(p.presence.tr.my)}${p.presence.tr.ok?' <span style="color:#208040">（OK済み）</span>':''}</div>`).join('')}`;
+  if(m&&m.my&&!m.done){const p=ps.find(x=>x.peer===m.to),t=p&&p.presence.tr;const back=t&&t.to===NET.myId&&t.my;
     h+=`<h3>交換中</h3><div class="row">あなたが出す：${itDesc(m.my)}</div><div class="row">${p?nm(p):'（いない）'}さんから：${back?itDesc(t.my):'<span class="help">相手が品を出すのを待っています…</span>'}</div>
     <div class="row"><button class="btn r" data-a="trok" ${back&&!m.ok?'':'disabled'}>${m.ok?'OK済み（相手を待っています）':'OKして交換'}</button><button class="btn" data-a="trcancel">やめる</button></div>`}
-  else{const sel=getItem(TRN.sel);h+=`<p>出す品：${sel?card(sel):'<span class="help">まだ選んでいない（下の所持品をタップ）</span>'}</p>`+(ps.length?`<div class="row" style="flex-wrap:wrap">${ps.map(p=>`<button class="btn g" data-a="troffer" data-v="${p.peer}" ${sel?'':'disabled'}>${nm(p)}さんに出す</button>`).join('')}</div>`:'<p class="help">部屋にほかの人がいません。</p>')}
+  else{const sel=trGet(TRN.sel);const sc=sel&&sel.st?trCard({charm:sel}):sel?card(sel):'<span class="help">まだ選んでいない（下の所持品、またはチャームの「選ぶ」をタップ）</span>';
+    h+=`<p>選んだ品：${sc}</p>`+(ps.length?`<div class="row" style="flex-wrap:wrap">${ps.map(p=>`<button class="btn g" data-a="troffer" data-v="${p.peer}" ${sel?'':'disabled'}>${nm(p)}さんと交換</button><button class="btn" data-a="gfsend" data-v="${p.peer}" ${sel&&!save.gPend?'':'disabled'}>🎁 ${nm(p)}さんに渡す</button>`).join('')}</div>`:'<p class="help">部屋にほかの人がいません。</p>')}
+  const cs=save.charms.filter(c=>!save.chEq.includes(c.u)&&c.t<6).sort((a,b)=>b.t-a.t||(b.sp>=0)-(a.sp>=0)).slice(0,40);
+  h+=`<h3>チャーム（交換・プレゼントに出せるもの。装備中は出せない）</h3><div class="shopg">${cs.map(c=>`<div class="it" style="border-color:${CHARM_COL[c.t]}${TRN.sel==='c:'+c.u?';outline:3px solid #e0306a':''}"><img src="${url('charm',CHARM_COL[c.t],3)}" alt=""><div><b>${charmName(c)}</b></div><div class="help" style="font-size:11px">${CHARM_TIER_N[c.t]}<br>${charmDesc(c)}</div><button class="btn" style="min-height:28px" data-a="trselc" data-v="${c.u}">選ぶ</button></div>`).join('')||'<p class="help">出せるチャームがない</p>'}</div>`;
   return h+'</div>'}
 
 
@@ -3980,7 +4058,7 @@ function drawHero(){
 function renderRes(){const need=axpNeed(save.alv);
   $('res').innerHTML=`<span title="称号">「${titleOf(save.alv)}」 Lv ${save.alv}${save.alv<MAXLV?` <span class="axp"><i style="width:${Math.min(100,save.axp/need*100)}%"></i></span>`:''}${save.pts?` <b style="color:#e0306a">P${save.pts}</b>`:''}</span><span><img src="${coinU()}" alt="">${fmt(save.coins)}</span><span><img src="${matU()}" alt="">${fmt(save.mat)}</span>`}
 const rewReady=()=>PLAYREW.some((r,i)=>!save.claimed[i]&&save.play/60>=r.m);
-function renderHome(){dbgGift();
+function renderHome(){dbgGift();if(save.gPend&&!NET.room)gfCancel();
   renderRes();drawHero();
   const tabs=[['play','出撃'],['net','オンライン'],['dgn','ダンジョン'],['vs','対戦・協力'],['event','イベント'+(evtNow().ev&&!evtDone()?'!':'')],['daily','デイリー'],['gacha','ガチャ'],['char','キャラ'],['equip','装備'],['ench','エンチャント'],['charm','チャーム'],['key','宝物庫'],['craft','作成'],['trade','交換'],['pet','ペット'],['shop','ショップ'],['tree','ツリー'],['skill','スキル'],['list','武器防具一覧'],['dex','図鑑'],['ach','実績'],['rew','報酬'],['mini','ミニゲーム'],['story','物語'],['acc','アカウント']];if(save.cleared)tabs.push(['cheat','チート']);
   $('nav').innerHTML=tabs.map(t=>`<button class="${tab===t[0]?'on':''}" data-a="tab" data-v="${t[0]}">${t[1]}${(t[0]==='tree'&&save.pts)||(t[0]==='rew'&&rewReady())||(t[0]==='ach'&&achReady())||(t[0]==='daily'&&dailyReady())||(t[0]==='key'&&save.keys>0)?'<span class="dot"></span>':''}</button>`).join('');
@@ -4006,12 +4084,19 @@ function hPlay(){
   <div class="sec"><h2>遊び方</h2><p class="help">矢印キーで移動。攻撃は自動（設定でスペース長押しに変更可）。Shiftで回避ロール（転がっている間は無敵）。Qで回復薬、1〜0キーで特殊武器、Eキーで持ち物（特殊武器の並べ替え）。経験値でレベルアップすると5択からスキルを選べる（1回の選択ごとにリロール3回）。メインスキルはLv5の次に選ぶと進化。一定数の敵を倒すと次のウェーブへ。10ウェーブごとに中ボス、100ウェーブ目にラスボス。スマホは左側ドラッグで移動、下のホットバーで特殊武器。Esc/Pで一時停止。</p></div>`;
 }
 function hGacha0(){
-  const tiers=GACHA.map((g,i)=>`<div class="gt"><img src="${url(gk==='w'?'sword':'armor',g.col,4)}" alt=""><h3>${g.name}</h3><div class="odds">${g.odds.map((o,r)=>o?`<span class="t${r}">${RAR[r].n} ${o}%</span>`:'').filter(Boolean).join('<br>')}</div><button class="btn" data-a="gacha" data-v="${gk},${i},1" ${save.coins<g.cost?'disabled':''}>1回 ${fmt(g.cost)}</button><button class="btn g" data-a="gacha" data-v="${gk},${i},10" ${save.coins<g.cost*9?'disabled':''}>10連 ${fmt(g.cost*9)}</button></div>`).join('');
+  const tiers=GACHA.map((g,i)=>`<div class="gt"><img src="${url(gk==='w'?'sword':'armor',g.col,4)}" alt=""><h3>${g.name}</h3><div class="odds">${gbOdds(g.odds).map(o=>Math.round(o*1000)/1000).map((o,r)=>o?`<span class="t${r}">${RAR[r].n} ${o}%</span>`:'').filter(Boolean).join('<br>')}</div><button class="btn" data-a="gacha" data-v="${gk},${i},1" ${save.coins<g.cost?'disabled':''}>1回 ${fmt(g.cost)}</button><button class="btn g" data-a="gacha" data-v="${gk},${i},10" ${save.coins<g.cost*9?'disabled':''}>10連 ${fmt(g.cost*9)}</button></div>`).join('');
   const co=CGACHA.odds;
-  return`<div class="sec"><h2>装備ガチャ</h2><div class="row" style="margin-bottom:10px"><button class="btn${gk==='w'?' g':''}" data-a="gk" data-v="w">武器ガチャ</button><button class="btn${gk==='e'?' g':''}" data-a="gk" data-v="e">防具ガチャ</button></div><div class="gm">${tiers}</div><p class="help" style="margin-top:8px">C＜R＜SR＜SSR＜UR＜HR＜GR＜MR＜LR＜CR＜AR＜DR＜OR＜<span class="t15">ZR</span>＜EX。ZRには${SETN.length}つのセットシリーズ（${SETN.join('・')}）があり、同じシリーズをそろえるとセット効果が発動。10連は「そのガチャで2番目に低いレアリティ」以上が1つ確定（ブロンズならR以上）。</p></div>
+  const gbl=save.gb||0,gbc=gbCost(gbl);
+  return`<div class="sec" style="background:linear-gradient(90deg,#fff8e0,#ffeefc)"><h2>ガチャの確率アップ（Lv${gbl} / ${GB_MAX}）</h2><p class="help">コインを払うと、装備ガチャで<b>一番いいレアリティ</b>と<b>2番目にいいレアリティ</b>が出やすくなる（ずっと続く）。1レベルごとに一番いいもの +20%・2番目 +10%（もとの確率に対して）。下の確率の表示にも反映される。レベルが上がるほど値段が上がる（1レベルごとに約2.5倍）。<br>いまの効果：一番いいもの ×${(1+GB_A*gbl).toFixed(1)}・2番目 ×${(1+GB_B*gbl).toFixed(1)}</p>${gbl<GB_MAX?`<button class="btn r" data-a="gbup" ${save.coins<gbc?'disabled':''}>Lv${gbl+1}にする（${fmt(gbc)}コイン）</button>`:'<b>最大レベルです</b>'}</div>
+  <div class="sec"><h2>装備ガチャ</h2><div class="row" style="margin-bottom:10px"><button class="btn${gk==='w'?' g':''}" data-a="gk" data-v="w">武器ガチャ</button><button class="btn${gk==='e'?' g':''}" data-a="gk" data-v="e">防具ガチャ</button></div><div class="gm">${tiers}</div><p class="help" style="margin-top:8px">C＜R＜SR＜SSR＜UR＜HR＜GR＜MR＜LR＜CR＜AR＜DR＜OR＜<span class="t15">ZR</span>＜EX。ZRには${SETN.length}つのセットシリーズ（${SETN.join('・')}）があり、同じシリーズをそろえるとセット効果が発動。10連は「そのガチャで2番目に低いレアリティ」以上が1つ確定（ブロンズならR以上）。</p></div>
   <div class="sec"><h2>キャラガチャ</h2><div class="row"><img src="${charIcon(CHARS[18])}" alt="" style="width:64px;image-rendering:pixelated"><div style="flex:1"><p class="help">排出：${Object.keys(co).map(k=>rtag(+k)+' '+co[k]+'%').join('　')}<br>SSR以上は専用スキル持ち。MR以上は桁違いの強さ。かぶるとキャラレベル+1（最大Lv${CHAR_MAXLV}）。</p></div><button class="btn" data-a="cgacha" data-v="1" ${save.coins<CGACHA.cost?'disabled':''}>1回 ${fmt(CGACHA.cost)}</button><button class="btn g" data-a="cgacha" data-v="10" ${save.coins<CGACHA.cost*9?'disabled':''}>10連 ${fmt(CGACHA.cost*9)}</button></div></div>`;
 }
-function rollRar(odds){let r=Math.random()*100,last=0;for(let i=0;i<odds.length;i++){if(!odds[i])continue;last=i;r-=odds[i];if(r<0)return i}return last}
+/* v5.8：ガチャの確率アップ（一番いいものと2番目を上げ、そのぶん一番低いものを減らす） */
+const GB_MAX=20,GB_A=.2,GB_B=.1,gbCost=l=>Math.round(20000*Math.pow(2.5,l));
+function gbOdds(odds){const l=save.gb||0;if(!l)return odds;const rs=odds.map((o,r)=>o?r:-1).filter(r=>r>=0).sort((a,b)=>RK(a)-RK(b));if(rs.length<3)return odds;
+  const o=odds.slice(),top=rs[rs.length-1],sec=rs[rs.length-2],low=rs[0];const add=o[top]*GB_A*l+o[sec]*GB_B*l;const take=Math.min(add,o[low]);const k=add?take/add:0;
+  o[top]+=o[top]*GB_A*l*k;o[sec]+=o[sec]*GB_B*l*k;o[low]-=take;return o}
+function rollRar(odds){odds=gbOdds(odds);let r=Math.random()*100,last=0;for(let i=0;i<odds.length;i++){if(!odds[i])continue;last=i;r-=odds[i];if(r<0)return i}return last}
 function rollItem(k,r){
   if(k==='w'){const same=[],low=[];WEAPONS.forEach((w,i)=>{if(w.sp||w.tier===7||w.tier===8||w.x)return;if(w.tier===r)same.push(i);else if(RK(w.tier)<RK(r))low.push(i)});return addItem('w',(Math.random()<.6||!low.length)&&same.length?pick(same):pick(low),r)}
   const same=[],low=[];EQUIPS.forEach(e=>{if(e.tier===r)same.push(e.id);else if(RK(e.tier)<RK(r))low.push(e.id)});return addItem('e',(Math.random()<.6||!low.length)&&same.length?pick(same):pick(low.length?low:same),r);
@@ -4063,13 +4148,15 @@ function hEquip(){
   <div class="row" style="margin-bottom:10px"><button class="btn${sellMode?' r':''}" data-a="sellmode">${sellMode?'選択売却モード：ON':'選択して一括売却'}</button>${sellMode?`<span>${sellSel.size}個選択（+${fmt(sv)}）</span><button class="btn r" data-a="sellsel" ${sellSel.size?'':'disabled'}>選択したものを売却</button><span class="help">ランクごとに全選択：</span>${RORD.filter(r=>r!==16&&save.inv.some(x=>x.r===r)).map(r=>`<button class="btn" style="min-height:30px;padding:0 8px" data-a="selrk" data-v="${r}">${rtag(r)}</button>`).join('')}<button class="btn" data-a="selnone">選択解除</button>`:''}</div>
   <div class="grid">${list.map(it=>card(it,!sellMode&&it.u===selU,sellMode&&sellSel.has(it.u))).join('')||'<p class="help">なし</p>'}</div></div>`;
 }
-const craftCost=r=>({c:[80,400,2000,9000,40000,200000][r],m:[1,3,8,20,50,150][r]});
+/* v5.8：すべてのレアリティ（C〜EX）を作れる。値段はレアリティの順番 k で決める */
+const CRAFT_R=RORD.slice(0,15);
+const craftCost=r=>{const k=RK(r);return k<6?{c:[80,400,2000,9000,40000,200000][k],m:[1,3,8,20,50,150][k]}:{c:Math.round(200000*Math.pow(5,k-5)),m:Math.round(150*Math.pow(3,k-5))}};
 function hCraft(){
   const cc=craftCost(craftR);
   const cnt=save.inv.filter(it=>!isEquipped(it)&&it.k===mergeK&&it.r===mergeR).length;
-  return`<div class="sec"><h2>装備作成（魔石で防具を作る）</h2><p class="help">部位とレアリティを選ぶと、その部位の防具がランダムで1つ作られる（HRまで）。魔石はエリートやボス、物資からよく出る。</p>
+  return`<div class="sec"><h2>装備作成（魔石で防具を作る）</h2><p class="help">部位とレアリティを選ぶと、その部位の防具がランダムで1つ作られる（C〜EXのすべてのレアリティ。高いレアリティほど値段が大きく上がる）。魔石はエリートやボス、物資からよく出る。</p>
   <div class="row" style="margin:8px 0">${SLOTS.map(s=>`<button class="btn${craftSlot===s.k?' g':''}" data-a="cslot" data-v="${s.k}"><img src="${url(s.icon,'#a0a8c0',2)}" alt="" style="vertical-align:middle;image-rendering:pixelated"> ${s.n}</button>`).join('')}</div>
-  <div class="row" style="margin:8px 0">${RAR.slice(0,6).map((r,i)=>`<button class="btn${craftR===i?' g':''}" data-a="crar" data-v="${i}">${rtag(i)}</button>`).join('')}</div>
+  <div class="row" style="margin:8px 0">${CRAFT_R.map(i=>`<button class="btn${craftR===i?' g':''}" data-a="crar" data-v="${i}">${rtag(i)}</button>`).join('')}</div>
   <div class="row"><span>必要：<img src="${coinU()}" alt="" style="width:20px;vertical-align:middle;image-rendering:pixelated"> ${fmt(cc.c)}　<img src="${matU()}" alt="" style="width:20px;vertical-align:middle;image-rendering:pixelated"> 魔石${cc.m}</span><button class="btn gr" data-a="craft" ${save.coins<cc.c||save.mat<cc.m?'disabled':''}>作成する</button></div></div>
   <div class="sec"><h2>合成（同じレアリティ3つ → 1つ上）</h2><p class="help">装備していないアイテム3つ（同じ種類・同じレアリティ）から、ひとつ上のレアリティのアイテムをランダムで作る。ZR（ゼニス）まで合成できる（EXは合成では作れない）。</p>
   <div class="row" style="margin:8px 0"><button class="btn${mergeK==='w'?' g':''}" data-a="mk" data-v="w">武器</button><button class="btn${mergeK==='e'?' g':''}" data-a="mk" data-v="e">防具</button></div>
@@ -4103,10 +4190,10 @@ function hTree(){
 }
 function hSkill(){
   const s=skSel?SK[skSel]:null;
-  const grid=list=>`<div class="dex">${list.map(k=>`<div class="dx" style="cursor:pointer;${skSel===k.id?'outline:3px solid #ff5f7a':''}" data-a="sksel" data-v="${k.id}"><img src="${url(k.ic[0],k.ic[1],3)}" alt="" style="width:40px;height:40px"><div>${k.name}</div></div>`).join('')}</div>`;
+  const grid=list=>`<div class="dex">${list.map(k=>{const op=skOpen(k.id);return`<div class="dx${op?'':' lk'}" style="cursor:pointer;${skSel===k.id?'outline:3px solid #ff5f7a':''}" data-a="sksel" data-v="${k.id}"><img src="${url(k.ic[0],k.ic[1],3)}" alt="" style="width:40px;height:40px"><div>${k.name}${op?'':'<br><small>🔒 クリア'+skOpenAt(k.id)+'個で解放</small>'}</div></div>`}).join('')}</div>`;
   return`<div class="sec"><h2>スキル一覧</h2><p class="help">戦闘中のレベルアップで選べるスキル。クリックで説明。メインスキルはLv5の次に選ぶと進化する。一度取ったスキルは出やすく、スルーしたスキルはしばらく出にくい。</p>
   ${s?`<div class="det"><img src="${url(s.ic[0],s.ic[1],4)}" alt=""><div><h3 style="margin:0">${s.name} <small>${s.main?'メインスキル（Lv5→進化）':'サブスキル（最大Lv'+s.max+'）'}</small></h3><p class="help">${s.d}${s.main?`<br><b style="color:#a030d0">進化後：${s.evo}</b> ― ${s.evd}`:''}${s.id==='pierce'?'<br>※どの武器でも出現（射撃系は貫通、それ以外は範囲アップ）':''}</p></div>${s.main?`<img src="${url(s.ic[0],'#ffe060',4)}" alt="">`:''}</div>`:''}</div>
-  <div class="sec"><h2>メインスキル（${MAINS.length}種）</h2>${grid(MAINS)}</div><div class="sec"><h2>サブスキル（${SUBS.length}種）</h2>${grid(SUBS)}</div>`;
+  <div class="sec"><p class="help"><b>スキルの解放</b>：最初は${SK_START}種。ステージを1つクリアするごとに${SK_PER}種ずつ、レベルアップで選べるスキルが増える。いま ${skOpenN()} / ${SKORD.length}種 解放済み。</p></div><div class="sec"><h2>メインスキル（${MAINS.length}種）</h2>${grid(MAINS)}</div><div class="sec"><h2>サブスキル（${SUBS.length}種）</h2>${grid(SUBS)}</div>`;
 }
 let dexSel=null;
 function monInfo(m){const st=[];for(const si of[0,1,2,3,4,NST]){if(!STAGE_VARS[si].includes(m.v))continue;const w0=Math.floor(m.ti*STAGE_DIV[si])+1;if(w0>100&&si<NST)continue;st.push({si,w0:Math.min(w0,100)})}return st}
@@ -4229,6 +4316,7 @@ document.addEventListener('click',e=>{
     case'adok':if(!el.disabled)closeAd(true);return;
     case'adclose':closeAd(false);return;
     case'gacha':{const[k,gi,n]=v.split(',');doGacha(k,+gi,+n);return}
+    case'gbup':{const l=save.gb||0,c=gbCost(l);if(l>=GB_MAX||save.coins<c)break;save.coins-=c;save.gb=l+1;sfx('evolve');toast('ガチャの確率アップ Lv'+save.gb+'！');break}
     case'cgacha':doCGacha(+v);return;
     case'gk':gk=v;break;
     case'gaclose':$('ovGa').classList.remove('on');break;
@@ -4244,7 +4332,7 @@ document.addEventListener('click',e=>{
     case'sell':if(it&&!isEquipped(it)&&it.r!==16){save.coins+=sellVal(it);save.inv=save.inv.filter(x=>x!==it);selU=null;save.st.sold=(save.st.sold||0)+1;toast('売却した')}else if(it&&it.r===16)toast('SPEXは売れません');break;
     case'cslot':craftSlot=v;break;case'crar':craftR=+v;break;case'mk':mergeK=v;break;case'mr':mergeR=+v;break;
     case'craft':{const cc=craftCost(craftR);if(save.coins<cc.c||save.mat<cc.m)break;save.coins-=cc.c;save.mat-=cc.m;
-      const ids=EQUIPS.filter(x=>x.slot===craftSlot&&x.tier<=craftR).map(x=>x.id);const n=addItem('e',pick(ids),craftR);sfx('gacha',craftR);showResult('作成成功！',card(n),1);break}
+      const ck=Math.min(13,RK(craftR));let ids=EQUIPS.filter(x=>x.slot===craftSlot&&!x.x&&RK(x.tier)===ck).map(x=>x.id);if(!ids.length)ids=EQUIPS.filter(x=>x.slot===craftSlot&&!x.x&&RK(x.tier)<=ck).map(x=>x.id);const n=addItem('e',pick(ids),craftR);sfx('gacha',craftR);showResult('作成成功！',card(n),1);break}
     case'merge':{const c=save.inv.filter(x=>!isEquipped(x)&&x.k===mergeK&&x.r===mergeR).sort((a2,b)=>a2.lv-b.lv).slice(0,3);if(c.length<3)break;
       save.inv=save.inv.filter(x=>!c.includes(x));const n=rollItem(mergeK,RNEXT(mergeR));sfx('gacha',n.r);showResult('合成成功！',card(n),1);break}
     case'petbuy':{const p=PETS.find(x=>x.id===v);if(save.coins>=p.price){save.coins-=p.price;save.pets[v]=1;save.pet=v;toast(p.name+' が仲間になった！')}break}
@@ -4287,7 +4375,7 @@ function loop(now){acc+=Math.min(100,now-last);last=now;
 function updMode(){const b=$('tmode');if(b)b.textContent='操作モード：'+(isMob()?'モバイル（タッチ）':'PC（キーボード）')+'　［切替］';$('tpress').textContent=isMob()?'タップでスタート':'クリック または スペースキーでスタート'}
 function boot(d){if(d&&d.save)save=migrate(d.save);updMode();checkRot();requestAnimationFrame(loop)}
 hot?.ready?hot.ready(boot):boot(hot?.data);
-window.__T={get G(){return G},get save(){return save},loginGo,v5:{net:()=>NET,netGo:id=>netStartGame(id,netSi),netLoop,vsScores,miniTap,MG:()=>MG,openKey,makeCharm,dgnFloor,vsFinish,evtNow,miniStart,miniEnd,miniClose,openInv,closeInv,accSwitch,giveRew,ensureDaily,shopDay,progSi,v56:()=>({TRN,trTick,achVal,ACH2,ACH,GACHA,ENLV,CH_NORM,CH_RARE,CH_SP,CH_SP_N,WSPEX,ESPEX,WEX2,basicDone,treeOk,TREE,spCheck,evtLv,doGacha,migrate,defSave,makeSpexCharm,v5Bonus,showTut,EQUIPS,RAR,SUBS3,adLeft,showAd,closeAd,orbLv,ensureDaily,miniStart,MG:()=>MG,miniEnd,miniStep,chCoin,dbgGift})},startRun,update,draw,choose,keys,hurt,goHome,leaveTitle,renderHome,tick,useSW,storyClose,closeAd,recalc,addItem,checkEvo,wDef,DATA:{MONS,MDESC,PETS,SUBS2,MAINS,SKILLS,WEAPONS}};
+window.__T={get G(){return G},get save(){return save},loginGo,v5:{net:()=>NET,netGo:id=>netStartGame(id,netSi),netLoop,vsScores,miniTap,MG:()=>MG,openKey,makeCharm,dgnFloor,vsFinish,evtNow,miniStart,miniEnd,miniClose,openInv,closeInv,accSwitch,giveRew,ensureDaily,shopDay,progSi,v56:()=>({TRN,trTick,achVal,ACH2,ACH,GACHA,ENLV,CH_NORM,CH_RARE,CH_SP,CH_SP_N,WSPEX,ESPEX,WEX2,basicDone,treeOk,TREE,spCheck,evtLv,doGacha,migrate,defSave,makeSpexCharm,v5Bonus,showTut,EQUIPS,RAR,SUBS3,adLeft,showAd,closeAd,orbLv,ensureDaily,miniStart,MG:()=>MG,miniEnd,miniStep,chCoin,dbgGift,SKORD,skOpenN,skOpen,gbOdds,GACHA2:()=>GACHA,CH_RARE2:()=>CH_RARE,TRN2:()=>TRN})},startRun,update,draw,choose,keys,hurt,goHome,leaveTitle,renderHome,tick,useSW,storyClose,closeAd,recalc,addItem,checkEvo,wDef,DATA:{MONS,MDESC,PETS,SUBS2,MAINS,SKILLS,WEAPONS}};
 KV.boot();// claude.ai ならクラウド保存を読みこむ
 // 戦闘中も30秒ごとにデイリーの進み具合を保存（アプリを閉じても消えないように）
 setInterval(()=>{if(G&&G.state==='play'){dqLive();persist()}},30000);
