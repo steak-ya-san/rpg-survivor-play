@@ -2562,7 +2562,7 @@ function v5Start(){
   const o=G.opt||{};
   if(G.mode==='event'){const ev=EVT.find(e=>e.id===o.ev);G.evDef=ev;G.evm=ev.mod;G.goal=EVT_GOAL;G.bioOv=BIOMES[ev.bi[0]][ev.bi[1]];
     G.banner={t:150,txt:ev.n,sub:'WAVE '+EVT_GOAL+' のボスを倒せばクリア！'}}
-  if(G.mode==='dgn'){G.noWave=true;G.goal=-1;G.dgnF=o.f;G.dgnS=o.f;G.dgnWait=60;G.dgnCnt=0;
+  if(G.mode==='dgn'){G.noWave=true;G.goal=-1;G.dgnF=o.f;G.dgnS=o.f;G.dgnWait=1;G.dgnCnt=0;
     const n=Math.min(40,8+Math.floor(o.f/5));for(let i=0;i<n;i++){G.lvl++;G.pending++}G.bioOv=dgnBio(o.f)}
   if(G.mode==='vs'){G.noWave=true;G.goal=-1;const m=o.net?NETG.find(v=>v.id===o.vs):VSM.find(v=>v.id===o.vs);G.vs={m,t:(o.net?o.left:m.t)*60,dif:VSDIF[o.dif||1][1],sc:0,over:false,p2:!!o.p2};
     G.onHurt=(e,d)=>{if(e.vsBoss)G.vs.sc+=d};G.vsCoin=v=>{G.vs.sc+=v};
@@ -2657,7 +2657,7 @@ function dgnCleared(){
   G.dgnCnt++;save.st.dgn=Math.max(save.st.dgn||0,save.dgn.best);dqAdd('dgn',1);dexCheck();
   note(msg);G.banner={t:120,txt:'地下 '+f+' 階 クリア！',sub:msg.length>40?msg.slice(0,40)+'…':msg};
   if(f>=1000){G.finale={t:0,x:G.p.x,y:G.p.y,spr:G.chFr[0]};return}
-  G.dgnF++;G.dgnWait=150;persist()}
+  G.dgnF++;G.dgnWait=1;persist()}/* v6.3：ボスを倒したらすぐ次の階のボス（前は2.5秒待ち） */
 function vsScores(){const V=G.vs;if(G.opt.net)return netScores();const me={name:'あなた',sc:V.m.id==='kills'?G.vsK||0:V.m.id==='surv'?G.time:V.sc,me:1,col:'#ffe060'};
   const arr=[me].concat(G.bots.map(b=>({name:b.name,sc:V.m.id==='kills'?b.kills:V.m.id==='surv'?(b.dead<0?b.out:G.time):b.sc,col:b.col})));
   if(V.m.id==='duel'){const r=G.rival;arr.length=1;me.sc=G.p.hp/G.S.maxhp;arr.push({name:r?r.name:'ライバル',sc:r?Math.max(0,r.hp/r.max):0,col:'#ff4060'})}
@@ -3143,7 +3143,8 @@ function rollChoices(){
   const ch=[];
   while(ch.length<5&&pool.length){let tot=pool.reduce((a,p)=>a+p.w,0),r=Math.random()*tot,i=0;for(;i<pool.length;i++){r-=pool[i].w;if(r<0)break}ch.push(pool.splice(Math.min(i,pool.length-1),1)[0].s)}
   return ch}
-function openLevel(){G.state='level';G.rr=G.rrPer;G.choices=rollChoices();G.sel=Math.floor(G.choices.length/2);lvOpenAt=performance.now();renderLevel();$('ovLv').classList.add('on');sfx('level')}
+function openLevel(){const c0=rollChoices();if(c0.length===1&&c0[0].id==='heal'){/* v6.3：選べるのがHP全回復だけなら、画面を出さずに自動で回復 */G.p.hp=G.S.maxhp;G.pending=0;sfx('potion');G.fx.push({k:'nova',x:G.p.x,y:G.p.y,r:0,R:90,t:20,T:20,col:'#60ff90'});return}
+  G.state='level';G.rr=G.rrPer;G.choices=c0;G.sel=Math.floor(G.choices.length/2);lvOpenAt=performance.now();renderLevel();$('ovLv').classList.add('on');sfx('level')}
 function renderLevel(){
   $('lvc').innerHTML=G.choices.map((s,i)=>{
     if(s.char)return`<div class="lc${i===G.sel?' on':''}" data-a="lvpick" data-v="${i}"><span class="tag c">専用スキル</span><img src="${charIcon(G.ch)}" alt=""><h3>${s.name}</h3><p>${s.d}</p><div class="st">${'★'.repeat(G.csk)+'☆'.repeat(5-G.csk)}</div><p>[${i+1}]</p></div>`;
@@ -3152,12 +3153,12 @@ function renderLevel(){
     const ic=evo?url(s.ic[0],'#ffe060',4):url(s.ic[0],s.ic[1],4);
     return`<div class="lc${i===G.sel?' on':''}${evo?' evo':''}" data-a="lvpick" data-v="${i}">${tag}<img src="${ic}" alt=""><h3>${evo?s.evo:s.name}</h3><p>${evo?s.evd:s.d}</p><div class="st">${SK[s.id]?(s.main?'★'.repeat(Math.min(l,5))+'☆'.repeat(5-Math.min(l,5)):'★'.repeat(l)+'☆'.repeat(s.max-l))+(l?'':' NEW'):''}</div><p>[${i+1}]</p></div>`}).join('');
   const rb=$('rrb');rb.style.display='';rb.disabled=G.rr<=0;rb.textContent='リロール 残り'+G.rr+'/'+G.rrPer+' [R]';
-  $('lvh').textContent=G.pending>1?'あと'+G.pending+'回選べる':'';
+  $('lvh').textContent=G.choices[0]&&G.choices[0].id==='heal'?'（HP全回復は1回だけ）':G.pending>1?'あと'+G.pending+'回選べる':'';
 }
 function choose(i){const s=G.choices[i];if(!s)return;
   G.choices.forEach((c,j)=>{if(j!==i&&SK[c.id])G.skipT[c.id]=4});
   if(s.char){G.csk++;if(G.ch.sk==='dark')recalc()}
-  else if(s.id==='heal')G.p.hp=G.S.maxhp;
+  else if(s.id==='heal'){G.p.hp=G.S.maxhp;G.pending=1}/* v6.3：HP全回復は何回ぶんたまっていても1回だけ（残りは消える） */
   else{let l=(G.sk[s.id]||0)+1;if(s.main&&l===1&&TR('s11'))l=2;G.sk[s.id]=l;if(s.id==='fate')G.rrPer++;const old=G.S.maxhp;recalc();if(s.id==='hp')G.p.hp=G.S.maxhp;else G.p.hp+=Math.max(0,G.S.maxhp-old);
     if(s.main&&l===6){G.banner={t:150,txt:'進化！',sub:s.name+' → '+s.evo};sfx('evolve');G.flash=15}}
   G.pending--;$('ovLv').classList.remove('on');G.state='play';G.p.inv=Math.max(G.p.inv,40);sfx('click')}
