@@ -187,6 +187,8 @@ input[type=range]{width:260px;accent-color:#ffc93c}
 .hbar{display:flex;gap:4px;justify-content:center;margin:8px 0;padding:6px;background:#000;border:3px solid #5a4a7a}.invg{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-height:300px;overflow:auto;padding:6px;background:#140e22}
 #tfs{position:absolute;right:84px;top:100px;width:56px;height:56px;font-size:13px}
 .tb.pz{position:absolute;right:16px;top:100px;width:56px;height:56px;font-size:18px}
+#tinv{position:absolute;left:calc(40% + 250px);bottom:58px;border-radius:8px;width:72px;font-size:15px}
+#wskip{position:absolute;right:16px;top:170px;z-index:7;display:none;padding:6px 10px;font:inherit;font-size:14px;line-height:1.2;color:#fff;background:rgba(30,120,60,.85);border:3px solid #a0ffb0;border-radius:8px;cursor:pointer;touch-action:none}
 #ovTp{position:absolute;inset:0;z-index:5;background:rgba(10,10,30,.75);display:none}#ovTp .tpbg{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:#fff8e0;border:3px solid #000;padding:8px 14px;text-align:center;font-size:15px}#ovTp .tpbg p{margin:0 0 6px}
 #touch.tpedit #tjoy{pointer-events:none;outline:3px dashed rgba(255,255,255,.3)}#touch.tpedit .tb,#touch.tpedit #tsw{outline:3px dashed #ffe060;cursor:move}
 #rot{position:fixed;inset:0;background:#1a1430;color:#fff;z-index:99;display:none;align-items:center;justify-content:center;font-size:24px}
@@ -219,14 +221,15 @@ input[type=range]{width:260px;accent-color:#ffc93c}
 <div class="ov" id="ovAd"><p class="help">広告</p><h2 id="adT" style="font-size:30px"></h2><canvas id="adC" width="480" height="220"></canvas><p id="adS" style="font-size:18px;margin:0"></p><div class="row"><button class="btn g" id="adB" data-a="adok" disabled></button><button class="btn" data-a="adclose">閉じる（報酬なし）</button></div></div>
 <div class="ov" id="ovLogin"><canvas id="lgC" width="960" height="640"></canvas><p class="lg">THE RPG SURVIVOR</p><p style="margin:0;color:#c8bce0;letter-spacing:6px">― アカウントを選んで冒険をはじめよう ―</p><div class="accs" id="lgA"></div><div class="row" id="lgB"></div><p class="help" id="lgH" style="font-size:12px"></p></div>
 <div class="ov" id="ovMini"><h2 id="mnT"></h2><p class="help" id="mnD"></p><canvas id="mnC" width="640" height="400"></canvas><div class="row"><button class="btn" data-a="miniquit">やめる</button></div></div>
-<div id="touch"><div id="tjoy"></div><button class="tb pz" id="tpz" data-t="pause">II</button><button class="tb" id="tfs" data-t="fs">全画面</button><div id="tsw"></div><div id="tbtns"><button class="tb" id="tpot" data-t="pot"><img src="" alt="" id="tpoti"><span></span><i></i></button><button class="tb big" id="troll" data-t="roll">回避<i></i></button></div></div>
+<div id="touch"><div id="tjoy"></div><button class="tb pz" id="tpz" data-t="pause">II</button><button class="tb" id="tfs" data-t="fs">全画面</button><div id="tsw"></div><button class="tb sm" id="tinv" data-t="inv">持ち物</button><div id="tbtns"><button class="tb" id="tpot" data-t="pot"><img src="" alt="" id="tpoti"><span></span><i></i></button><button class="tb big" id="troll" data-t="roll">回避<i></i></button></div></div>
+<button id="wskip" data-t="wskip">⏩ このウェーブを<br>スキップ（N）</button>
 <div id="rot"><p>画面を横向きにしてね</p></div>
 <div class="toast" id="toast"></div>
 </div></div>
 <script>
 {
 /* v6.6：ゲームの版。更新するたびに上げる（画面に表示し、公開ページでは新しい版があれば自動で読み込み直す） */
-const GAME_VER='6.6';
+const GAME_VER='6.7';
 // ============================================================
 // 保存のしくみ（v5.2）
 //  ・ブラウザの保存（localStorage）が使えるときはそこへ保存する。
@@ -1413,6 +1416,11 @@ const SONGS={
  mini:{bpm:150,key:60,minor:0,prog:[0,3,4,4,0,3,4,0],seed:31,style:'festival'},
  last2:{bpm:190,key:45,minor:1,prog:[0,6,5,4,0,6,5,7],seed:37,style:'dark'},
 };
+/* v6.7：曲を40曲追加（ステージ20曲・ボス8曲・ダンジョン5曲・イベント4曲・ホーム3曲）。種・調・進行・速さ・雰囲気を変えて自動で作曲 */
+{const PR=[[0,5,3,4,0,5,3,4],[0,3,4,0,5,3,1,4],[0,6,5,4,0,3,6,4],[0,4,5,3,0,4,3,4],[0,5,6,4,0,5,6,7],[0,3,6,4,0,3,6,5],[0,2,5,4,0,2,3,4],[0,6,3,4,5,6,4,4],[0,4,6,5,3,4,1,4],[0,1,4,5,0,1,3,4]];
+ const ST=['battle','epic','dark','festival'];
+ const add=(pre,n,seed0,bpm0,bpmS,styles,minorP)=>{for(let i=0;i<n;i++){const sd=seed0+i*17;SONGS[pre+i]={bpm:bpm0+(i*bpmS)%30,key:43+(sd*5)%14,minor:(i%minorP===0)?0:1,prog:PR[(sd+i)%PR.length],seed:sd,style:styles[i%styles.length]}}};
+ add('st',20,101,138,7,ST,3);add('bs',8,307,168,5,['dark','battle','epic'],4);add('dg',5,509,144,6,['dark','battle'],5);add('ev',4,701,132,9,['festival','epic'],2);add('hm',3,907,104,6,['calm'],2)}
 
 // ---- v5の新しいアイコン ----
 RAW.key=["..hhh.......",".h...h......",".h...h......","..hhh.......","...h........","...h........","...hhh......","...h........","...hh.......","...h........"];
@@ -1636,7 +1644,7 @@ for(const i of SWW){const w=WEAPONS[i];SWEP.push({id:'w'+i,n:w.name,price:0,wi:i
 const SKEY='dotsurv_save_v1';
 function defSave(){return{v:5,dex56:1,tut:0,bk:0,coins:300,mat:0,inv:[{u:1,k:'w',id:0,r:0,lv:1}],uid:2,eqW:1,eq:{head:0,body:0,hand:0,foot:0,acc:0},pets:{},pet:null,clear:new Array(100).fill(0),best:new Array(100).fill(0),endless:0,cleared:false,cheat:{},runs:0,kills:0,
   alv:1,axp:0,pts:0,tree:{},dex:{},bdex:{},play:0,claimed:{},chars:{c0:1},char:'c0',vol:{bgm:.5,se:.6},auto:true,mode:('ontouchstart' in window||navigator.maxTouchPoints>0)?'mobile':'pc',potions:0,sw:{},swKeys:{},ach:{},dexPaid:0,story:0,storySeen:-1,adT:0,pro:0,
-  books:{},charms:[],chEq:[0,0,0,0,0],kb:{},tpos:{},vis:{fx:1,orb:1,dmg:0,top:0,ol:0},spt11:1,keys:0,tickets:0,dgn:{best:0,first:{}},daily:{},st:{},ach2:{},shop:{},evt:{},hot:['','','','','','','','',''],cuid:1,name:'ぼうけんしゃ'}}
+  books:{},charms:[],chEq:[0,0,0,0,0],kb:{},tpos:{},vis:{fx:1,orb:1,dmg:0,top:0,ol:0,coin:1,esz:1},spt11:1,keys:0,tickets:0,dgn:{best:0,first:{}},daily:{},st:{},ach2:{},shop:{},evt:{},hot:['','','','','','','','',''],cuid:1,name:'ぼうけんしゃ'}}
 function migrate(s){
   if(!s.v){(s.inv||[]).forEach(it=>{if(it.k==='w'&&it.r===5){it.r=7;it.id=CHEAT0+(it.id-30)}else if(it.k==='e'){it.id=Math.floor(it.id/16)*20+it.id%16}});s.v=2}
   if(s.v===2){(s.inv||[]).forEach(it=>{if(it.r===7)it.r=8;if(it.k==='e')it.id=Math.floor(it.id/20)*26+it.id%20});
@@ -1650,7 +1658,7 @@ function migrate(s){
   const d=defSave();for(const k in d)if(s[k]===undefined)s[k]=d[k];
   if(!s.tut&&s.runs>3)s.tut=1;/* 遊んだことがある人にはチュートリアルを自動で出さない */
   while(s.clear.length<100)s.clear.push(0);while(s.best.length<100)s.best.push(0);
-  for(const k of['dgn','daily','st','ach2','shop','evt','books','kb','tpos','vis'])if(!s[k]||typeof s[k]!=='object')s[k]=d[k];if(!s.dgn.first)s.dgn.first={};
+  for(const k of['dgn','daily','st','ach2','shop','evt','books','kb','tpos','vis'])if(!s[k]||typeof s[k]!=='object')s[k]=d[k];if(!s.dgn.first)s.dgn.first={};for(const k in d.vis)if(s.vis[k]===undefined)s.vis[k]=d.vis[k];
   if(!Array.isArray(s.hot)||s.hot.length!==9)s.hot=d.hot;if(!Array.isArray(s.chEq))s.chEq=[0,0,0,0,0];while(s.chEq.length<5)s.chEq.push(0);if(s.chEq.length>5)s.chEq.length=5;/* v6.0：チャームは5個まで */
   s.inv=s.inv.filter(it=>(it.k==='w'?WEAPONS[it.id]:EQUIPS[it.id]));
   s.inv.forEach(it=>{if(it.k==='w'&&!it.ev&&it.r!==8&&it.lv>=50)it.ev=1});
@@ -1772,8 +1780,8 @@ const TRACKS={
  boss:{bpm:176,lead:[60,63,67,72,70,67,63,67,58,62,65,70,68,65,62,65,56,60,63,68,67,63,60,63,55,59,62,67,66,62,59,62],bass:[36,36,48,36,36,48,36,48,34,34,46,34,34,46,34,46,32,32,44,32,32,44,32,44,31,31,43,31,31,43,31,43]},
  last:{bpm:186,lead:[57,60,64,69,68,64,60,64,56,59,64,68,67,64,59,64,53,57,60,65,64,60,57,60,52,56,59,64,63,59,56,59].map(n=>n+12),bass:[33,33,45,33,45,33,45,33,32,32,44,32,44,32,44,32,29,29,41,29,41,29,41,29,28,28,40,28,40,28,40,28]},
 };
-function playBGM(n){if(AU.cur===n)return;AU.cur=n;AU.step=0;if(AU.ctx)AU.next=AU.ctx.currentTime+.08}
-function battleBGM(){if(!G)return;if(G.boss&&!G.boss.dead){playBGM(G.boss.fin?(G.si>=5?'last2':'last'):'boss');return}if(G.mode==='dgn'){playBGM('dgn');return}if(G.mode==='vs'){playBGM('vs');return}if(G.mode==='event'){playBGM('event');return}playBGM('b'+((G.si*3+Math.floor((G.wave-1)/20))%10))}
+function playBGM(n){if(n==='home')n=['home','hm0','hm1','hm2'][(save.runs||0)%4];/* v6.7：ホームの曲は出撃するたびに4曲から順番 */if(AU.cur===n)return;AU.cur=n;AU.step=0;if(AU.ctx)AU.next=AU.ctx.currentTime+.08}
+function battleBGM(){if(!G)return;if(G.boss&&!G.boss.dead){playBGM(G.boss.fin?(G.si>=5?'last2':'last'):(G.boss.bkey%9===0?'boss':'bs'+(G.boss.bkey%8)));return}if(G.mode==='dgn'){const k=Math.floor(((G.dgnF||1)-1)/10)%6;playBGM(k?'dg'+(k-1):'dgn');return}if(G.mode==='vs'){playBGM('vs');return}if(G.mode==='event'){const k=(G.evDef?EVT.indexOf(G.evDef):0)%5;playBGM(k?'ev'+(k-1):'event');return}/* v6.7：ステージ・10ウェーブごとに曲が変わる（全30曲から） */if(!G.mode&&(G.si+Math.floor((G.wave-1)/10))%3){playBGM('st'+((G.si*7+Math.floor((G.wave-1)/10)*3)%20));return}playBGM('b'+((G.si*3+Math.floor((G.wave-1)/20))%10))}
 function sched(){
   const T=TRACKS[AU.cur]||songTrack(AU.cur);if(!T||!AU.ctx||save.vol.bgm<=0)return;const sp=60/T.bpm/2;
   if(AU.next<AU.ctx.currentTime)AU.next=AU.ctx.currentTime+.02;
@@ -1825,10 +1833,10 @@ function recalc(){
   G.S=S;G.power=G.w.dmg*S.atk*S.dmg;
 }
 // v5：10ウェーブごとに敵HP×1.3（段差）＋ステージ倍率。G.mk はダンジョン・対戦用の倍率
-const eScale=()=>{const w=G.wave;return(1+w*.16)*Math.pow(1.034,w)*Math.pow(1.5,Math.floor(w/10))/* v6.4：10ウェーブごとHP×1.5（前は1.3） */*HPM[G.si]*(G.gearK||1)*(G.mk||1)};
+const eScale=()=>{const w=effW();return(1+w*.16)*Math.pow(1.034,w)*Math.pow(1.5,Math.floor(w/10))/* v6.4：10ウェーブごとHP×1.5（前は1.3） */*HPM[G.si]*(G.gearK||1)*(G.mk||1)};
 // 持ちこんだ武器がステージの想定より強いほど敵HPを上げる（ステージ1はR、2はSR…が想定）
 function gearK(it){if(!it||it.r===8)return 1;const r=RK(it.r)+(it.ev?1:0),exp=G.si>=NST?7:Math.min(13,G.si<5?G.si+1:6+Math.floor((G.si-5)/14));return 1+.35*Math.max(0,r-exp)}
-const dScale=()=>{const w=G.wave;return(1+w*.06)*Math.pow(1.3,Math.floor(w/10))/* v6.4：10ウェーブごと攻撃×1.3（前は1.12） */*DMM[G.si]*(w>100?Math.pow(1.012,w-100):1)*(G.dk||1)};
+const dScale=()=>{const w=effW();return(1+w*.06)*Math.pow(1.3,Math.floor(w/10))/* v6.4：10ウェーブごと攻撃×1.3（前は1.12） */*DMM[G.si]*(w>100?Math.pow(1.012,w-100):1)*(G.dk||1)};
 function biome(){if(G.bioOv)return G.bioOv;if(G.si<NST)return BIOMES[G.si][Math.min(3,Math.floor((G.wave-1)/25))];return ALLB[Math.floor((G.wave-1)/10)%ALLB.length]}
 const isBossWave=()=>G.wave%10===0;
 const isFinWave=()=>G.goal?G.wave===G.goal:G.wave%100===0;
@@ -1850,7 +1858,7 @@ function nextWave(){
   G.banner={t:160,txt:'WAVE '+G.wave,sub};
   if(G.S&&G.S.wheal&&G.wave>1){G.p.hp=Math.min(G.S.maxhp,G.p.hp+G.S.maxhp*G.S.wheal);text(G.p.x,G.p.y-44,'凱旋！','#ffa0c0',true)}
   if(boss)spawnBoss();
-  else if(G.wave>5&&Math.random()<.1)startEvent();
+  else{battleBGM();if(G.wave>5&&Math.random()<.1)startEvent()}
   if(G.wave===61&&!G.hit&&G.si>=2&&!G.mode)achieve('nodmg');
   if(G.endless&&G.wave>=300)achieve('abyss');
   if(G.endless&&G.wave>=500)achieve('spw');
@@ -1870,7 +1878,7 @@ function spawnEnemy(m,x,y,elite,ev){
   const sc=eScale()*(ev?2.5:1);
   const e={m,beh:m.beh,x,y,hp:m.hp*sc*(elite?6:1),r:m.r*(elite?1.3:1),spd:m.spd*(1+Math.min(G.wave,100)*.004)*rnd(.9,1.1),dmg:m.dmg*dScale()*(elite?1.5:1),
     xp:m.xp*(elite?8:1)*(1+G.wave*.03),elite,ev,spr:monSpr(m,elite?m.sc+1:m.sc),col:m.col,flash:0,slow:0,poison:0,frz:0,ph:rnd(0,TAU),cd:ri(60,160),vx:0,vy:0,st:0,stT:0,under:false};
-  e.defm=defScale();e.born=G.time;if(!elite&&!G.boss&&!G.mode)rareRoll(e);e.max=e.hp;G.enemies.push(e);G.spawned++;return e;
+  e.defm=defScale();e.born=G.time;adaptE(e,elite?6:1,elite?1.5:1);if(!elite&&!G.boss&&!G.mode)rareRoll(e);e.max=e.hp;G.enemies.push(e);G.spawned++;return e;
 }
 function spawnBoss(){
   const fin=isFinWave(),b=fin?9:Math.floor(((G.wave-1)%100)/10),th=THM[G.si];
@@ -1881,7 +1889,7 @@ function spawnBoss(){
   const pos=G.mode==='dgn'?(a=>({x:clamp(G.p.x+Math.cos(a)*240,-ARENA,ARENA),y:clamp(G.p.y+Math.sin(a)*240,-ARENA,ARENA)}))(rnd(0,TAU)):spawnPos();/* v6.4：ダンジョンはボスがすぐ近くに出る */
   const e={m:null,beh:'boss',boss:true,fin,x:pos.x,y:pos.y,hp:260*eScale()*(1+b*.35)*(fin?12:1),r:c.width*(fin?.25:.33),spd:fin?1.15:.95,dmg:28*dScale(),xp:50*(1+G.wave*.05),
     spr:c,col:bossCol(th,b,loop),flash:0,slow:0,poison:0,frz:0,ph:0,cd:90,pats,pi:0,vx:0,vy:0,name:(G.si>=5&&G.si<NST?STADJ[(G.si-5)%STADJ.length]:loop&&G.si<NST?'真・':'')+BOSSN[th][b],bkey:th*10+b,st:0,stT:0,phase2:false};
-  e.defm=defScale();e.max=e.hp;
+  e.defm=defScale();adaptE(e,45*(1+b*.35)*(fin?6:1)*(G.mode==='dgn'&&G.dgnF%10===0?2:1),3,1);e.max=e.hp;
   /* v6.4：ボス・中ボスが出たら、ふつうの敵は一度全員倒れる（ボス戦中はボスが呼んだ敵だけ） */for(const en of G.enemies)if(!en.dead&&!en.boss&&!en.rival){en.dead=true;burst(en.x,en.y,en.col,4)}G.ev=null;
   G.enemies.push(e);G.boss=e;G.shake=20;sfx('boss');battleBGM();G.intro={t:G.mode==='dgn'?50:150,name:e.name,fin};
 }
@@ -1944,7 +1952,7 @@ function kill(e){
     G.fx.push({k:'nova',x:e.x,y:e.y,r:0,R:320,t:30,T:30,col:'#fff'});decal(e.x,e.y,120,'crater');
     if(e.fin&&!G.endless){G.finale={t:0,x:e.x,y:e.y,spr:e.spr};G.focus={x:e.x,y:e.y};G.ebul=[];for(const en of G.enemies)if(!en.dead){en.dead=true;burst(en.x,en.y,en.col,6)}}
     else{if(!save.noSlow&&G.mode!=='dgn'){G.slow=110;G.slowMax=110;G.slowAcc=0;G.focus={x:e.x,y:e.y}}G.flash=20;G.bossDone=true;/* v6.4：設定でスローモーションなし。ダンジョンはいつもなし */
-      if(!e.fin){G.mbk++;const n=1+G.mbk;G.pending+=n;note('中ボス撃破ボーナス：スキル×'+n)}}
+      if(!e.fin){G.mbk++;const n=1+G.mbk;G.pending+=n;note('中ボス撃破ボーナス：スキル×'+n);if(!G.mode)ckptSave()}}
     battleBGM();
   }
 }
@@ -2079,7 +2087,7 @@ function update(dying){
     if(G.clearT>0){if(--G.clearT===0){stageClear();return}}
     let dx=(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0)+JOY.x,dy=(keys.ArrowDown?1:0)-(keys.ArrowUp?1:0)+JOY.y;if(Math.hypot(dx,dy)<.15){dx=0;dy=0}
     P.moving=!!(dx||dy);if(P.moving){const l=Math.hypot(dx,dy);dx/=l;dy/=l;P.fx=dx;P.fy=dy;P.walk++}
-    const rv=riverAt(P.x,P.y);let sp=S.spd*(G.buf.spd>0?1.5:1);if(rv){const R2=RIVER[rv.k];sp*=R2.slow;if(R2.dmg&&++G.lavaT%20===0)damagePlayer(Math.max(2,S.maxhp*.012)*R2.dmg,true);if(G.t%5===0)G.parts.push({x:P.x+rnd(-10,10),y:P.y+18,vx:rnd(-1,1),vy:-1,t:16,col:R2.c2,s:3})}
+    const rv=riverAt(P.x,P.y);let sp=S.spd*(G.buf.spd>0?1.5:1);if(rv){const R2=RIVER[rv.k];sp*=R2.slow;if(R2.dmg&&++G.lavaT%20===0)damagePlayer(Math.max(1,S.maxhp*.006)*R2.dmg,true)/* v6.7：溶岩のダメージを半分に */;if(G.t%5===0)G.parts.push({x:P.x+rnd(-10,10),y:P.y+18,vx:rnd(-1,1),vy:-1,t:16,col:R2.c2,s:3})}
     const R=G.roll;if(R.cd>0)R.cd--;
     if(R.t>0){R.t--;P.x=clamp(P.x+R.dx*7.2,-ARENA,ARENA);P.y=clamp(P.y+R.dy*7.2,-ARENA,ARENA);if(G.t%2===0)G.parts.push({x:P.x,y:P.y+16,vx:-R.dx,vy:-R.dy,t:14,col:'#d8d0c0',s:4})}
     else{P.x=clamp(P.x+dx*sp,-ARENA,ARENA);P.y=clamp(P.y+dy*sp,-ARENA,ARENA)}
@@ -2135,7 +2143,7 @@ function update(dying){
 function pickup(d){const S=G.S,P=G.p;extPickup(d);
   const em=G.evm||{};
   if(d.k==='xp'){G.xp+=d.v*S.xp*(G.buf.xp>0?2:1)*(em.xp||1);sfx('xp');while(G.xp>=G.need){G.xp-=G.need;G.lvl++;G.need=Math.floor((G.need*1.17+7));G.pending++;extLevelUp();if(S.lvheal)P.hp=Math.min(S.maxhp,P.hp+S.maxhp*S.lvheal);if(G.base.lvlheal)P.hp=Math.min(S.maxhp,P.hp+S.maxhp*G.base.lvlheal)}}
-  else if(d.k==='coin'){const c=Math.ceil(d.v*S.coin*(em.coin||1)*(G.gold>0?3:1));G.coins+=c;if(G.vsCoin)G.vsCoin(d.v);sfx('coin')}
+  else if(d.k==='coin'){const c=Math.ceil(d.v*S.coin*(em.coin||1)*(G.gold>0?3:1)*coinStageM());G.coins+=c;if(G.vsCoin)G.vsCoin(d.v);sfx('coin')}
   else if(d.k==='mat'){const m=Math.ceil(d.v*(em.mat||1));G.mats+=m;text(d.x,d.y,'魔石+'+m,'#d080ff')}
   else if(d.k==='heart'){P.hp=Math.min(S.maxhp,P.hp+S.maxhp*.1*S.healm);text(d.x,d.y,'HP回復','#60ff90');sfx('potion')}
   else if(d.k==='cr')applyCrate(d.c,d.x,d.y);
@@ -2257,7 +2265,9 @@ function useSWW(id,lv){const i=+id.slice(1),it=swBestItem(i);if(!it)return;const
     try{fireMain()}finally{keys[' ']=k0;G.w=w0;G.power=p0;G.cd=cd0}swHit(id)};
   for(let k=0;k<8;k++)G.later.push({t:1+k*8,f:shot})}
 
-const defScale=()=>G&&G.wave>=10?Math.pow(1.5,Math.floor(G.wave/10)):1;
+const defScale=()=>G&&effW()>=10?Math.pow(1.5,Math.floor(effW()/10)):1;
+/* v6.7：ダンジョンは強さを決めるウェーブを低く（地下37階→ウェーブ19相当。前はウェーブ70相当） */
+const effW=()=>G.mode==='dgn'&&G.dgnF?Math.floor(G.dgnF*.5)+1:G.wave;
 
 /* ---- v6.4：ボスの行動パターン（追加16種） ---- */
 const BPATS=['radial','aimed','spiral','summon','charge','rain','laser','ring','cross','xcross','shotgun','wall','flower','meteor','snipe','blink','dcharge','spinlaser','mines','homing','curve','quakering','split','vortex'];
@@ -3103,6 +3113,39 @@ function drawRare(e,x,y,s){const t=G.t,R=s.width*.62;cx.save();
   else{cx.globalAlpha=.35+Math.sin(t*.15)*.15;cx.strokeStyle='#ffe040';cx.lineWidth=3;cx.beginPath();cx.arc(x,y,R,0,TAU);cx.stroke();if(t%8===0)G.parts.length<600&&G.parts.push({x:e.x+rnd(-R,R),y:e.y+rnd(-R,R),vx:0,vy:-.6,t:20,col:'#fff080',s:3})}
   cx.globalAlpha=1;cx.font='bold 13px DotGothic16,monospace';cx.textAlign='center';cx.fillStyle='#000';const L=e.rare===2?'激レア':'レア';cx.fillText(L,x+1,y-s.height/2-17);cx.fillStyle=e.rare===2?`hsl(${(t*4)%360},100%,65%)`:'#ffe040';cx.fillText(L,x,y-s.height/2-18);cx.restore()}
 
+/* ---- v6.7：プレイヤーの強さ（レベル・装備・スキルで決まる攻撃力とHP）に合わせて敵を弱める ----
+   敵の固さ（HP×防御）は「いまの攻撃力 × 必要な回数」まで、敵の攻撃は「最大HPの何%」までにおさえる。
+   必要な回数はウェーブが進むと少しずつ増える（10ウェーブごと×1.22）。強い人は今までどおり（上限より弱い敵はそのまま）。
+   イベントは、ステージに関係なく、いつもプレイヤーの強さに合わせる。 */
+const ADAPT_ON=()=>!G.mode||G.mode==='dgn'||G.mode==='event';
+function adaptHits(){const w=effW();return 2.5*Math.pow(1.2,w/10)}
+function adaptDmg(){const w=effW();return .02*Math.pow(1.18,w/10)}
+function adaptE(e,hm,dm,boss){if(!G.S||!ADAPT_ON())return;const pw=Math.max(1,G.power),hp=G.S.maxhp;
+  const capH=pw*adaptHits()*hm*(G.mode==='event'?(1+(G.evLv||0)/12):1),capD=hp*adaptDmg()*dm;
+  if(G.mode==='event'){e.hp=capH/(e.defm||1)*(e.ev?2.5:1);e.dmg=capD;return}
+  if(e.hp*(e.defm||1)>capH)e.hp=capH/(e.defm||1);if(e.dmg>capD)e.dmg=capD}
+
+/* ---- v6.7：中ボスを倒したところから再開（例：ウェーブ60の中ボスを倒し、64で倒れた → 61から） ---- */
+let CKPT=null;
+function ckptSave(){if(!G||G.mode)return;CKPT={si:G.si,wave:G.wave+1,lvl:G.lvl,need:G.need,xp:G.xp,sk:Object.assign({},G.sk),rrPer:G.rrPer,mbk:G.mbk,pending:G.pending};note('ここから再開できるようになった（ウェーブ'+(G.wave+1)+'）')}
+function ckptBtn(){const old=$('ckptB');if(old)old.remove();if(!CKPT||!G||CKPT.si!==G.si||G.mode)return;
+  const row=$('ovRs').querySelector('.row');row.insertAdjacentHTML('afterbegin',`<button class="btn r" id="ckptB" data-a="ckpt">ウェーブ${CKPT.wave}から再開（中ボスを倒したところ）</button>`)}
+function ckptGo(){const c=CKPT;if(!c)return;$('ovRs').classList.remove('on');startRun(c.si);
+  G.lvl=c.lvl;G.need=c.need;G.xp=c.xp;G.sk=Object.assign({},c.sk);if(c.rrPer!==undefined)G.rrPer=c.rrPer;G.mbk=c.mbk||0;G.pending=c.pending||0;recalc();G.p.hp=G.S.maxhp;
+  for(const e of G.enemies)e.dead=true;G.enemies=G.enemies.filter(e=>!e.dead);G.boss=null;G.ev=null;G.wave=c.wave-1;nextWave();CKPT=c;G.banner={t:160,txt:'WAVE '+G.wave+' から再開',sub:'中ボスを倒したところから'}}
+
+/* ---- v6.7：強すぎるときはウェーブをスキップできる（ふつうの敵を1発で倒せるくらい強いとき。ボスのウェーブは不可） ---- */
+function wskipRef(){const maxT=Math.min(19,Math.floor((G.wave-1)/(STAGE_DIV[G.si]||1)));let h=0;for(let v=0;v<5;v++){const m=MONS[maxT*5+v];if(m&&m.hp>h)h=m.hp}return h*eScale()*defScale()}
+function wskipOk(){return!!(G&&G.state==='play'&&!G.mode&&!G.noWave&&!G.boss&&!isBossWave()&&!G.clearT&&!G.finale&&G.power>=wskipRef())}
+/* v6.7：ステージをクリアするごとにコインが少しずつ増える（1ステージ +2%、100ステージで3倍） */
+const coinStageM=()=>1+.02*save.clear.filter(Boolean).length;
+setTimeout(()=>{const b=$('wskip');if(b)b.addEventListener('pointerdown',e=>{if($('touch').classList.contains('tpedit'))return;e.preventDefault();e.stopPropagation();waveSkip()})},0);
+let wskipT=0;
+function wskipUpd(){const b=$('wskip');if(!b)return;if(++wskipT%15&&b.dataset.on!==undefined)return;const on=!!(G&&cv.style.display==='block'&&wskipOk());if(b.dataset.on!==String(on)){b.dataset.on=String(on);b.style.display=on?'block':'none'}}
+function waveSkip(){if(!wskipOk())return;let n=0;for(const e of G.enemies)if(!e.dead&&!e.boss&&!e.rival){e.dead=true;n++;burst(e.x,e.y,e.col,3)}
+  const left=Math.max(0,G.quota-G.wk),c=Math.ceil(left*.25*(1+G.wave/12)*COM[G.si]*coinStageM());G.coins+=c;G.kills+=n;G.xp+=G.need*.5;
+  note('ウェーブ'+G.wave+'をスキップ！ コイン+'+fmt(c));sfx('evolve');G.ev=null;nextWave()}
+
 
 // ================= 描画 =================
 const tileCache=new Map();
@@ -3209,13 +3252,13 @@ function draw(){
     else if(f.k==='warn2'){cx.strokeStyle=f.col;cx.globalAlpha=.7;cx.lineWidth=3;cx.beginPath();cx.arc(f.x-cam.x,f.y-cam.y,f.R*(1-f.t/f.T*.5),0,TAU);cx.stroke();cx.globalAlpha=1}
     else if(f.k==='line'){cx.strokeStyle='rgba(255,40,40,.5)';cx.lineWidth=30*(f.t/f.T);cx.beginPath();cx.moveTo(f.x-cam.x,f.y-cam.y);cx.lineTo(f.x-cam.x+Math.cos(f.a)*600,f.y-cam.y+Math.sin(f.a)*600);cx.stroke()}
     else if(f.k==='blaser'){cx.strokeStyle='rgba(255,40,80,'+(.2+.3*(1-f.t/f.T))+')';cx.lineWidth=4+(1-f.t/f.T)*20;cx.beginPath();cx.moveTo(f.x-cam.x,f.y-cam.y);cx.lineTo(f.x-cam.x+Math.cos(f.a)*900,f.y-cam.y+Math.sin(f.a)*900);cx.stroke()}}
-  fxA(0);for(const d of G.drops){const x=d.x-cam.x,y=d.y-cam.y;if(x<-20||x>W+20||y<-20||y>H+20)continue;const bob=Math.sin(G.t*.1+d.x)*2;let s;cx.globalAlpha=d.k==='xp'?save.vis.orb:1;
+  fxA(0);for(const d of G.drops){const x=d.x-cam.x,y=d.y-cam.y;if(x<-20||x>W+20||y<-20||y>H+20)continue;const bob=Math.sin(G.t*.1+d.x)*2;let s;cx.globalAlpha=d.k==='xp'?save.vis.orb:d.k==='coin'||d.k==='mat'?(save.vis.coin||1):1;
     if(d.k==='xp')s=spr('gem',ORBC[d.ol||0],2+((d.ol||0)>=3?1:0));else if(d.k==='coin')s=spr('coin','#ffd040',2);else if(d.k==='mat')s=spr('crys','#c060ff',2);else if(d.k==='cr'){s=spr(d.c[4],d.c[2],4);cx.globalAlpha=.3+Math.sin(G.t*.2)*.15;cx.fillStyle=d.c[2];cx.beginPath();cx.arc(x,y,28,0,TAU);cx.fill();cx.globalAlpha=1}else s=spr('heart','#ff4060',2);
     cx.drawImage(s,Math.floor(x-s.width/2),Math.floor(y-s.height/2+bob))}
   for(const c of G.crates)drawCrate(c);
   for(const t of G.turrets){const s=spr('robot','#e09040',2);cx.drawImage(s,t.x-cam.x-s.width/2,t.y-cam.y-s.height/2)}
   const list=G.enemies.slice();list.push({player:1,y:P.y});if(G.pet&&!G.pet.dead)list.push({pet:1,y:G.pet.y});list.sort((a,b2)=>a.y-b2.y);
-  cx.globalAlpha=1;const vtop=save.vis.top;for(const o of list){if(o.player)drawPlayer();else if(o.pet)drawPet();else if(!vtop)drawEnemy(o)}
+  cx.globalAlpha=1;const vtop=save.vis.top;for(const o of list){if(o.player)drawPlayer();else if(o.pet)drawPet();else if(!vtop)drawEnemyZ(o)}
   fxA(1);const k=G.sk;
   if(k.orbit){const e=k.orbit>=6,n=e?8:1+k.orbit,R2=(e?135:85)*G.S.sarea,ic=e?spr('sword','#ffe080',3):spr('sword','#80e0ff',2);for(let i=0;i<n;i++){const a=G.orb+i*TAU/n;cx.save();cx.translate(P.x+Math.cos(a)*R2-cam.x,P.y+Math.sin(a)*R2-cam.y);cx.rotate(a*3);if(e){cx.globalAlpha=.4;cx.fillStyle='#fff6c0';cx.beginPath();cx.arc(0,0,22,0,TAU);cx.fill();cx.globalAlpha=1}cx.drawImage(ic,-ic.width/2,-ic.height/2);cx.restore()}}
   if(k.drone){const e=k.drone>=6,ic=e?spr('robot','#ffd060',3):spr('robot','#80a0ff',2);for(let i=0;i<(e?3:Math.min(3,k.drone));i++){const a=G.t*.03+i*TAU/3;cx.drawImage(ic,P.x+Math.cos(a)*55-cam.x-ic.width/2,P.y+Math.sin(a)*55-20-cam.y-ic.height/2)}}
@@ -3231,7 +3274,7 @@ function draw(){
   for(const f of G.fx){const en=EFX.has(f.k);if(en)fxA(0);drawFx(f);if(en)fxA(1)}
   if(G.beam){const b2=G.beam,x=P.x-cam.x,y=P.y-cam.y,ex=x+Math.cos(b2.a)*1100,ey=y+Math.sin(b2.a)*1100,w=26+b2.lv*.25;cx.globalAlpha=.4;cx.strokeStyle='#ff3010';cx.lineWidth=w*2.6+Math.sin(G.t*.5)*6;cx.beginPath();cx.moveTo(x,y);cx.lineTo(ex,ey);cx.stroke();cx.globalAlpha=1;cx.strokeStyle='#ffb040';cx.lineWidth=w*1.4;cx.stroke();cx.strokeStyle='#fff';cx.lineWidth=w*.5;cx.stroke()}
   for(const q of G.parts){cx.globalAlpha=Math.min(1,q.t/15);cx.fillStyle=q.col;cx.fillRect(q.x-cam.x,q.y-cam.y,q.s,q.s)}fxA(0);cx.globalAlpha=1;
-  if(vtop)for(const o of list)if(!o.player&&!o.pet)drawEnemy(o);
+  if(vtop)for(const o of list)if(!o.player&&!o.pet)drawEnemyZ(o);
   if(save.vis.ol)drawOutl();
   if(G.finale){const f=G.finale,x=f.x-cam.x,y=f.y-cam.y;cx.save();cx.translate(x,y);cx.globalAlpha=Math.min(.6,f.t/80);for(let i=0;i<12;i++){cx.rotate(TAU/12);cx.fillStyle=i%2?'#fff6c0':'#ffd040';cx.beginPath();cx.moveTo(0,0);cx.lineTo(900,-40-f.t*.2);cx.lineTo(900,40+f.t*.2);cx.fill()}cx.restore();cx.globalAlpha=1;
     if(f.t<200){const s=f.spr;cx.globalAlpha=1-f.t/200;cx.drawImage((f.t>>2)%2?flashOf(s):s,x-s.width/2+rnd(-4,4),y-s.height/2+rnd(-4,4));cx.globalAlpha=1}}
@@ -3403,6 +3446,7 @@ function onKey(e){
     else if(e.key===' '||e.key==='Enter')choose(G.sel);else if('12345'.includes(e.key)&&+e.key<=n)choose(+e.key-1);else if(e.key==='r'||e.key==='R')reroll();return}
   if((e.key==='Escape'||e.key==='p'||e.key==='P')&&(G.state==='play'||G.state==='pause')){if(G.state==='play')pause();else resume();return}
   if(G.state!=='play'||e.repeat)return;
+  if(e.key==='n'||e.key==='N')waveSkip();
   if(e.key==='Shift')startRoll();
   else if(e.key==='q'||e.key==='Q')usePotion();
   else if(save.swKeys[e.key])useSW(save.swKeys[e.key]);
@@ -3438,7 +3482,7 @@ function endRun(title,msg,bonus){
   $('rsK').innerHTML=[['到達ウェーブ',wave],['撃破数',G.kills],['レベル',G.lvl],['拾ったコイン',fmt(G.coins)],['ウェーブボーナス','+'+fmt(bonus)],['魔石','+'+G.mats],['冒険者レベル',save.alv+'（'+titleOf(save.alv)+'）'],['武器熟練',wmsg||'+'+G.wkills+'pt'],['プレイ時間',Math.floor(G.time/3600)+'分']].map(r=>`<div><span>${r[0]}</span><span>${r[1]}</span></div>`).join('');
   ['ovLv','ovPz'].forEach(i=>$(i).classList.remove('on'));$('ovRs').classList.add('on');
 }
-function die(){if(G.mode&&G.mode!=='coop'){v5Die();return}const b=Math.floor(G.wave*12*COM[G.si]);endRun('GAME OVER','力尽きた…ウェーブ数に応じたボーナスを獲得！',b);playBGM('home')}
+function die(){if(G.mode&&G.mode!=='coop'){v5Die();return}const b=Math.floor(G.wave*12*COM[G.si]);endRun('GAME OVER','力尽きた…ウェーブ数に応じたボーナスを獲得！',b);playBGM('home');ckptBtn()}
 function stageClear(){
   if(G.mode&&G.mode!=='coop'){v5Clear();return}
   const si=G.si;const firstClear=!save.clear[si];save.clear[si]=1;const all=!save.cleared&&save.clear.slice(0,5).every(Boolean);if(all)save.cleared=true;sfx('clear');
@@ -3523,6 +3567,8 @@ function fxA(on){const v=on?(save.vis&&save.vis.fx)||1:1;cx.globalAlpha=1;FXA=v;
 const isDmgTxt=t=>typeof t.s==='string'&&/^-?[0-9][0-9.,]*[A-Za-z]{0,2}!?$/.test(t.s)&&t.s[0]!=='-';
 function drawOutl(){cx.strokeStyle='#ff2040';cx.lineWidth=2;cx.globalAlpha=.8;cx.beginPath();for(const e of G.enemies){if(e.dead||e.under)continue;const x=e.x-cam.x,y=e.y-cam.y;if(x<-40||x>W+40||y<-40||y>H+40)continue;const r=e.r+4;cx.moveTo(x+r,y);cx.arc(x,y,r,0,TAU)}cx.stroke();cx.globalAlpha=1}
 const EFX=new Set(['warn','blaser','line','hole']);
+/* v6.7：敵の見た目の大きさ（当たり判定は変わらない） */
+function drawEnemyZ(e){const z=save.vis.esz||1;if(z===1)return drawEnemy(e);const x=e.x-cam.x,y=e.y-cam.y;cx.save();cx.translate(x,y);cx.scale(z,z);cx.translate(-x,-y);drawEnemy(e);cx.restore()}
 
 
 // ================= モバイル（タッチ）操作 =================
@@ -3544,7 +3590,7 @@ function updTouch(){
   if($('touch').classList.contains('tpedit'))return;/* v6.6：ボタンの位置を編集中 */
   const show=isMob()&&G&&G.state==='play'&&cv.style.display==='block';const t=$('touch');t.style.display=show?'block':'none';if(!show){if(JOY.on)joyReset();return}
   hotAuto();const key=save.hot.join(',');
-  if(key!==touchKey){touchKey=key;$('tsw').innerHTML=save.hot.map((id,i)=>{const w=id&&save.sw[id]?SWEP.find(x=>x.id===id):null;return`<button data-t="${w?'sw:'+id:'inv'}" class="hs"><b>${i+1}</b>${w?`<img src="${url(w.icon,w.col,2)}" alt="">`:''}<i></i></button>`}).join('')+'<button data-t="inv" class="hs inv">持ち物</button>'}
+  if(key!==touchKey){touchKey=key;$('tsw').innerHTML=save.hot.map((id,i)=>{const w=id&&save.sw[id]?SWEP.find(x=>x.id===id):null;return`<button data-t="${w?'sw:'+id:'inv'}" class="hs"><b>${i+1}</b>${w?`<img src="${url(w.icon,w.col,2)}" alt="">`:''}<i></i></button>`}).join('')}
   const pb=$('tpot');pb.querySelector('span').textContent='×'+save.potions;pb.querySelector('i').style.height=(G.potcd/POTION.cd*100)+'%';
   $('troll').querySelector('i').style.height=(G.roll.cd/G.S.rollcd*100)+'%';
   for(const b of $('tsw').children){if(!b.dataset.t.startsWith('sw:'))continue;const id=b.dataset.t.slice(3),w=SWEP.find(x=>x.id===id);b.querySelector('i').style.height=((G.swcd[id]||0)/w.cd*100)+'%'}
@@ -4365,7 +4411,7 @@ function hPlay(){
   <div class="sec"><h2>広告を見てコインGET</h2><div class="row"><p class="help" style="flex:1">15〜30秒の（架空の）広告を見ると、500コインもらえる。見られるのは5分に1回。</p><button class="btn g" data-a="ad" ${adLeft()>0?'disabled':''}>${adLeft()>0?'次の広告まで あと'+Math.ceil(adLeft()/60000)+'分':'広告を見る（+'+fmt(adReward())+'コイン）'}</button></div></div>
   <div class="sec"><h2>あなたのステータス</h2><div class="kv">${statList().map(r=>`<div><span>${r[0]}</span><span>${r[1]}</span></div>`).join('')}</div></div>
   <div class="sec"><h2>設定</h2>${volHTML()}<div class="row" style="margin-top:8px"><button class="btn" data-a="fs">全画面表示の切り替え</button><button class="btn${save.noSlow?' g':''}" data-a="noslow">ボス撃破のスローモーション：${save.noSlow?'なし':'あり'}</button><span class="help">スマホは横向きで。iPhoneのSafariは全画面に対応していません</span></div></div>${optHTML()}
-  <div class="sec"><h2>遊び方</h2><p class="help">矢印キーで移動。攻撃は自動（設定でスペース長押しに変更可）。Shiftで回避ロール（転がっている間は無敵）。Qで回復薬、1〜0キーで特殊武器、Eキーで持ち物（特殊武器の並べ替え）。経験値でレベルアップすると5択からスキルを選べる（1回の選択ごとにリロール3回）。メインスキルはLv5の次に選ぶと進化。一定数の敵を倒すと次のウェーブへ。10ウェーブごとに中ボス、100ウェーブ目にラスボス。スマホは左側ドラッグで移動、下のホットバーで特殊武器。Esc/Pで一時停止。</p></div>`;
+  <div class="sec"><h2>遊び方</h2><p class="help">矢印キーで移動。攻撃は自動（設定でスペース長押しに変更可）。Shiftで回避ロール（転がっている間は無敵）。十分強いときは N キー（スマホは右上のボタン）でウェーブをスキップ。中ボスを倒したあとに倒れたら、結果画面から中ボスの次のウェーブで再開できる。Qで回復薬、1〜0キーで特殊武器、Eキーで持ち物（特殊武器の並べ替え）。経験値でレベルアップすると5択からスキルを選べる（1回の選択ごとにリロール3回）。メインスキルはLv5の次に選ぶと進化。一定数の敵を倒すと次のウェーブへ。10ウェーブごとに中ボス、100ウェーブ目にラスボス。スマホは左側ドラッグで移動、下のホットバーで特殊武器。Esc/Pで一時停止。</p></div>`;
 }
 function hGacha0(){
   const tiers=GACHA.map((g,i)=>`<div class="gt"><img src="${url(gk==='w'?'sword':'armor',g.col,4)}" alt=""><h3>${g.name}</h3><div class="odds">${gbOdds(g.odds).map(o=>Math.round(o*1000)/1000).map((o,r)=>o?`<span class="t${r}">${RAR[r].n} ${o}%</span>`:'').filter(Boolean).join('<br>')}</div><button class="btn" data-a="gacha" data-v="${gk},${i},1" ${save.coins<g.cost?'disabled':''}>1回 ${fmt(g.cost)}</button><button class="btn g" data-a="gacha" data-v="${gk},${i},10" ${save.coins<g.cost*9?'disabled':''}>10連 ${fmt(g.cost*9)}</button></div>`).join('');
@@ -4592,6 +4638,7 @@ document.addEventListener('click',e=>{
     case'tab':tab=v;selU=null;sellMode=false;sellSel.clear();break;
     case'start':lastStage=+v;lastRun={mode:null};showTravel(+v);return;
     case'resume':resume();return;
+    case'ckpt':ckptGo();return;
     case'restart':{$('ovRs').classList.remove('on');if(G&&G.opt&&G.opt.net){tab='net';goHome();return}if(lastRun.mode){v5Restart();return}const s=G?G.si:lastStage;startRun(s);return}
     case'retreat':{if(G.mode&&G.mode!=='coop'){v5Die(true);return}const b=Math.floor(G.wave*12*COM[G.si]);endRun('撤退','ホームに戻ります',b);playBGM('home');return}
     case'gohome':goHome();return;
@@ -4664,12 +4711,12 @@ function loop(now){acc+=Math.min(100,now-last);last=now;
   while(acc>=1000/60){tick();acc-=1000/60}
   if(titleOn)drawTitle();
   else if(G&&cv.style.display==='block'){cx.imageSmoothingEnabled=false;draw()}
-  updTouch();
+  updTouch();wskipUpd();
   requestAnimationFrame(loop)}
 function updMode(){const b=$('tmode');if(b)b.textContent='操作モード：'+(isMob()?'モバイル（タッチ）':'PC（キーボード）')+'　［切替］';$('tpress').textContent=isMob()?'タップでスタート':'クリック または スペースキーでスタート'}
 function boot(d){if(d&&d.save)save=migrate(d.save);updMode();checkRot();requestAnimationFrame(loop)}
 hot?.ready?hot.ready(boot):boot(hot?.data);
-window.__T={get G(){return G},get save(){return save},loginGo,v5:{net:()=>NET,netGo:id=>netStartGame(id,netSi),netLoop,vsScores,miniTap,MG:()=>MG,openKey,makeCharm,dgnFloor,vsFinish,evtNow,miniStart,miniEnd,miniClose,openInv,closeInv,accSwitch,giveRew,ensureDaily,shopDay,progSi,v56:()=>({TRN,trTick,achVal,ACH2,ACH,GACHA,ENLV,CH_NORM,CH_RARE,CH_SP,CH_SP_N,WSPEX,ESPEX,WEX2,basicDone,treeOk,TREE,spCheck,evtLv,doGacha,migrate,defSave,makeSpexCharm,v5Bonus,showTut,EQUIPS,RAR,SUBS3,adLeft,showAd,closeAd,orbLv,ensureDaily,miniStart,MG:()=>MG,miniEnd,miniStep,chCoin,dbgGift,BPATS,bossPats,defScale,THMn:()=>THM.length,chLv,chLvM,chMergeCost,v5Bonus2:()=>v5Bonus(),SKORD,skOpenN,skOpen,gbOdds,GACHA2:()=>GACHA,CH_RARE2:()=>CH_RARE,TRN2:()=>TRN,migrate,rareP,rareRoll,tpApply,kbMap,SWEP2:()=>SWEP,SWPM,chUpCost,CH_TMAX,CH_SPT,rollCharmTier,useSW})},startRun,update,draw,choose,keys,hurt,goHome,leaveTitle,renderHome,tick,useSW,storyClose,closeAd,recalc,addItem,checkEvo,wDef,DATA:{MONS,MDESC,PETS,SUBS2,MAINS,SKILLS,WEAPONS}};
+window.__T={get G(){return G},get save(){return save},loginGo,v5:{net:()=>NET,netGo:id=>netStartGame(id,netSi),netLoop,vsScores,miniTap,MG:()=>MG,openKey,makeCharm,dgnFloor,vsFinish,evtNow,miniStart,miniEnd,miniClose,openInv,closeInv,accSwitch,giveRew,ensureDaily,shopDay,progSi,v56:()=>({TRN,trTick,achVal,ACH2,ACH,GACHA,ENLV,CH_NORM,CH_RARE,CH_SP,CH_SP_N,WSPEX,ESPEX,WEX2,basicDone,treeOk,TREE,spCheck,evtLv,doGacha,migrate,defSave,makeSpexCharm,v5Bonus,showTut,EQUIPS,RAR,SUBS3,adLeft,showAd,closeAd,orbLv,ensureDaily,miniStart,MG:()=>MG,miniEnd,miniStep,chCoin,dbgGift,BPATS,bossPats,defScale,THMn:()=>THM.length,chLv,chLvM,chMergeCost,v5Bonus2:()=>v5Bonus(),SKORD,skOpenN,skOpen,gbOdds,GACHA2:()=>GACHA,CH_RARE2:()=>CH_RARE,TRN2:()=>TRN,migrate,rareP,rareRoll,tpApply,kbMap,SWEP2:()=>SWEP,SWPM,chUpCost,CH_TMAX,CH_SPT,rollCharmTier,useSW,adaptHits,adaptDmg,effW,eScale,defScale,ckpt:()=>CKPT,waveSkip,wskipOk,wskipRef,wskipUpd,coinStageM,SONGS2:()=>SONGS,songTrack,battleBGM,AU2:()=>AU,die,nextWave,isBossWave})},startRun,update,draw,choose,keys,hurt,goHome,leaveTitle,renderHome,tick,useSW,storyClose,closeAd,recalc,addItem,checkEvo,wDef,DATA:{MONS,MDESC,PETS,SUBS2,MAINS,SKILLS,WEAPONS}};
 KV.boot();// claude.ai ならクラウド保存を読みこむ
 // 戦闘中も30秒ごとにデイリーの進み具合を保存（アプリを閉じても消えないように）
 setInterval(()=>{if(G&&G.state==='play'){dqLive();persist()}},30000);
@@ -4690,26 +4737,28 @@ function kbCatch(e){if(!kbWait)return false;e.preventDefault();e.stopPropagation
 const kbKey=a=>{const x=KB_ACT.find(q=>q[0]===a);return(save.kb||{})[a]||x[2]};
 function optHTML(){const v=save.vis,o=(k,x,l)=>`<button class="btn${v[k]===x?' g':''}" data-a="vis" data-v="${k}:${x}" style="min-height:30px">${l}</button>`;
   return`<div class="sec"><h2>操作キー（PC）</h2><p class="help">ボタンを押してから、使いたいキーを押すと変わる（Escでやめる）。数字キー1〜0は特殊武器用（ショップで設定）。</p><div class="row" style="flex-wrap:wrap">${KB_ACT.map(([a,l])=>`<button class="btn${kbWait===a?' r':''}" data-a="kbset" data-v="${a}" style="min-height:32px">${l}：<b>${kbWait===a?'キーを押して…':kbName(kbKey(a))}</b></button>`).join('')}<button class="btn" data-a="kbreset">元に戻す</button></div></div>
-  <div class="sec"><h2>操作ボタンの位置（スマホ）</h2><p class="help">「位置を変える」を押すと、回避・回復薬・一時停止・全画面・ホットバーのボタンを指で動かせる。</p><div class="row"><button class="btn g" data-a="tpedit">位置を変える</button><button class="btn" data-a="tpreset">元に戻す</button></div></div>
+  <div class="sec"><h2>操作ボタンの位置（スマホ）</h2><p class="help">「位置を変える」を押すと、回避・回復薬・一時停止・全画面・ホットバー・持ち物・ウェーブのスキップのボタンを、ぜんぶ指で動かせる。</p><div class="row"><button class="btn g" data-a="tpedit">位置を変える</button><button class="btn" data-a="tpreset">元に戻す</button></div></div>
   <div class="sec"><h2>見やすさ（敵が見えにくいとき）</h2>
   <div class="row" style="flex-wrap:wrap">スキル・攻撃の見た目の濃さ：${o('fx',1,'ふつう')}${o('fx',.6,'うすめ')}${o('fx',.35,'かなりうすい')}${o('fx',.15,'ほぼ見えない')}</div>
   <div class="row" style="flex-wrap:wrap">経験値オーブの濃さ：${o('orb',1,'ふつう')}${o('orb',.5,'うすめ')}${o('orb',.25,'かなりうすい')}</div>
+  <div class="row" style="flex-wrap:wrap">コイン・魔石の濃さ：${o('coin',1,'ふつう')}${o('coin',.5,'うすめ')}${o('coin',.25,'かなりうすい')}</div>
+  <div class="row" style="flex-wrap:wrap">敵の見た目の大きさ：${o('esz',.7,'小さく')}${o('esz',.85,'少し小さく')}${o('esz',1,'ふつう')}${o('esz',1.2,'少し大きく')}${o('esz',1.4,'大きく')}（当たり判定は同じ）</div>
   <div class="row" style="flex-wrap:wrap">ダメージの数字：${o('dmg',0,'全部出す')}${o('dmg',1,'会心だけ')}${o('dmg',2,'出さない')}</div>
   <div class="row" style="flex-wrap:wrap">敵の表示：${o('top',0,'ふつう')}${o('top',1,'攻撃より前に出す')}　敵の輪郭：${o('ol',0,'なし')}${o('ol',1,'赤い輪で目立たせる')}</div></div>`}
 /* ボタンの位置の編集 */
-const TP_IDS=[['troll','回避'],['tpot','回復薬'],['tpz','一時停止'],['tfs','全画面'],['tsw','ホットバー']];
+const TP_IDS=[['troll','回避'],['tpot','回復薬'],['tpz','一時停止'],['tfs','全画面'],['tsw','ホットバー'],['tinv','持ち物'],['wskip','スキップ']];
 function tpApply(){const t=$('touch');if(!t)return;for(const[id]of TP_IDS){const el=$(id);if(!el)continue;const p=(save.tpos||{})[id];
-  if(p){if(el.parentNode!==t)t.appendChild(el);Object.assign(el.style,{position:'absolute',left:p.x+'px',top:p.y+'px',right:'auto',bottom:'auto',transform:'none',margin:'0'})}
-  else{el.removeAttribute('style');if((id==='troll'||id==='tpot')&&el.parentNode!==$('tbtns')){if(id==='tpot')$('tbtns').prepend(el);else $('tbtns').appendChild(el)}}}}
+  if(p){if(el.parentNode!==t&&id!=='wskip')t.appendChild(el);Object.assign(el.style,{position:'absolute',left:p.x+'px',top:p.y+'px',right:'auto',bottom:'auto',transform:'none',margin:'0'})}
+  else{for(const k of['position','left','top','right','bottom','transform','margin'])el.style[k]='';if((id==='troll'||id==='tpot')&&el.parentNode!==$('tbtns')){if(id==='tpot')$('tbtns').prepend(el);else $('tbtns').appendChild(el)}}}}
 function tpOpen(){let ov=$('ovTp');if(!ov){ov=document.createElement('div');ov.id='ovTp';$('wrap').appendChild(ov)}
   const prev=save.mode;ov.innerHTML='<div class="tpbg"><p>ボタンを指（マウス）でドラッグして動かす。終わったら「決定」</p><button class="btn g" id="tpOk">決定</button><button class="btn" id="tpRs">元に戻す</button></div>';ov.style.display='block';
-  const t=$('touch');t.style.display='block';t.classList.add('tpedit');if(!$('tsw').children.length)$('tsw').innerHTML=Array.from({length:9},(_,i)=>`<button class="hs"><b>${i+1}</b></button>`).join('')+'<button class="hs inv">持ち物</button>';
+  const t=$('touch');t.style.display='block';t.classList.add('tpedit');$('wskip').style.display='block';if(!$('tsw').children.length)$('tsw').innerHTML=Array.from({length:9},(_,i)=>`<button class="hs"><b>${i+1}</b></button>`).join('');
   const W0=$('wrap').getBoundingClientRect();let drag=null;
-  const down=e=>{const el=e.target.closest('#troll,#tpot,#tpz,#tfs,#tsw');if(!el||!t.classList.contains('tpedit'))return;e.preventDefault();e.stopPropagation();const r=el.getBoundingClientRect(),s=$('wrap').getBoundingClientRect().width/960;drag={el,id:el.id,dx:(e.clientX-r.left)/s,dy:(e.clientY-r.top)/s,s}};
+  const down=e=>{const el=e.target.closest('#troll,#tpot,#tpz,#tfs,#tsw,#tinv,#wskip');if(!el||!t.classList.contains('tpedit'))return;e.preventDefault();e.stopPropagation();const r=el.getBoundingClientRect(),s=$('wrap').getBoundingClientRect().width/960;drag={el,id:el.id,dx:(e.clientX-r.left)/s,dy:(e.clientY-r.top)/s,s}};
   const move=e=>{if(!drag)return;e.preventDefault();const p=toWrap(e),el=drag.el;const x=clamp(Math.round(p.x-drag.dx),0,960-el.offsetWidth),y=clamp(Math.round(p.y-drag.dy),0,640-el.offsetHeight);save.tpos=save.tpos||{};save.tpos[drag.id]={x,y};tpApply()};
   const up=()=>{drag=null};
   t.addEventListener('pointerdown',down,true);addEventListener('pointermove',move);addEventListener('pointerup',up);
-  const end=()=>{t.removeEventListener('pointerdown',down,true);removeEventListener('pointermove',move);removeEventListener('pointerup',up);t.classList.remove('tpedit');ov.style.display='none';if(!G||G.state!=='play')t.style.display='none';touchKey='';persist();toast('ボタンの位置を保存しました')};
+  const end=()=>{t.removeEventListener('pointerdown',down,true);removeEventListener('pointermove',move);removeEventListener('pointerup',up);t.classList.remove('tpedit');ov.style.display='none';$('wskip').style.display='none';delete $('wskip').dataset.on;if(!G||G.state!=='play')t.style.display='none';touchKey='';persist();toast('ボタンの位置を保存しました')};
   $('tpOk').onclick=end;$('tpRs').onclick=()=>{save.tpos={};tpApply()};
   /* 位置を決めやすいよう、いまの場所を一度すべて記録 */
   tpApply()}
