@@ -250,7 +250,7 @@ input[type=range]{width:260px;accent-color:#ffc93c}
 <script>
 {
 /* v6.6：ゲームの版。更新するたびに上げる（画面に表示し、公開ページでは新しい版があれば自動で読み込み直す） */
-const GAME_VER='6.8.1';
+const GAME_VER='6.8.2';
 // ============================================================
 // 保存のしくみ（v5.2）
 //  ・ブラウザの保存（localStorage）が使えるときはそこへ保存する。
@@ -4149,7 +4149,7 @@ function netLocalApi(){
    ・ロビー lobby/<自分の番号>、部屋 rooms/<部屋ID>/<自分の番号> に {p:自分の状態, t:サーバーの時刻} を書く。
    ・読むのは EventSource（ずっとつながったまま、変わった所だけ届く）。
    ・8秒以上更新のない人は「いない」とみなす。60秒以上前の古い書きこみは見つけた人が消す。 */
-const NET_DBS=()=>FB_CFG.dbUrl?[FB_CFG.dbUrl]:['https://rpg-survivor-default-rtdb.asia-southeast1.firebasedatabase.app','https://rpg-survivor-default-rtdb.firebaseio.com','https://rpg-survivor-default-rtdb.europe-west1.firebasedatabase.app','https://rpg-survivor-default-rtdb.us-central1.firebasedatabase.app'];
+const NET_DBS=()=>FB_CFG.dbUrl==='off'?[]:FB_CFG.dbUrl?[FB_CFG.dbUrl]:['https://rpg-survivor-default-rtdb.asia-southeast1.firebasedatabase.app','https://rpg-survivor-default-rtdb.firebaseio.com','https://rpg-survivor-default-rtdb.europe-west1.firebasedatabase.app','https://rpg-survivor-default-rtdb.us-central1.firebasedatabase.app'];
 async function netFbProbe(){if(typeof EventSource==='undefined'||typeof fetch==='undefined')return null;
   const one=u=>new Promise(res=>{const ac=typeof AbortController!=='undefined'?new AbortController():null,tm=setTimeout(()=>{if(ac)ac.abort();res({u,st:0})},4000);
     fetch(u+'/lobby.json?shallow=true',{signal:ac&&ac.signal}).then(r=>{clearTimeout(tm);res({u,st:r.status})},()=>{clearTimeout(tm);res({u,st:0})})});
@@ -4160,7 +4160,10 @@ function netFbApi(base){
   const mk=(path,gap)=>{
     const url=base+'/'+path,others=new Map();let fns=[],efns=[],me={peer:id,isMe:true,sameTab:true,kind:'viewer',guest:false,by:null,presence:{},updatedAt:Date.now()},snap=Object.freeze([me]),pend=null,live=true,lastSend=0,sendT0=0,es=null,tree={};
     const fire=()=>{snap=Object.freeze([me,...others.values()]);for(const f of fns)f({peers:snap})};
-    const send=()=>{if(!live)return;lastSend=Date.now();sendT0=Date.now();fetch(url+'/'+id+'.json',{method:'PUT',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({p:me.presence,t:{'.sv':'timestamp'}})}).catch(()=>{})};
+    /* 送信は同時に1つだけ。送っている間に変わったら、終わってすぐ最新の状態を送る（回線が遅くても遅れがたまらない） */
+    let busy=false,dirty=false;
+    const send=()=>{if(!live)return;if(busy){dirty=true;return}busy=true;dirty=false;lastSend=Date.now();sendT0=Date.now();
+      fetch(url+'/'+id+'.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({p:me.presence,t:{'.sv':'timestamp'}})}).catch(()=>{}).then(()=>{busy=false;if(dirty&&live)plan()})};
     const plan=()=>{if(pend||!live)return;const w=Math.max(0,gap-(Date.now()-lastSend));pend=setTimeout(()=>{pend=null;send()},w)};
     const now=()=>Date.now()+off;
     const take=(k,v)=>{if(k===id){if(v&&typeof v.t==='number'&&sendT0&&!offOk){off=v.t-(sendT0+Date.now())/2;offOk=true}return}
