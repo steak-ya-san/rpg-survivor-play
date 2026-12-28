@@ -212,6 +212,8 @@ input[type=range]{width:260px;accent-color:#ffc93c}
 @keyframes gdb{from{transform:translateY(0)}to{transform:translateY(10px)}}
 #gdBox{position:fixed;width:360px;max-width:calc(100vw - 16px);background:#fffbe8;color:#222;border:4px solid #2b1d3f;border-radius:12px;padding:12px;box-shadow:4px 4px 0 #2b1d3f;font-size:15px}
 #gdBox p{margin:6px 0}
+.gdbar{height:6px;background:#e8dcc0;border-radius:3px;overflow:hidden;margin-top:6px}.gdbar i{display:block;height:100%;width:0;background:#3a9a50;animation:gdfill linear forwards}
+@keyframes gdfill{to{width:100%}}
 #gdTip{position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:55;display:none;background:rgba(20,10,40,.92);color:#fff;border:3px solid #ffe040;border-radius:10px;padding:8px 12px;max-width:min(520px,92vw);font-size:14px;cursor:pointer}
 .tabhelp{background:linear-gradient(90deg,#e8fff0,#fffbe0)!important;border:3px solid #3a9a50!important}
 #tlogo{position:absolute;left:0;right:0;top:120px;text-align:center;pointer-events:none}
@@ -248,7 +250,7 @@ input[type=range]{width:260px;accent-color:#ffc93c}
 <script>
 {
 /* v6.6：ゲームの版。更新するたびに上げる（画面に表示し、公開ページでは新しい版があれば自動で読み込み直す） */
-const GAME_VER='6.8';
+const GAME_VER='6.8.1';
 // ============================================================
 // 保存のしくみ（v5.2）
 //  ・ブラウザの保存（localStorage）が使えるときはそこへ保存する。
@@ -921,7 +923,7 @@ const PLAYREW=[
  {m:120,w:51},{m:180,coin:300000,mat:200},{m:240,w:52},{m:300,coin:1000000,mat:500},{m:420,ch:'GR'},{m:600,coin:5000000,mat:2000,w:65},
 ];
 const ACH=[
- {id:'k20k',n:'修羅',hint:'ひとつの戦いで、六万の魂を狩れ',d:'1回の出撃で60000体撃破',w:60},
+ {id:'k20k',n:'修羅',hint:'修羅の道を選び、一度も倒れず、第十の世界の王を討て',d:'難易度ハードコアで、ステージ10以上を倒れずにクリア（途中から再開した時は対象外）',w:60},
  {id:'nodmg',n:'無傷の英雄',hint:'第三の世界より先で、六十の波を傷ひとつなく越えよ',d:'ステージ3以降でWAVE 60まで一度もダメージを受けない',w:61},
  {id:'wood',n:'原点にして頂点',hint:'進化させぬ始まりの剣で、第十の世界の王を討て',d:'進化していない「木の剣」でステージ10以上をクリア',w:62},
  {id:'abyss',n:'深淵の踏破者',hint:'終わりなき深淵の、三百層へ',d:'無限モードでWAVE 300に到達',w:63},
@@ -1957,7 +1959,6 @@ function kill(e){
   if(Math.random()<(e.elite||mim?1:.26*S.luck))for(let i=0;i<(mim?12:e.elite?5:1);i++)G.drops.push({x:e.x+rnd(-15,15),y:e.y+rnd(-15,15),k:'coin',v:cvv});
   if(Math.random()<(e.elite?.6:.03)*S.luck*S.matm)G.drops.push({x:e.x,y:e.y+8,k:'mat',v:e.elite?2:1});
   if(Math.random()<.02*S.luck)G.drops.push({x:e.x,y:e.y,k:'heart',v:1});
-  if(G.kills>=60000)achieve('k20k');
   v5Kill(e);
   if(e.ev&&G.ev){G.ev.alive--;if(G.ev.alive<=0&&G.ev.left<=0)endEvent()}
   if(e.m){const c=(save.dex[e.m.id]||0)+1;save.dex[e.m.id]=c;if(c===DEXN){note('図鑑登録：'+e.m.name);dexCheck()}addAxp((e.elite?5:1)*Math.pow(1+G.si,1.3)*(1+G.wave/50))}
@@ -3149,7 +3150,7 @@ let CKPT=null;
 function ckptSave(){if(!G||G.mode)return;CKPT={si:G.si,wave:G.wave+1,lvl:G.lvl,need:G.need,xp:G.xp,sk:Object.assign({},G.sk),rrPer:G.rrPer,mbk:G.mbk,pending:G.pending,diff:save.diff,wsk:G.wsk||0};save.ckpt=CKPT;persist();note('ここから再開できるようになった（ウェーブ'+(G.wave+1)+'）')}
 function ckptBtn(){const old=$('ckptB');if(old)old.remove();ckptLoad();if(!CKPT||!G||CKPT.si!==G.si||G.mode)return;
   const row=$('ovRs').querySelector('.row');row.insertAdjacentHTML('afterbegin',`<button class="btn r" id="ckptB" data-a="ckpt">ウェーブ${CKPT.wave}から再開（中ボスを倒したところ）</button>`)}
-function ckptGo(){const c=CKPT;if(!c)return;if(c.diff!==undefined)save.diff=c.diff;$('ovRs').classList.remove('on');startRun(c.si);
+function ckptGo(){const c=CKPT;if(!c)return;if(c.diff!==undefined)save.diff=c.diff;$('ovRs').classList.remove('on');startRun(c.si);G.ckRes=1;
   G.lvl=c.lvl;G.need=c.need;G.xp=c.xp;G.sk=Object.assign({},c.sk);if(c.rrPer!==undefined)G.rrPer=c.rrPer;G.mbk=c.mbk||0;G.pending=c.pending||0;G.wsk=c.wsk||0;recalc();G.p.hp=G.S.maxhp;
   for(const e of G.enemies)e.dead=true;G.enemies=G.enemies.filter(e=>!e.dead);G.boss=null;G.ev=null;G.wave=c.wave-1;nextWave();CKPT=c;G.banner={t:160,txt:'WAVE '+G.wave+' から再開',sub:'中ボスを倒したところから'}}
 
@@ -3510,6 +3511,7 @@ function stageClear(){
   if(G.mode&&G.mode!=='coop'){v5Clear();return}
   const si=G.si;if(CKPT&&CKPT.si===si){CKPT=null;save.ckpt=null}const firstClear=!save.clear[si];save.clear[si]=1;const all=!save.cleared&&save.clear.slice(0,5).every(Boolean);if(all)save.cleared=true;sfx('clear');
   if(G.w.it&&G.w.it.id===0&&!G.w.it.ev&&si>=9)achieve('wood');
+  if(si>=9&&save.diff===3&&!G.ckRes)achieve('k20k');
   endRun(all?'★ GAME CLEAR ★':'STAGE CLEAR!',all?'5つの世界を制覇した！無限モードとチート武器が解放された！（裏世界はまだ続く…）':si===NST-1?'百の世界をすべて制覇した！あなたこそ THE RPG SURVIVOR！':si<NST-1?'新ステージ「'+STAGEN[si+1]+'」が解放された！'+(si===0?' ペットショップも解放！':''):'おめでとう！',5000*(si+1)*COM[si]);playBGM('home');
   const sc=storyChOf(si);if(firstClear&&sc){save.story=Math.max(save.story,sc);persist();setTimeout(()=>showStory(sc),400)}
 }
@@ -4773,18 +4775,22 @@ function skPrevStart(id){cancelAnimationFrame(skPrevT);{const d=document.querySe
 const gdSeen=k=>!!(save.gd&&(save.gd[k]||save.gd.off));
 function gdMark(k){save.gd=save.gd||{};save.gd[k]=1;persist()}
 const gdImg=(n,c)=>RAW[n]?`<img src="${url(n,c||'#ffd040',4)}" alt="" style="image-rendering:pixelated;height:48px">`:'';
-let GDS=null,gdI=0,gdEnd=null;
+let GDS=null,gdI=0,gdEnd=null,gdAuto=true,gdTm=0;
+/* 自動で次へ進む時間：文の長さに合わせて 4〜10秒 */
+const gdWait=st=>Math.min(10000,Math.max(4000,2500+String(st.d).replace(/<[^>]*>/g,'').length*70));
 function gdEl(){let o=$('gdOv');if(!o){document.body.insertAdjacentHTML('beforeend','<div id="gdOv"><div id="gdHole"></div><div id="gdArr">⬇</div><div id="gdBox"></div></div>');o=$('gdOv')}return o}
 function gdRun(steps,end){GDS=steps;gdI=0;gdEnd=end||null;gdShow()}
 function gdRect(st){if(st.rect)return st.rect();if(!st.sel)return null;const el=document.querySelector(st.sel);if(!el||!el.offsetParent)return null;el.scrollIntoView({block:'center'});return el.getBoundingClientRect()}
-function gdShow(){const o=gdEl();if(!GDS||gdI>=GDS.length){o.style.display='none';const f=gdEnd;GDS=null;gdEnd=null;if(f)f();return}
+function gdShow(){const o=gdEl();clearTimeout(gdTm);if(!GDS||gdI>=GDS.length){o.style.display='none';const f=gdEnd;GDS=null;gdEnd=null;if(f)f();return}
   const st=GDS[gdI];if(st.pre)st.pre();o.style.display='block';const r=gdRect(st),hole=$('gdHole'),arr=$('gdArr'),box=$('gdBox');
   box.innerHTML=`<div class="row" style="gap:8px;align-items:center">${st.img?gdImg(st.img[0],st.img[1]):''}<h3 style="margin:0">${st.t}</h3></div><p>${st.d}</p>${st.imgs?`<div class="row" style="flex-wrap:wrap;gap:6px">${st.imgs.map(q=>`<div style="text-align:center;font-size:11px">${gdImg(q[0],q[1])}<br>${q[2]}</div>`).join('')}</div>`:''}
-   <div class="row" style="justify-content:space-between;margin-top:8px"><span class="help">${gdI+1} / ${GDS.length}</span><span><button class="btn" data-a="gdskip">とじる</button> <button class="btn g" data-a="gdnext">${gdI+1<GDS.length?'つぎへ →':'わかった！'}</button></span></div>`;
+   ${gdAuto?`<div class="gdbar"><i style="animation-duration:${gdWait(st)}ms"></i></div>`:''}<div class="row" style="justify-content:space-between;margin-top:8px"><span class="help">${gdI+1} / ${GDS.length}</span><span><button class="btn" data-a="gdauto">${gdAuto?'⏸ 止める':'▶ 自動で進む'}</button> <button class="btn" data-a="gdskip">とじる</button> <button class="btn g" data-a="gdnext">${gdI+1<GDS.length?'つぎへ →':'わかった！'}</button></span></div>`;
   if(r){const pad=8;Object.assign(hole.style,{display:'block',left:(r.left-pad)+'px',top:(r.top-pad)+'px',width:(r.width+pad*2)+'px',height:(r.height+pad*2)+'px'});
     const below=r.top<innerHeight*.5;arr.style.display='block';arr.textContent=below?'⬆':'⬇';arr.style.left=(r.left+r.width/2-24)+'px';arr.style.top=(below?r.bottom+10:r.top-64)+'px';
     box.style.left=Math.max(8,Math.min(innerWidth-380,r.left+r.width/2-180))+'px';box.style.top=(below?Math.min(innerHeight-230,r.bottom+70):Math.max(8,r.top-300))+'px'}
-  else{hole.style.display='none';arr.style.display='none';box.style.left=Math.max(8,innerWidth/2-180)+'px';box.style.top=Math.max(8,innerHeight/2-140)+'px'}}
+  else{hole.style.display='none';arr.style.display='none';box.style.left=Math.max(8,innerWidth/2-180)+'px';box.style.top=Math.max(8,innerHeight/2-140)+'px'}
+  if(gdAuto)gdTm=setTimeout(()=>{if(GDS)gdNext()},gdWait(st))}
+function gdToggle(){gdAuto=!gdAuto;gdShow()}
 function gdNext(){gdI++;gdShow()}
 function gdSkip(){gdI=GDS?GDS.length:0;gdShow()}
 const HOME_TOUR=()=>[
@@ -5163,7 +5169,7 @@ document.addEventListener('click',e=>{
     case'tmode2':save.mode=isMob()?'pc':'mobile';persist();updMode();checkRot();break;
     case'gdhome':gdRun(HOME_TOUR());return;
     case'gdreset':save.gd={home:1};persist();toast('「はじめての説明」をもう一度出すようにしました');break;
-    case'gdnext':gdNext();return;case'gdskip':gdSkip();return;
+    case'gdnext':gdNext();return;case'gdauto':gdToggle();return;case'gdskip':gdSkip();return;
     case'tabhx':gdMark('tab_'+v);tabHOpen[v]=0;break;case'tabho':tabHOpen[v]=1;break;
     case'dexpg':dexPg=+v;break;
     case'pgacha':doPGacha(+v);return;
@@ -5215,7 +5221,7 @@ function loop(now){acc+=Math.min(100,now-last);last=now;
 function updMode(){const b=$('tmode');if(b)b.textContent='操作モード：'+(isMob()?'モバイル（タッチ）':'PC（キーボード）')+'　［切替］';$('tpress').textContent=isMob()?'タップでスタート':'クリック または スペースキーでスタート'}
 function boot(d){if(d&&d.save)save=migrate(d.save);updMode();checkRot();requestAnimationFrame(loop)}
 hot?.ready?hot.ready(boot):boot(hot?.data);
-window.__T={navTo,get G(){return G},get save(){return save},loginGo,v5:{net:()=>NET,netGo:id=>netStartGame(id,netSi),netLoop,vsScores,miniTap,MG:()=>MG,openKey,makeCharm,dgnFloor,vsFinish,evtNow,miniStart,miniEnd,miniClose,openInv,closeInv,accSwitch,giveRew,ensureDaily,shopDay,progSi,v56:()=>({TRN,trTick,achVal,ACH2,ACH,GACHA,ENLV,CH_NORM,CH_RARE,CH_SP,CH_SP_N,WSPEX,ESPEX,WEX2,basicDone,treeOk,TREE,spCheck,evtLv,doGacha,migrate,defSave,makeSpexCharm,v5Bonus,showTut,EQUIPS,RAR,SUBS3,adLeft,showAd,closeAd,orbLv,ensureDaily,miniStart,MG:()=>MG,miniEnd,miniStep,chCoin,dbgGift,BPATS,bossPats,defScale,THMn:()=>THM.length,chLv,chLvM,chMergeCost,v5Bonus2:()=>v5Bonus(),SKORD,skOpenN,skOpen,gbOdds,GACHA2:()=>GACHA,CH_RARE2:()=>CH_RARE,TRN2:()=>TRN,migrate,rareP,rareRoll,tpApply,kbMap,SWEP2:()=>SWEP,SWPM,chUpCost,CH_TMAX,CH_SPT,rollCharmTier,useSW,adaptHits,adaptDmg,effW,eScale,defScale,ckpt:()=>CKPT,waveSkip,wskipOk,wskipRef,wskipUpd,coinStageM,SONGS2:()=>SONGS,songTrack,battleBGM,AU2:()=>AU,die,nextWave,isBossWave,tenB,tenCalc,DIFF,DIFFS,pStr,skF,BPATS3,bossPat3,debOn,evoReq,evoOk,recScore,wskChoice,wskUp,XW0,XE0,xsetCounts,rkUp,rkM,rkCost,gLv,gOdds,doPGacha,snackBuy,snackFeed,PETS2:()=>PETS,MONS0,MONS2:()=>MONS,pickVar,myLv,stReqLv,dgReqLv,gdRun,HOME_TOUR,BATTLE_TOUR,gdBattle,bookToMat,ckptLoad,openLevel,choose,rollChoices,TREE2:()=>TREE,SKILLS2:()=>SKILLS,SK2:()=>SK,v68Dmg,xMake,hOpt})},startRun,update,draw,choose,keys,hurt,goHome,leaveTitle,renderHome,tick,useSW,storyClose,closeAd,recalc,addItem,checkEvo,wDef,DATA:{MONS,MDESC,PETS,SUBS2,MAINS,SKILLS,WEAPONS}};
+window.__T={navTo,get G(){return G},get save(){return save},loginGo,v5:{net:()=>NET,netGo:id=>netStartGame(id,netSi),netLoop,vsScores,miniTap,MG:()=>MG,openKey,makeCharm,dgnFloor,vsFinish,evtNow,miniStart,miniEnd,miniClose,openInv,closeInv,accSwitch,giveRew,ensureDaily,shopDay,progSi,v56:()=>({TRN,trTick,achVal,ACH2,ACH,GACHA,ENLV,CH_NORM,CH_RARE,CH_SP,CH_SP_N,WSPEX,ESPEX,WEX2,basicDone,treeOk,TREE,spCheck,evtLv,doGacha,migrate,defSave,makeSpexCharm,v5Bonus,showTut,EQUIPS,RAR,SUBS3,adLeft,showAd,closeAd,orbLv,ensureDaily,miniStart,MG:()=>MG,miniEnd,miniStep,chCoin,dbgGift,BPATS,bossPats,defScale,THMn:()=>THM.length,chLv,chLvM,chMergeCost,v5Bonus2:()=>v5Bonus(),SKORD,skOpenN,skOpen,gbOdds,GACHA2:()=>GACHA,CH_RARE2:()=>CH_RARE,TRN2:()=>TRN,migrate,rareP,rareRoll,tpApply,kbMap,SWEP2:()=>SWEP,SWPM,chUpCost,CH_TMAX,CH_SPT,rollCharmTier,useSW,adaptHits,adaptDmg,effW,eScale,defScale,ckpt:()=>CKPT,waveSkip,wskipOk,wskipRef,wskipUpd,coinStageM,SONGS2:()=>SONGS,songTrack,battleBGM,AU2:()=>AU,die,nextWave,isBossWave,tenB,tenCalc,DIFF,DIFFS,pStr,skF,BPATS3,bossPat3,debOn,evoReq,evoOk,recScore,wskChoice,wskUp,XW0,XE0,xsetCounts,rkUp,rkM,rkCost,gLv,gOdds,doPGacha,snackBuy,snackFeed,PETS2:()=>PETS,MONS0,MONS2:()=>MONS,pickVar,myLv,stReqLv,dgReqLv,gdRun,HOME_TOUR,BATTLE_TOUR,gdBattle,bookToMat,ckptLoad,openLevel,choose,rollChoices,TREE2:()=>TREE,SKILLS2:()=>SKILLS,SK2:()=>SK,v68Dmg,xMake,hOpt,stageClear,ckptGo})},startRun,update,draw,choose,keys,hurt,goHome,leaveTitle,renderHome,tick,useSW,storyClose,closeAd,recalc,addItem,checkEvo,wDef,DATA:{MONS,MDESC,PETS,SUBS2,MAINS,SKILLS,WEAPONS}};
 KV.boot();// claude.ai ならクラウド保存を読みこむ
 // 戦闘中も30秒ごとにデイリーの進み具合を保存（アプリを閉じても消えないように）
 setInterval(()=>{if(G&&G.state==='play'){dqLive();persist()}},30000);
