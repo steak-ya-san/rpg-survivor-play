@@ -255,7 +255,7 @@ input[type=range]{width:260px;accent-color:#ffc93c}
 <script>
 {
 /* v6.6：ゲームの版。更新するたびに上げる（画面に表示し、公開ページでは新しい版があれば自動で読み込み直す） */
-const GAME_VER='6.9.1';
+const GAME_VER='6.9.2';
 // ============================================================
 // 保存のしくみ（v5.2）
 //  ・ブラウザの保存（localStorage）が使えるときはそこへ保存する。
@@ -1668,9 +1668,9 @@ for(const i of SWW){const w=WEAPONS[i];SWEP.push({id:'w'+i,n:w.name,price:0,wi:i
 
 // ================= セーブ =================
 const SKEY='dotsurv_save_v1';
-function defSave(){return{v:5,dex56:1,tut:0,bk:0,coins:300,mat:0,inv:[{u:1,k:'w',id:0,r:0,lv:1}],uid:2,eqW:1,eq:{head:0,body:0,hand:0,foot:0,acc:0},pets:{},pet:null,clear:new Array(100).fill(0),best:new Array(100).fill(0),endless:0,cleared:false,cheat:{},runs:0,kills:0,
+function defSave(){return{v:5,dex56:1,tut:0,bk:0,coins:300,mat:0,inv:[{u:1,k:'w',id:0,r:0,lv:1}],uid:2,eqW:1,eq:{head:0,body:0,hand:0,foot:0,acc:0},pets:{},pet:null,clear:new Array(100).fill(0),best:new Array(100).fill(0),endless:0,cleared:false,shi:{best:0,clr:0,ura:0},cheat:{},runs:0,kills:0,
   alv:1,axp:0,pts:0,tree:{},dex:{},bdex:{},play:0,claimed:{},chars:{c0:1},char:'c0',vol:{bgm:.5,se:.6},auto:true,mode:('ontouchstart' in window||navigator.maxTouchPoints>0)?'mobile':'pc',potions:0,sw:{},swKeys:{},ach:{},dexPaid:0,story:0,storySeen:-1,adT:0,pro:0,
-  books:{},charms:[],chEq:[0,0,0,0,0],kb:{},tpos:{},vis:{fx:1,orb:1,dmg:0,top:0,ol:0,coin:1,esz:1},diff:1,ckpt:null,gd:{},pid:'',mh:[],fr:[],spt11:1,keys:0,tickets:0,dgn:{best:0,first:{}},daily:{},st:{},ach2:{},shop:{},evt:{},hot:['','','','','','','','',''],cuid:1,name:'ぼうけんしゃ'}}
+  books:{},charms:[],chEq:[0,0,0,0,0],kb:{},tpos:{},vis:{fx:1,orb:1,dmg:0,top:0,ol:0,coin:1,esz:1,ally:1,afx:1},diff:1,ckpt:null,gd:{},pid:'',mh:[],fr:[],spt11:1,keys:0,tickets:0,dgn:{best:0,first:{}},daily:{},st:{},ach2:{},shop:{},evt:{},hot:['','','','','','','','',''],cuid:1,name:'ぼうけんしゃ'}}
 function migrate(s){
   if(!s.v){(s.inv||[]).forEach(it=>{if(it.k==='w'&&it.r===5){it.r=7;it.id=CHEAT0+(it.id-30)}else if(it.k==='e'){it.id=Math.floor(it.id/16)*20+it.id%16}});s.v=2}
   if(s.v===2){(s.inv||[]).forEach(it=>{if(it.r===7)it.r=8;if(it.k==='e')it.id=Math.floor(it.id/20)*26+it.id%20});
@@ -1688,6 +1688,8 @@ function migrate(s){
   if(!Array.isArray(s.hot)||s.hot.length!==9)s.hot=d.hot;if(!Array.isArray(s.chEq))s.chEq=[0,0,0,0,0];while(s.chEq.length<5)s.chEq.push(0);if(s.chEq.length>5)s.chEq.length=5;/* v6.0：チャームは5個まで */
   s.inv=s.inv.filter(it=>(it.k==='w'?WEAPONS[it.id]:EQUIPS[it.id]));
   s.inv.forEach(it=>{if(it.k==='w'&&!it.ev&&it.r!==8&&it.lv>=50)it.ev=1});
+  /* v6.9.2：クリア後の要素（無限モード・チート・四天王）は100ステージ全部クリアしてから。前の「最初の5ステージで解放」を直す */
+  s.cleared=Array.isArray(s.clear)&&s.clear.length>=100&&s.clear.slice(0,100).every(Boolean);
   return s;
 }
 let save=defSave();
@@ -1904,7 +1906,7 @@ function spawnEnemy(m,x,y,elite,ev){
   const sc=eScale()*(ev?2.5:1);
   const e={m,beh:m.beh,x,y,hp:m.hp*sc*(elite?6:1),r:m.r*(elite?1.3:1),spd:m.spd*(1+Math.min(G.wave,100)*.004)*rnd(.9,1.1),dmg:m.dmg*dScale()*(elite?1.5:1),
     xp:m.xp*(elite?8:1)*(1+G.wave*.03),elite,ev,spr:monSpr(m,elite?m.sc+1:m.sc),col:m.col,flash:0,slow:0,poison:0,frz:0,ph:rnd(0,TAU),cd:ri(60,160),vx:0,vy:0,st:0,stT:0,under:false};
-  e.defm=defScale();e.born=G.time;adaptE(e,elite?6:1,elite?1.5:1);if(!elite&&!G.boss&&!G.mode)rareRoll(e);e.max=e.hp;G.enemies.push(e);G.spawned++;return e;
+  e.defm=defScale();e.born=G.time;adaptE(e,elite?6:1,elite?1.5:1);if(G.evm)evSpawnMod(e);if(!elite&&!G.boss&&!G.mode)rareRoll(e);e.max=e.hp;G.enemies.push(e);G.spawned++;return e;
 }
 function spawnBoss(){
   const fin=isFinWave(),b=fin?9:Math.floor(((G.wave-1)%100)/10),th=THM[G.si];
@@ -1945,11 +1947,11 @@ function hurt(e,dmg,o){
   if(S.bers)dmg*=1+(1-G.p.hp/S.maxhp)*S.bers*2;
   dmg*=extDmg(e)*v5Dmg(e);if(e.defm>1)dmg/=e.defm;/* v6.4：敵の防御（10ウェーブごと×1.5） */
   const crit=Math.random()<S.crit;if(crit){dmg*=S.critd;if(S.cheal||S.cboom||S.cfrz)v65Crit(e,dmg)}
-  e.hp-=dmg;e.flash=5;G.vacc+=dmg*S.vamp;if(G.onHurt)G.onHurt(e,dmg);if(crit)extCrit(e,dmg,o);
+  e.hp-=dmg;if(e.hit0===undefined)e.hit0=G.time;/* v6.9.2：光るのは0.25秒に1回だけ（攻撃が多すぎて真っ白になるのを防ぐ） */if(!(G.time-(e.fl0||-99)<15)){e.flash=4;e.fl0=G.time}G.vacc+=dmg*S.vamp;if(G.onHurt)G.onHurt(e,dmg);if(crit)extCrit(e,dmg,o);
   if(S.burn&&Math.random()<S.burn){e.poison=Math.max(e.poison,180);e.pdmg=Math.max(e.pdmg||0,dmg*.1*S.dotm)}
   if(S.chill&&Math.random()<S.chill)e.slow=Math.max(e.slow,60);
   if(o){if(o.slow)e.slow=Math.max(e.slow,o.slow);if(o.frz&&!e.boss)e.frz=Math.max(e.frz,o.frz);if(o.frz&&e.boss)e.slow=Math.max(e.slow,o.frz);if(o.poison){e.poison=Math.max(e.poison,180);e.pdmg=Math.max(e.pdmg||0,dmg*.08*S.dotm)}if(o.curse)e.curse=Math.max(e.curse||0,o.curse);if(o.charm&&!e.boss)e.conf=Math.max(e.conf||0,o.charm);
-    if(o.kb&&!e.boss&&!e.frz){const a=Math.atan2(e.y-G.p.y,e.x-G.p.x),k=o.kb*S.kbm;e.x+=Math.cos(a)*k;e.y+=Math.sin(a)*k}
+    if(o.kb&&!e.boss&&!e.frz&&!(G.time-(e.kb0||-99)<20)){e.kb0=G.time;/* v6.9.2：ノックバックは同じ敵に0.33秒に1回まで・強さは半分 */const a=Math.atan2(e.y-G.p.y,e.x-G.p.x),k=o.kb*S.kbm*.5;e.x+=Math.cos(a)*k;e.y+=Math.sin(a)*k}
     if(o.sw)swHit(o.sw)}
   if(crit||G.texts.length<45)text(e.x,e.y-e.r,fmt(dmg),crit?'#ffdd33':'#ffffff',crit);
   sfx('hit');
@@ -1957,7 +1959,7 @@ function hurt(e,dmg,o){
   if(e.hp<=0)kill(e);
 }
 function kill(e){
-  e.dead=true;G.kills++;G.wk++;G.wkills++;extKill(e);burst(e.x,e.y,e.col,e.boss?80:10,e.boss?7:3);sfx(e.boss?'bossdie':'kill');
+  e.dead=true;if(!e.boss&&!e.rival&&e.hit0!==undefined)wskipRec(G.time-e.hit0);G.kills++;G.wk++;G.wkills++;extKill(e);burst(e.x,e.y,e.col,e.boss?80:10,e.boss?7:3);sfx(e.boss?'bossdie':'kill');
   const S=G.S,cvv=Math.ceil((1+G.wave/12)*COM[G.si]);
   {const ol=orbLv();G.drops.push({x:e.x,y:e.y,k:'xp',v:e.xp*(1+ol*.6),ol})}
   const mim=e.m&&e.m.tpl==='mimic';
@@ -2740,7 +2742,7 @@ function v5Start(){
   const o=G.opt||{};
   if(G.mode==='event'){const ev=EVT.find(e=>e.id===o.ev);G.evDef=ev;G.evm=ev.mod;G.goal=EVT_GOAL;G.bioOv=BIOMES[ev.bi[0]][ev.bi[1]];
     G.banner={t:150,txt:ev.n,sub:'WAVE '+EVT_GOAL+' のボスを倒せばクリア！'}}
-  if(G.mode==='dgn'){G.noWave=true;G.goal=-1;G.dgnF=o.f;G.dgnS=o.f;G.dgnWait=1;G.dgnCnt=0;
+  if(G.mode==='dgn'){G.noWave=true;G.goal=-1;G.dgnF=o.f;G.dgnS=o.f;G.dgnWait=1;G.dgnCnt=0;if(o.shi)shiInit(o);
     const n=Math.min(40,8+Math.floor(o.f/5));for(let i=0;i<n;i++){G.lvl++;G.pending++}G.bioOv=dgnBio(o.f)}
   if(G.mode==='vs'){G.noWave=true;G.goal=-1;const m=o.net?NETG.find(v=>v.id===o.vs):VSM.find(v=>v.id===o.vs);G.vs={m,t:(o.net?o.left:m.t)*60,dif:VSDIF[o.dif||1][1],sc:0,over:false,p2:!!o.p2};
     G.onHurt=(e,d)=>{if(e.vsBoss)G.vs.sc+=d};G.vsCoin=v=>{G.vs.sc+=v};
@@ -2822,11 +2824,11 @@ function v5Mode(){
   }
 }
 const dgnBio=f=>BIOMES[(f-1)%5][Math.floor((f-1)/5)%4];
-function dgnFloor(){
+function dgnFloor(){if(G.shi){shiFloor();return}
   const f=G.dgnF;G.bioOv=dgnBio(f);G.si=Math.min(99,Math.floor((f-1)/10));G.wave=10*(1+(f-1)%10);G.bossDone=false;spawnBoss();const e=G.boss;e.dgn=1;
   if(f%10===0){e.hp*=4;e.max=e.hp}if(f%100===0){e.hp*=3;e.max=e.hp;e.spd*=1.1}
   e.name='地下'+f+'階 '+e.name;G.banner={t:110,txt:'地下 '+f+' 階',sub:f%100===0?'★階層の主★':f%10===0?'強敵の気配…':''};sfx('floor')}
-function dgnCleared(){
+function dgnCleared(){if(G.shi){shiCleared();return}
   const f=G.dgnF,first=f>save.dgn.best;const si=Math.min(99,Math.floor((f-1)/10));
   const rw={coin:Math.floor(600*COM[si]*(1+(f-1)%10)),mat:2+Math.floor(f/5)};
   if(f%10===0)rw.book=1+Math.min(4,Math.floor(f/200));if(f%50===0)rw.charm=f>=500?5:f>=200?4:3;if(f%100===0)rw.ticket=1;
@@ -2852,14 +2854,16 @@ function vsResult(win){
   endRun(win?'★ 勝利！ ★':'敗北…',(win?'おめでとう！ '+extra+'　':'次はがんばろう　')+sc,win?base:base*.2);playBGM('home')}
 function v5Die(retreat){
   if(G.mode==='vs'){if(!G.vs.over){G.vs.outT=G.time;G.vs.over=true;vsResult(G.opt.net?vsScores().every(x=>x.me||x.sc<vsScores()[0].sc):false)}return}
+  if(G.mode==='dgn'&&G.shi){shiEnd(retreat);return}
   if(G.mode==='dgn'){const b=Math.floor(G.dgnCnt*200*COM[G.si]);endRun(retreat?'ダンジョンから帰還':'ダンジョン 力尽きた…','今回 '+G.dgnCnt+'階クリア（最高 地下'+save.dgn.best+'階）。次は地下'+(save.dgn.best+1)+'階から挑戦できます',b);playBGM('home');return}
   if(G.mode==='event'){const b=Math.floor(G.wave*12*COM[G.si]);endRun(retreat?'撤退':'GAME OVER','イベント失敗…報酬は少しだけ',b);playBGM('home');return}
 }
 function v5Clear(){
+  if(G.mode==='dgn'&&G.shi){shiEnd(false);return}
   if(G.mode==='dgn'){endRun('★ ダンジョン完全制覇 ★','地下1000階を踏破した！あなたは迷宮の主だ！',1e6*COM[99]);playBGM('home');return}
   if(G.mode==='event'){const ev=G.evDef,rw={};const prog=progSi();
     if(ev.rew.coin)rw.coin=20000*COM[prog]*ev.rew.coin;if(ev.rew.mat)rw.mat=30*ev.rew.mat;if(ev.rew.ticket)rw.ticket=ev.rew.ticket;if(ev.rew.key)rw.key=ev.rew.key;
-    const msg=giveRew(rw);save.st.evt=(save.st.evt||0)+1;dqAdd('evt',1);save.evt.done=save.evt.done||{};save.evt.done[evtNow().slot]=1;
+    const msg=giveRew(rw);save.st.evt=(save.st.evt||0)+1;dqAdd('evt',1);save.evt.done=save.evt.done||{};save.evt.done[G.opt&&G.opt.slot!==undefined?G.opt.slot:evtNow().slot]=1;/* v6.9.2：始めたときの回のイベントをクリア済みにする */
     sfx('clear');endRun('★ イベントクリア ★',ev.n+' 報酬：'+msg,5000*COM[G.si]);playBGM('home');return}
 }
 
@@ -2897,7 +2901,7 @@ function v5Update(){
   for(const r of G.lvRings)r.t--;G.lvRings=G.lvRings.filter(r=>r.t>0);
   if(G.lvl!==G._lv){G._lv=G.lvl;G.lvRings.push({t:40,x:G.p.x,y:G.p.y});for(let i=0;i<14;i++){const a=i*TAU/14;G.parts.push({x:G.p.x,y:G.p.y,vx:Math.cos(a)*5,vy:Math.sin(a)*5,t:24,col:'#80e0ff',s:4})}}
   for(const b of G.bots)botUpd(b);
-  netFrame();v69Frame();
+  netFrame();v69Frame();evUpd();
   const S2=G.S;if(G.roll.t===17)G.mirT=120;if(G.mirT>0)G.mirT--;
   if(S2.aura&&G.t%30===0)for(const e of G.enemies)if(alive(e)&&Math.hypot(e.x-G.p.x,e.y-G.p.y)<110+e.r)hurt(e,G.power*.25*S2.aura,{});
   if(G.tenT>0)G.tenT--;if(S2.tenac&&G.tenT<=0&&G.p.hp<S2.maxhp*.5){G.shield+=S2.tenac;G.tenT=600;text(G.p.x,G.p.y-40,'不屈！','#ffe080')}
@@ -2984,7 +2988,8 @@ function v5DrawHUD(){
   if(G.stkShow){const s=G.stkShow,k=Math.min(1,(90-s.t)/10);cx.globalAlpha=Math.min(1,s.t/20);hudText(s.n+' KILL STREAK!',W/2,140+(1-k)*-20,hsl((G.t*8)%360,90,65),30*(.6+k*.4),'center');cx.globalAlpha=1}
   if(G.streak>=10&&!G.stkShow)hudText(G.streak+' 連続撃破',W-12,104,'#ffb060',13,'right');
   if(G.gold>0)hudText('ゴールドラッシュ '+Math.ceil(G.gold/60)+'秒',220,130,'#ffd040',14);
-  if(G.mode==='dgn'){hudText('ダンジョン 地下'+G.dgnF+'階',W/2,124,'#c0a0ff',18,'center');if(!G.boss&&G.dgnWait>0)hudText('次の階へ… '+Math.ceil(G.dgnWait/60),W/2,H/2+80,'#fff',22,'center')}
+  if(G.mode==='dgn'&&G.shi){hudText(G.shi==='ura'?'裏ラスボス':'四天王 '+(G.shiI+1)+' / 4',W/2,124,SHI[G.shiI].c,18,'center');if(!G.boss&&G.dgnWait>0)hudText('次の四天王… '+Math.ceil(G.dgnWait/60),W/2,H/2+80,'#fff',22,'center')}
+  else if(G.mode==='dgn'){hudText('ダンジョン 地下'+G.dgnF+'階',W/2,124,'#c0a0ff',18,'center');if(!G.boss&&G.dgnWait>0)hudText('次の階へ… '+Math.ceil(G.dgnWait/60),W/2,H/2+80,'#fff',22,'center')}
   if(G.mode==='event'&&G.evDef)hudText('イベント：'+G.evDef.n+'（WAVE '+EVT_GOAL+'でクリア）',W/2,124,'#ff80ff',14,'center');
   if(G.mode==='coop'&&G.opt.net)hudText('オンライン協力（いっしょにいる仲間 '+Object.keys(G.netAv||{}).length+'人・近くに'+(G.netNear||0)+'人 → 攻撃力+'+Math.min(5,G.netNear||0)*10+'%）',W/2,124,'#60ff90',14,'center');
   else if(G.mode==='coop')hudText('協力プレイ（仲間'+G.bots.length+'人）'+(G.opt.p2?'　2P：WASDで移動':''),W/2,124,'#60ff90',14,'center');
@@ -3167,7 +3172,11 @@ function ckptGo(){const c=CKPT;if(!c)return;if(c.diff!==undefined)save.diff=c.di
 /* v6.8：基準を下げた。今いる雑魚の9割を一撃で倒せる強さ（武器・装備・今のスキル込み）ならスキップできる */
 function wskipRef(){const hs=G.enemies.filter(e=>!e.dead&&!e.boss&&!e.elite&&!e.rare&&!e.bsum).map(e=>e.max*(e.defm||1)).sort((a,b)=>a-b);if(hs.length>=5)return hs[Math.floor(hs.length*.9)];
   const maxT=Math.min(19,Math.floor((G.wave-1)/(STAGE_DIV[G.si]||1)));let h=0;for(let v=0;v<5;v++){const m=MONS[maxT*5+v];if(m)h+=m.hp/5}return Math.min(h*eScale()*defScale(),G.power*adaptHits())}
-function wskipOk(){return!!(G&&G.state==='play'&&!G.mode&&!G.noWave&&!G.boss&&!isBossWave()&&!G.clearT&&!G.finale&&pStr()>=wskipRef())}
+/* v6.9.2：スキップの条件を「攻撃を当ててから0.5秒以内に倒せている」に変更。このウェーブで倒した雑魚の最近20体のうち、
+   9割が0.5秒（30フレーム）以内に倒れていればスキップできる（1撃でなくてもよい）。前の「1撃で倒せる強さ」でもよい */
+function wskipRec(dt){if(!G.wq||G.wqW!==G.wave){G.wq=[];G.wqW=G.wave}G.wq.push(dt);if(G.wq.length>20)G.wq.shift()}
+function wskipFast(){const q=G.wqW===G.wave&&G.wq;return!!(q&&q.length>=10&&q.filter(t=>t<=30).length>=q.length*.9)}
+function wskipOk(){return!!(G&&G.state==='play'&&!G.mode&&!G.noWave&&!G.boss&&!isBossWave()&&!G.clearT&&!G.finale&&(wskipFast()||pStr()>=wskipRef()))}
 /* v6.7：ステージをクリアするごとにコインが少しずつ増える（1ステージ +2%、100ステージで3倍） */
 const coinStageM=()=>1+.02*save.clear.filter(Boolean).length;
 setTimeout(()=>{const b=$('wskip');if(b)b.addEventListener('pointerdown',e=>{if($('touch').classList.contains('tpedit'))return;e.preventDefault();e.stopPropagation();waveSkip()})},0);
@@ -3322,7 +3331,7 @@ function draw(){
   if(G.flash>0){cx.fillStyle='rgba(255,255,255,'+(G.flash/30)+')';cx.fillRect(0,0,W,H)}
   if(G.state==='dying'){const k=Math.min(1,G.dieT/120);cx.fillStyle='rgba(20,0,0,'+(k*.45)+')';cx.fillRect(0,0,W,H);if(G.dieT>70){cx.globalAlpha=Math.min(1,(G.dieT-70)/40);hudText('力尽きた…',W/2,H/2-120,'#ff5060',56,'center');cx.globalAlpha=1}return}
   if(G.finale){if(G.finale.t>200){cx.globalAlpha=Math.min(1,(G.finale.t-200)/40);hudText('★ VICTORY ★',W/2,H/2-60,'#ffe060',72,'center');hudText((G.mode==='event'&&G.evDef?'イベント「'+G.evDef.n+'」':G.mode==='dgn'?'地下1000階のダンジョン':STAGEN[G.si])+' を制覇した！',/* v6.0：イベントでもステージ名が出ていたのを直した */W/2,H/2,'#ffffff',26,'center');cx.globalAlpha=1}return}
-  v68Draw();drawHUD();v5DrawHUD();v69Draw();
+  evDraw();v68Draw();drawHUD();v5DrawHUD();v69Draw();allyDrawTop();
 }
 function drawCrate(c){
   const x=c.x-cam.x,y=c.y-cam.y;if(x<-60||x>W+60||y<-60||y>H+60){const a=Math.atan2(y-H/2,x-W/2),ex=clamp(W/2+Math.cos(a)*440,20,W-20),ey=clamp(H/2+Math.sin(a)*290,90,H-20);
@@ -3368,7 +3377,7 @@ function drawEnemy(e){
   if(e.beh==='phase')cx.globalAlpha=.55+Math.sin(e.ph)*.3;
   cx.save();cx.translate(Math.floor(x),Math.floor(y+bob));if(e.vx<0&&!e.boss)cx.scale(-1,1);
   if(e.st===1&&e.beh==='charge')cx.translate(rnd(-2,2),0);
-  cx.drawImage(e.flash>0?flashOf(s):(e.frz>0||G.tstop>0)?iceOf(s):s,-s.width/2,-s.height/2);cx.restore();cx.globalAlpha=1;
+  cx.drawImage((e.frz>0||G.tstop>0)?iceOf(s):s,-s.width/2,-s.height/2);if(e.flash>0){const a0=cx.globalAlpha;cx.globalAlpha=a0*.55;cx.drawImage(flashOf(s),-s.width/2,-s.height/2);cx.globalAlpha=a0}/* v6.9.2：光っても元の見た目が見える */cx.restore();cx.globalAlpha=1;
   if(e.elite){const c=spr('coin','#ffd040',2);cx.drawImage(c,x-c.width/2,y-s.height/2-14)}
   if(e.rare)drawRare(e,x,y,s);
   if(!e.boss&&e.hp<e.max){const w=s.width*.6;cx.fillStyle='#000';cx.fillRect(x-w/2,y-s.height/2-4,w,4);cx.fillStyle=e.elite?'#ffd040':'#ff5050';cx.fillRect(x-w/2,y-s.height/2-4,w*Math.max(0,e.hp/e.max),4)}
@@ -3519,10 +3528,10 @@ function endRun(title,msg,bonus){if(G&&G.opt&&G.opt.net){try{netRecSave();netRec
 function die(){if(G.mode&&G.mode!=='coop'){v5Die();return}const b=Math.floor(G.wave*12*COM[G.si]);endRun('GAME OVER','力尽きた…ウェーブ数に応じたボーナスを獲得！',b);playBGM('home');ckptBtn()}
 function stageClear(){
   if(G.mode&&G.mode!=='coop'){v5Clear();return}
-  const si=G.si;if(CKPT&&CKPT.si===si){CKPT=null;save.ckpt=null}const firstClear=!save.clear[si];save.clear[si]=1;const all=!save.cleared&&save.clear.slice(0,5).every(Boolean);if(all)save.cleared=true;sfx('clear');
+  const si=G.si;if(CKPT&&CKPT.si===si){CKPT=null;save.ckpt=null}const firstClear=!save.clear[si];save.clear[si]=1;const all=!save.cleared&&save.clear.slice(0,NST).every(Boolean);/* v6.9.2：クリア後の要素は100ステージ全部クリアしてから（前は最初の5ステージ） */if(all)save.cleared=true;sfx('clear');
   if(G.w.it&&G.w.it.id===0&&!G.w.it.ev&&si>=9)achieve('wood');
   if(si>=9&&save.diff===3&&!G.ckRes)achieve('k20k');
-  endRun(all?'★ GAME CLEAR ★':'STAGE CLEAR!',all?'5つの世界を制覇した！無限モードとチート武器が解放された！（裏世界はまだ続く…）':si===NST-1?'百の世界をすべて制覇した！あなたこそ THE RPG SURVIVOR！':si<NST-1?'新ステージ「'+STAGEN[si+1]+'」が解放された！'+(si===0?' ペットショップも解放！':''):'おめでとう！',5000*(si+1)*COM[si]);playBGM('home');
+  endRun(all?'★ GAME CLEAR ★':'STAGE CLEAR!',all?'百の世界をすべて制覇した！あなたこそ THE RPG SURVIVOR！　無限モード・チート武器・四天王が解放された！（出撃タブ）':si===NST-1?'百の世界をすべて制覇した！あなたこそ THE RPG SURVIVOR！':si<NST-1?'新ステージ「'+STAGEN[si+1]+'」が解放された！'+(si===0?' ペットショップも解放！':''):'おめでとう！',5000*(si+1)*COM[si]);playBGM('home');
   const sc=storyChOf(si);if(firstClear&&sc){save.story=Math.max(save.story,sc);persist();setTimeout(()=>showStory(sc),400)}
 }
 let lastStage=0;
@@ -3974,6 +3983,7 @@ function titleExtra(x,t){for(const s of TTX.stars){x.globalAlpha=.4+Math.sin(t*.
 function v5Click(a,v,el,ev){
   const it=null;
   switch(a){
+    case'shi4':shiStart(0);return;case'shiura':shiStart(1);return;
     case'stpage':stPage=+v;break;
     case'tpage':treePage=+v;break;
     case'fs':toggleFS();return false;
@@ -3988,7 +3998,7 @@ function v5Click(a,v,el,ev){
     case'tutagain':showTut(0);return false;
     case'dqclaim':{const D=ensureDaily(),q=D.q[+v];if(q&&!q.got&&q.p>=q.v){q.got=1;toast('報酬：'+giveRew(dqRew(q)));sfx('daily')}break}
     case'dqall':{const D=ensureDaily();if(!D.all&&D.q.every(q=>q.got)){D.all=1;save.st.dqDays=(save.st.dqDays||0)+1;toast('全クリアボーナス：'+giveRew({book:1,mat:10}));sfx('achieve')}break}
-    case'evtgo':{const n=evtNow();if(!n.ev||evtDone())break;const si=progSi();lastStage=si;showTravel(si,()=>startRun(si,'event',{ev:n.ev.id}),'イベント「'+n.ev.n+'」',BIOMES[n.ev.bi[0]][n.ev.bi[1]]);return false}
+    case'evtgo':{const n=evtNow();if(!n.ev||evtDone())break;const si=progSi();lastStage=si;showTravel(si,()=>startRun(si,'event',{ev:n.ev.id,slot:n.slot}),'イベント「'+n.ev.n+'」',BIOMES[n.ev.bi[0]][n.ev.bi[1]]);return false}
     case'dgngo':{const f=+v,si=Math.min(99,Math.floor((f-1)/10));showTravel(si,()=>startRun(si,'dgn',{f}),'ダンジョン 地下'+f+'階',dgnBio(f));return false}
     case'vsdif':vsDif=+v;break;
     case'vsp2':vsP2=!vsP2;if(vsP2&&isMob()){vsP2=false;toast('2人プレイはPC（キーボード）だけです')}break;
@@ -4321,14 +4331,16 @@ function netRespawn(){const P=G.p;NET.deaths++;
   if(NET.lastHit&&Date.now()-NET.lastHitT<6000){NET.ko[NET.lastHit]=(NET.ko[NET.lastHit]||0)+1;const a=G.netAv&&G.netAv[NET.lastHit];G.banner={t:100,txt:'やられた！',sub:(a?a.name:'だれか')+' に倒された'}}else G.banner={t:100,txt:'やられた！',sub:'3秒後に復活'};
   P.hp=G.S.maxhp;P.inv=180;P.x=clamp(P.x+rnd(-700,700),-ARENA+100,ARENA-100);P.y=clamp(P.y+rnd(-700,700),-ARENA+100,ARENA-100);sfx('die');burst(P.x,P.y,'#ffffff',30,5);return true}
 function netDrawWorld(){
-  if(!G.netAv)return;
+  if(!G.netAv)return;allyUpd();allyDrawShots();allyA(1);/* v6.9.2：味方は「味方の濃さ」で描く（スキルの濃さの設定とは別） */
   for(const k in G.netAv){const a=G.netAv[k],x=a.x-cam.x,y=a.y-cam.y;if(x<-60||y<-60||x>W+60||y>H+60)continue;
     if(a.dd===2)continue;if(a.dd===1)cx.globalAlpha=.45;
     if(!a.e){drawShadow(x,y+22,14);const s=a.fr[a.mv?[0,1,0,2][(a.walk>>3)%4]:0];cx.save();cx.translate(x,y);if(a.fx<0)cx.scale(-1,1);cx.globalAlpha=.9;cx.drawImage(s,-s.width/2,-s.height/2);cx.restore();cx.globalAlpha=1}
     hudText(a.name,x,y-36,a.col,13,'center');cx.fillStyle='#000';cx.fillRect(x-17,y+28,34,5);cx.fillStyle=a.col;cx.fillRect(x-16,y+29,32*a.hp/100,3);cx.globalAlpha=1}
   // 画面の外にいる仲間の方向を矢印で
   for(const k in G.netAv){const a=G.netAv[k],x=a.x-cam.x,y=a.y-cam.y;if(a.dd===2||(x>=0&&y>=0&&x<=W&&y<=H))continue;const ang=Math.atan2(y-H/2,x-W/2),ex=clamp(W/2+Math.cos(ang)*(W/2-30),20,W-20),ey=clamp(H/2+Math.sin(ang)*(H/2-30),20,H-20);
+    if(a.ddWas||(a.sayT&&Date.now()-a.sayT<3000))continue;/* 倒れた・話している仲間は、上に大きな矢印で描く */
     cx.save();cx.translate(ex,ey);cx.rotate(ang);cx.fillStyle=a.col;cx.beginPath();cx.moveTo(12,0);cx.lineTo(-8,-8);cx.lineTo(-8,8);cx.fill();cx.restore();hudText(a.name,ex,ey-12,a.col,11,'center')}
+  fxA(1);
 }
 function netScores(){const out=[{name:netName()+'（あなた）',sc:netMyScore(),me:1,col:'#ffe060'}];
   for(const p of netGamePeers().concat(NET.peers.filter(p=>!p.sameTab&&p.presence&&p.presence.g===NET.myEp&&p.presence.st!=='play'))){const a=G&&G.netAv&&G.netAv[p.peer];out.push({name:netStr(p.presence.nm,10),sc:G&&G.vs&&G.vs.m.id==='duel'?netKO(p.peer):Math.max(0,+p.presence.sc||0),col:a?a.col:'#c0c0ff'})}
@@ -4851,14 +4863,19 @@ const HOME_TOUR=()=>[
  {sel:'#helpB',t:'❓ ガイド',d:'このガイドは右上の「？」でいつでも見なおせます。<br>それぞれの画面の上にも「この画面の使い方」があります。さあ、出撃しよう！'}];
 /* 戦闘の画面の説明（ホームから初めて出撃したとき） */
 const cvRect=(x,y,w,h)=>()=>{const r=cv.getBoundingClientRect(),k=r.width/W;return{left:r.left+x*k,top:r.top+y*k,width:w*k,height:h*k,right:r.left+(x+w)*k,bottom:r.top+(y+h)*k}};
-const BATTLE_TOUR=()=>[
- {rect:cvRect(W/2-30,H/2-36,60,72),t:'これがあなた',d:'<b>攻撃は自動</b>で出ます。<br>移動：パソコンは<b>矢印キー</b>、スマホは<b>画面の左側をドラッグ</b>。敵に近づきすぎないように動こう。',img:['knight','#4060c0']},
- {rect:cvRect(6,36,222,36),t:'HP（体力）',d:'0になると倒れます。<b>Qキー</b>（スマホは回復ボタン）で回復薬。',img:['potion','#ff4060']},
+/* v6.9.2：パソコンとスマホで、指す場所を本当にある場所にした（前はボタンがないところを「回避」と指していた） */
+const elRect=id=>()=>{const e=$(id);if(!e||!e.offsetParent)return null;const r=e.getBoundingClientRect();return r.width>0?r:null};
+const BATTLE_TOUR=()=>{const mob=isMob();return[
+ {rect:cvRect(W/2-30,H/2-36,60,72),t:'これがあなた',d:'<b>攻撃は自動</b>で出ます。<br>'+(mob?'移動：<b>画面の左側をドラッグ</b>。':'移動：<b>矢印キー</b>。')+'敵に近づきすぎないように動こう。',img:['knight','#4060c0']},
+ {rect:cvRect(6,36,222,36),t:'HP（体力）',d:'0になると倒れます。'+(mob?'右下の<b>回復ボタン</b>で回復薬。':'<b>Qキー</b>で回復薬。'),img:['potion','#ff4060']},
+ mob?{rect:elRect('tpot'),t:'回復ボタン',d:'押すと<b>回復薬</b>を使ってHPが回復。'}:null,
  {rect:cvRect(0,0,W,22),t:'経験値',d:'敵が落とす<b>経験値の結晶</b>を拾うとたまり、<b>レベルアップ</b>でスキルを選べます（「👍おすすめ」を選べば安心）。'},
  {rect:cvRect(W/2-150,22,300,70),t:'WAVE（ウェーブ）',d:'敵をたくさん倒すと次のウェーブへ。<b>10ウェーブごとに中ボス</b>、最後に<b>ラスボス</b>。中ボスを倒すと、倒れてもそこから<b>再開</b>できます。'},
- {rect:cvRect(W-142,H-160,136,134),t:'ミニマップ',d:'まわりの様子。ボスが画面の外にいるときは、<b>大きな矢印</b>で場所を教えてくれます。'},
- {rect:cvRect(6,H-50,200,46),t:'回避ロール',d:'<b>Shiftキー</b>（スマホは右下の「回避」）で転がる。<b>転がっている間は無敵</b>。ボスの攻撃をよけよう。'},
- {t:'マップの仕かけ',d:'マップにはいろいろな仕かけがあります。近づくと説明が出ます。',imgs:[['barrel','#c08040','爆発樽'],['shrine','#e8e0c8','祭壇'],['crate','#c08040','物資'],['potion','#60d0a0','回復の泉'],['charm','#ffd040','宝箱']]}];
+ {rect:mob?cvRect(8,106,108,108):cvRect(W-138,H-184,132,132),t:'ミニマップ',d:'まわりの様子。ボスが画面の外にいるときは、<b>大きな矢印</b>で場所を教えてくれます。'},
+ mob?{rect:elRect('troll'),t:'回避ボタン',d:'押すと転がる。<b>転がっている間は無敵</b>。ボスの攻撃をよけよう。'}
+    :{t:'回避ロール（Shiftキー）',d:'<b>Shiftキー</b>を押すと転がる。<b>転がっている間は無敵</b>。ボスの攻撃をよけよう。<br>（キーは設定で変えられます）'},
+ mob?{rect:elRect('tpz'),t:'一時停止',d:'ここを押すと一時停止。設定・撤退もここから。'}:{t:'一時停止（Escキー）',d:'<b>Esc</b> か <b>P</b> で一時停止。設定・撤退もここから。'},
+ {t:'マップの仕かけ',d:'マップにはいろいろな仕かけがあります。近づくと説明が出ます。',imgs:[['barrel','#c08040','爆発樽'],['shrine','#e8e0c8','祭壇'],['crate','#c08040','物資'],['potion','#60d0a0','回復の泉'],['charm','#ffd040','宝箱']]}].filter(Boolean)};
 /* はじめて見るもの（戦闘中、近くに来たら小さく説明。ゲームは止まらない） */
 const GIMD={barrel:'攻撃すると爆発して、まわりの敵にダメージ。近くにいると自分もダメージ。',spring:'上に乗るとHPが回復。使うとしばらく休む。',spike:'ときどきトゲが出る。敵にも自分にも当たる。',pad:'乗ると少しの間 足が速くなる。',shrine:'さわるとランダムな加護（攻撃アップ・無敵など）。',warp:'入ると別のゲートへワープ。',geyser:'ときどき火柱が上がる。敵にも自分にも当たる。',chest:'攻撃すると開いてコインが出る。',crystal:'こわすと経験値が出る。',totem:'近くの敵に雷を落としてくれる。'};
 let gdTipT=0;
@@ -4868,7 +4885,7 @@ function gdWatch(){if(!G||G.t%20!==0||G.state!=='play')return;const P=G.p;
   for(const g of G.gims||[])if(!g.dead&&Math.hypot(g.x-P.x,g.y-P.y)<300&&GIMD[g.k]){gdTip('g'+g.k,GIMN[g.k]||g.k,GIMD[g.k],[g.k,'#c08040']);break}
   if(G.boss&&!G.boss.dead)gdTip('boss',G.boss.fin?'ラスボス':'中ボス','画面の外にいるときは<b>大きな矢印</b>で場所がわかる。ボスは<b>弱体化の技</b>（鈍足・暗闇・封印など）や<b>自分を強くする技</b>も使う。'+(G.boss.fin?'':'倒すと、倒れてもここから<b>再開</b>できるようになる。'),['skull','#ff4060']);
   if(G.deb&&Object.values(G.deb).some(v=>v>0))gdTip('deb','弱体化','左下に出ている間、動きがおそい・攻撃が弱いなどの効果。時間がたつと消える。サブスキル「状態異常耐性」で短くできる。',['skull','#a060ff']);
-  if(wskipOk&&wskipOk())gdTip('skip','ウェーブのスキップ','今の敵を一撃で倒せるほど強いので、右上のボタン（Nキー）でこのウェーブを<b>スキップ</b>できる。');
+  if(wskipOk&&wskipOk())gdTip('skip','ウェーブのスキップ','敵に攻撃を当ててから0.5秒以内に倒せているので（このウェーブの最近の雑魚の9割）、'+(isMob()?'上の「»»」ボタン':'Nキー（または上の「»»」ボタン）')+'でこのウェーブを<b>スキップ</b>できる。');
   if(G.enemies.some(e=>e.rare&&!e.dead&&Math.hypot(e.x-P.x,e.y-P.y)<400))gdTip('rare','レア個体','金色・虹色に光る敵。HPが多いけど、倒すとチャーム（ステージが進んでレア個体が出やすくなるほど落ちにくい：20%〜4%）と魔石がたくさん。',['charm','#ffd040']);
   if(riverAt&&riverAt(P.x,P.y))gdTip('river','川・溶岩','川の上は足がおそくなる。<b>溶岩</b>の上にいるとダメージ。',null);
   if(G.enemies.some(e=>e.m&&e.m.vk&&!e.dead&&Math.hypot(e.x-P.x,e.y-P.y)<350))gdTip('vk','変異種','色のちがう敵は「変異種」。図鑑に別に登録される（全1000種）。',null)}
@@ -4876,7 +4893,7 @@ function gdWatch(){if(!G||G.t%20!==0||G.state!=='play')return;const P=G.p;
 const TABH={play:'ステージを選んで「出撃」。クリアすると次のステージ。中ボスを倒したあとに倒れたり撤退しても、上の「続きから遊ぶ」で再開できる。',
  dgn:'1000階まであるダンジョン。1階ずつ進み、初めてクリアした階で報酬。',event:'期間限定のステージ。敵はあなたの強さに合わせて強くなる。',daily:'毎日のログインボーナスとデイリークエスト。タップで受け取る。',
  vs:'ボットや友達と対戦・協力。',net:'部屋を作ってパスワードで友達と遊ぶ。',mini:'ミニゲーム。5000分の1で限定武器が出る。',
- equip:'武器と防具をつける画面。カードを押すと詳しく見られて、強化・ランクアップ（D→S）・お気に入り（売れなくなる）ができる。下のEX装備はセット効果つき。',
+ equip:'武器と防具をつける画面。カードを押すと詳しく見られて、強化・個体値の引き直し（D〜S。コインを使う）・お気に入り（売れなくなる）ができる。下のEX装備はセット効果つき。',
  char:'キャラを選ぶ。キャラガチャでかぶるとレベルアップ。',pet:'ペットはペットガチャで出る。おやつをあげるとレベルが上がる。',skill:'戦闘中に選べるスキルの一覧。メインスキルを押すと動きの見本が見られる。',
  tree:'冒険者レベルが上がるともらえるポイントで能力を上げる。',ench:'装備に特別な力をつける。いらない本は魔石に変えられる。',charm:'チャームを5個までつけられる。合成でティアが上がる。お気に入りは分解されない。',
  craft:'魔石で防具を作る・同じレアリティ3つを合成。',gacha:'コインで武器・防具・キャラのガチャ。ガチャLvが上がると高いレアリティが出やすい。',shop:'回復薬・特殊武器など。',
@@ -5170,6 +5187,130 @@ const XSPOOL=()=>XSETS.flatMap(X=>[['w',X.w]].concat(SLOTS.map((s,j)=>['e',X.e0+
    敵のHP：1ステージごとに ×1.38（前はステージ1〜5で ×7〜9）。敵の攻撃：序盤だけ1ステージごと ×1.25 までにおさえる ---- */
 for(let i=1;i<NST;i++){HPM[i]=HPM[0]*Math.pow(10,.14*i)/(i>=5?1.6:1);DMM[i]=Math.min(DMM[i],Math.pow(1.25,i))}
 
+/* ============================================================
+   v6.9.2：イベントを20種に・四天王と裏ラスボス（クリア後）・戦闘中チャット・味方の見え方・
+   ウェーブスキップの新しい条件・敵が真っ白になる・ノックバック・装備ランク→個体値・ボタンの押しまちがい防止
+   ============================================================ */
+/* ---- イベント：14種を追加（合計20種）。新しい効果：espd 敵の速さ／ehp 敵のHP／big 大きさ／elite エリートの多さ／
+   dark 暗い／meteor 隕石／regen HP回復／pdmg 与えるダメージ／edmg 受けるダメージ／crate 物資の多さ ---- */
+EVT.push(
+ {id:'speed',n:'疾風の試練',d:'敵の動きが1.4倍速い・コイン2倍',w:14,bi:[1,0],mod:{espd:1.4,coin:2},rew:{coin:1.5}},
+ {id:'giant',n:'巨人の谷',d:'敵が大きくHP2倍・魔石3倍',w:14,bi:[2,1],mod:{ehp:2,big:1.35,mat:3},rew:{mat:2}},
+ {id:'night',n:'闇夜の森',d:'まわりが暗くて見えにくい・経験値3倍',w:14,bi:[0,2],mod:{dark:1,xp:3},rew:{coin:1}},
+ {id:'elite',n:'精鋭部隊',d:'エリート（強い敵）がたくさん出る・報酬2倍',w:12,bi:[4,0],mod:{elite:6,coin:2},rew:{coin:2,mat:1}},
+ {id:'meteor',n:'隕石の荒野',d:'隕石が降ってくる（敵にも自分にも当たる）・コイン2倍',w:12,bi:[4,2],mod:{meteor:1,coin:2},rew:{coin:1.5}},
+ {id:'spring',n:'癒やしの泉',d:'HPが少しずつ回復・敵の数1.8倍',w:14,bi:[0,3],mod:{regen:.005,cnt:1.8},rew:{coin:1}},
+ {id:'glass',n:'ガラスの戦場',d:'与えるダメージ2倍・受けるダメージも2倍',w:12,bi:[3,1],mod:{pdmg:2,edmg:2},rew:{coin:2}},
+ {id:'swarm',n:'小鬼の大群',d:'敵の数3倍・そのかわり1体1体は弱い',w:14,bi:[1,2],mod:{cnt:3,ehp:.4},rew:{coin:1.5}},
+ {id:'treasure',n:'宝箱の島',d:'物資（宝箱）が4倍出る',w:12,bi:[3,0],mod:{crate:4},rew:{coin:1,mat:1}},
+ {id:'frost',n:'氷結の大地',d:'敵の動きがおそい・敵の数2倍・魔石2倍',w:14,bi:[2,0],mod:{espd:.7,cnt:2,mat:2},rew:{mat:1}},
+ {id:'rich',n:'大富豪の館',d:'コイン5倍・敵のHP1.5倍',w:10,bi:[3,3],mod:{coin:5,ehp:1.5},rew:{coin:3}},
+ {id:'storm',n:'魔力の嵐',d:'魔石6倍・敵の動き1.2倍',w:10,bi:[2,3],mod:{mat:6,espd:1.2},rew:{mat:2}},
+ {id:'keyhole',n:'秘密の鍵穴【レア】',d:'クリアで「鍵」2本',w:3,bi:[1,3],mod:{coin:2,elite:3},rew:{key:2},rare:1},
+ {id:'royal',n:'王家の宝物庫【超レア】',d:'クリアで「ガチャ券」3枚＋鍵2本',w:1,bi:[4,3],mod:{coin:4,mat:4,ehp:1.5},rew:{ticket:3,key:2},rare:2});
+/* 生まれた敵にイベントの効果をつける（spawnEnemy から） */
+function evSpawnMod(e){const m=G.evm;if(!m||e.boss)return;
+  if(m.espd)e.spd*=m.espd;if(m.ehp)e.hp*=m.ehp;if(m.big){e.r*=m.big;e.big=m.big}if(m.edmg)e.dmg*=m.edmg;if(m.pdmg)e.hp/=m.pdmg;
+  if(m.elite&&!e.elite&&Math.random()<.015*m.elite){e.elite=true;e.hp*=6;e.r*=1.3;e.dmg*=1.5;e.xp*=8;e.spr=monSpr(e.m,(e.m.sc||2)+1)}}
+/* 毎フレーム（v5Update から）：隕石・回復・物資・暗さ */
+function evUpd(){const m=G.evm;if(!m||G.mode!=='event'||G.state!=='play')return;const P=G.p;
+  if(m.regen&&G.t%60===0&&P.hp>0)P.hp=Math.min(G.S.maxhp,P.hp+G.S.maxhp*m.regen*Math.max(1,G.S.healm||1));
+  if(m.crate&&G.crateT>60)G.crateT-=m.crate-1;
+  if(m.meteor){G.metQ=G.metQ||[];if(G.t%70===0){const x=P.x+rnd(-380,380),y=P.y+rnd(-260,260);G.metQ.push({x,y,t:60});G.fx.push({k:'warn',x,y,R:80,t:60,T:60,col:'#ff6020'})}
+    for(const q of G.metQ){if(--q.t>0)continue;G.fx.push({k:'boom',x:q.x,y:q.y,R:80,t:16,T:16,col:'#ff8030'});burst(q.x,q.y,'#ff8030',14,5);decal(q.x,q.y,40,'scorch');
+      for(const e of G.enemies)if(alive(e)&&Math.hypot(e.x-q.x,e.y-q.y)<80+e.r)hurt(e,G.power*6,{});if(Math.hypot(P.x-q.x,P.y-q.y)<70)damagePlayer(G.S.maxhp*.12,true)}
+    G.metQ=G.metQ.filter(q=>q.t>0)}}
+function evDraw(){const m=G.evm;if(!m||G.mode!=='event'||!m.dark)return;const P=G.p,x=P.x-cam.x,y=P.y-cam.y,g=cx.createRadialGradient(x,y,120,x,y,330);
+  g.addColorStop(0,'rgba(0,0,10,0)');g.addColorStop(1,'rgba(0,0,10,.86)');cx.fillStyle=g;cx.fillRect(0,0,W,H)}
+/* ---- 四天王と裏ラスボス（100ステージ全部クリアしてから。出撃タブ） ----
+   ダンジョンのボス戦のしくみ（mode 'dgn'）を使い、G.shi で見分ける。
+   四天王：4人と続けて戦う（倒すたびに少し回復）。全員倒すと裏ラスボスに挑めるようになる。 */
+const SHI=[
+ {n:'業火の四天王 ヴォルガン',c:'#ff5020',hp:10,spd:1.05,col:{A:'#ff5020'},sub:'すべてを焼きつくす炎の将'},
+ {n:'氷獄の四天王 セルシエラ',c:'#60d0ff',hp:12,spd:1.0,col:{A:'#60d0ff'},sub:'時さえ凍らせる氷の女王'},
+ {n:'迅雷の四天王 ガルディオ',c:'#ffe040',hp:14,spd:1.35,col:{A:'#ffe040'},sub:'目にもとまらぬ雷の剣士'},
+ {n:'冥府の四天王 ノクタール',c:'#b060ff',hp:17,spd:1.1,col:{A:'#b060ff'},sub:'死者を従える闇の王'},
+ {n:'裏ラスボス 虚無の王 ゼロ',c:'#ffffff',hp:40,spd:1.2,col:{A:'#202028'},sub:'すべての世界の裏にひそむ、最後の敵',ura:1}];
+const shiData=()=>{if(!save.shi||typeof save.shi!=='object')save.shi={best:0,clr:0,ura:0};return save.shi};
+function shiStart(ura){if(!save.cleared){note('100ステージをすべてクリアすると挑めます');return}
+  if(ura&&!shiData().clr){note('先に四天王を全員倒してください');return}
+  showTravel(99,()=>startRun(99,'dgn',{f:1000,shi:ura?'ura':'4'}),ura?'裏ラスボス':'四天王',dgnBio(1000))}
+function shiInit(o){G.shi=o.shi;G.shiI=o.shi==='ura'?4:0;G.dgnF=198;G.dgnS=198;G.bioOv=dgnBio(1000)}/* 強さの基準はステージ100の終わり（ウェーブ100相当。dgnF=198 → effW=100）。地下1000階の基準だと強すぎて倒せない */
+function shiFloor(){const d=SHI[G.shiI];G.si=99;G.wave=990;G.bossDone=false;spawnBoss();const e=G.boss;e.dgn=1;e.shi=G.shiI;
+  e.hp*=d.hp;e.max=e.hp;e.spd*=d.spd;e.name=d.n;e.col=d.c;e.spr=tintSpr(e.spr,d.c,d.ura);if(d.ura){e.fin=true;e.r*=1.25;e.dmg*=1.6}
+  G.intro={t:150,name:d.n,fin:!!d.ura};G.banner={t:150,txt:d.ura?'★ 裏ラスボス ★':'四天王 '+(G.shiI+1)+'人目',sub:d.sub};sfx('boss');battleBGM()}
+function tintSpr(c,col,inv){const o=document.createElement('canvas');o.width=c.width;o.height=c.height;const g=o.getContext('2d');g.drawImage(c,0,0);
+  g.globalCompositeOperation='source-atop';g.globalAlpha=inv?.75:.45;g.fillStyle=inv?'#101018':col;g.fillRect(0,0,o.width,o.height);
+  if(inv){g.globalAlpha=1;g.globalCompositeOperation='source-over';g.strokeStyle='#fff';g.lineWidth=2;g.strokeRect(1,1,o.width-2,o.height-2)}return o}
+function shiCleared(){const S=shiData(),i=G.shiI;G.shiCnt=(G.shiCnt||0)+1;
+  if(i===4){const first=!S.ura;S.ura=(S.ura||0)+1;const msg=(first?'初撃破報酬：':'再撃破報酬：')+giveRew(first?{coin:5e7*COM[99],ticket:10,key:5,charm:10}:{coin:5e6*COM[99],ticket:1});
+    note(msg);G.banner={t:200,txt:'虚無の王を倒した！',sub:msg.slice(0,40)};if(first)achieveSafe('ura');G.shiWin=1;G.finale={t:0,x:G.p.x,y:G.p.y,spr:G.chFr[0]};persist();return}
+  const first=i+1>(S.best||0);S.best=Math.max(S.best||0,i+1);const msg=(first?'初撃破：':'')+giveRew(first?{coin:4e6*COM[99]*(i+1),ticket:2,key:1}:{coin:4e5*COM[99]*(i+1)});note(msg);
+  const P=G.p;P.hp=Math.min(G.S.maxhp,P.hp+G.S.maxhp*.3);
+  if(i===3){const f2=!S.clr;S.clr=(S.clr||0)+1;if(f2)note('裏ラスボスに挑めるようになった！（出撃タブ）');G.shiWin=1;G.finale={t:0,x:P.x,y:P.y,spr:G.chFr[0]};persist();return}
+  G.shiI++;G.dgnWait=150;G.banner={t:140,txt:SHI[i].n.split(' ').pop()+' を倒した！',sub:'次の四天王が来る…（HPが30%回復）'};persist()}
+function achieveSafe(k){try{if(typeof achieve==='function')achieve(k)}catch(e){}}
+function shiEnd(retreat){const n=G.shiCnt||0;endRun(G.shiWin?(G.shi==='ura'?'★ 裏ラスボス撃破 ★':'★ 四天王 制覇 ★'):retreat?'撤退':'力尽きた…',
+  G.shiWin?(G.shi==='ura'?'虚無の王ゼロを倒した！ すべての世界に平和が戻った！':'四天王を全員倒した！ 裏ラスボスへの道が開かれた…'):(G.shi==='ura'?'虚無の王には届かなかった…':'四天王を '+n+' 人倒した（最高 '+(shiData().best||0)+' 人）'),Math.floor((n+1)*2e5*COM[99]));playBGM('home')}
+function shiHTML(){if(!save.cleared)return'';const S=shiData();
+  return`<div class="sec"><h2>四天王と裏ラスボス</h2><p class="help">100ステージをすべてクリアした人だけが挑める、とても強いボス。四天王は4人と続けて戦います（1人倒すたびにHP30%回復）。四天王を全員倒すと、裏ラスボスに挑めます。初めて倒すとガチャ券や鍵がもらえます。</p>
+  <div class="kv">${SHI.map((d,i)=>`<div><span style="color:${d.c==='#ffffff'?'#e0e0ff':d.c}">${i===4&&!S.clr?'？？？':d.n}</span><span>${i<4?(S.best>i?'撃破済み':'未撃破'):S.ura?'撃破 '+S.ura+' 回':'未撃破'}</span></div>`).join('')}</div>
+  <button class="btn r" data-a="shi4">四天王に挑む</button> <button class="btn ${S.clr?'r':''}" data-a="shiura" ${S.clr?'':'disabled'}>裏ラスボスに挑む${S.clr?'':'（四天王を全員倒すと）'}</button></div>`}
+/* ---- 装備の個体値（D〜S）をコインで引き直す（前の「ランクアップ」のかわり）。
+   新しい個体値を見てから「変える／そのまま」を選べるので、悪くなることはない。すでに上げたランクの強さはそのまま残る ---- */
+const qCost=it=>Math.round(3000*Math.pow(RK(it.r)+1,2.2)*Math.pow(1.15,Math.min(30,it.qn||0)));
+function qReroll(it){if(!it||it.r===8)return;const c=qCost(it);if(save.coins<c){toast('コインが足りない（あと '+fmt(c-save.coins)+' コイン）');return}
+  save.coins-=c;it.qn=(it.qn||0)+1;const q=rollQ(),old=it.q||1;persist();sfx('evolve');
+  const g=x=>qGrade(x)+'（×'+x.toFixed(2)+'）';
+  askBox('個体値を引き直した',`新しい個体値：${g(q)}\n今の個体値：${g(old)}\n${q>old?'★良くなった！':q<old?'今より悪いので、「やめる」でそのままがおすすめ':'同じ'}\n新しい個体値に変えますか？（OK＝変える／やめる＝今のまま）`,null,()=>{it.q=q;persist();toast('個体値が '+qGrade(q)+' になった');renderHome()});
+  setTimeout(renderHome,0)}
+/* ---- オンライン：味方の見え方・味方の攻撃・倒れたときの知らせ・戦闘中のチャット ----
+   味方は「スキル・攻撃の濃さ」の設定とは別の「味方の濃さ」で描く。味方の攻撃（見た目だけ）は「味方の攻撃の濃さ」で描く */
+const visV=(k,d)=>{const v=save.vis&&save.vis[k];return v===undefined?d:v};
+function allyA(on){cx.globalAlpha=1;FXA=on?visV('ally',1):1;cx.globalAlpha=1}
+function allyFxA(){cx.globalAlpha=1;FXA=visV('afx',1);cx.globalAlpha=1}
+/* 毎フレーム：倒れた知らせ・ふきだし・味方の攻撃 */
+function allyUpd(){if(!G||!G.netAv)return;G.allyShots=G.allyShots||[];const now=Date.now();
+  for(const p of netGamePeers()){const a=G.netAv[p.peer];if(!a)continue;const pr=p.presence,dd=+pr.dd||0;
+    if(dd&&!a.ddWas){a.deadAt=G.time;const nm=a.name||netStr(pr.nm,10);note(G.mode==='coop'?'⚠ '+nm+' が倒れた！ 近くに行って15秒いると復活できる':'⚠ '+nm+' が倒れた！');G.allyBan={t:150,txt:nm+' が倒れた！',col:a.col};sfx('hurt')}
+    if(!dd&&a.ddWas)note(( a.name||'仲間')+' が復活した！');a.ddWas=dd;
+    const s=pr.say;if(s&&s.at&&s.at!==a.sayAt){a.sayAt=s.at;if(a.sayInit)a.sayT=now;a.sayTxt=netStr(s.t,40)}a.sayInit=1;
+    /* 味方の攻撃（見た目だけ。倒す・ダメージは本人の画面で計算されて、協力では敵のHPに反映される） */
+    if(!dd&&G.time%14===(a.peer.length%14)){let best=null,bd=420*420;for(const e of G.enemies){if(!alive(e))continue;const d=(e.x-a.x)**2+(e.y-a.y)**2;if(d<bd){bd=d;best=e}}
+      if(best&&G.allyShots.length<60)G.allyShots.push({x:a.x,y:a.y,tx:best.x,ty:best.y,t:0,T:16,col:a.col})}}
+  for(const s of G.allyShots)s.t++;G.allyShots=G.allyShots.filter(s=>s.t<s.T);if(G.allyBan&&--G.allyBan.t<=0)G.allyBan=null}
+function allyDrawShots(){if(!G.allyShots||!G.allyShots.length)return;allyFxA();
+  for(const s of G.allyShots){const k=s.t/s.T,x=s.x+(s.tx-s.x)*k-cam.x,y=s.y+(s.ty-s.y)*k-cam.y;cx.globalAlpha=.9;cx.fillStyle=s.col;cx.beginPath();cx.arc(x,y,5,0,TAU);cx.fill();
+    cx.globalAlpha=.35;cx.strokeStyle=s.col;cx.lineWidth=3;cx.beginPath();cx.moveTo(x,y);cx.lineTo(x-(s.tx-s.x)*.12,y-(s.ty-s.y)*.12);cx.stroke();if(s.t===s.T-1){cx.globalAlpha=.6;cx.beginPath();cx.arc(s.tx-cam.x,s.ty-cam.y,14,0,TAU);cx.stroke()}}
+  cx.globalAlpha=1}
+function bubble(x,y,t,col){cx.font='14px DotGothic16,monospace';const w=Math.min(260,cx.measureText(t).width+16);cx.fillStyle='#fff';cx.strokeStyle=col||'#000';cx.lineWidth=2;
+  cx.beginPath();cx.rect(x-w/2,y-26,w,22);cx.moveTo(x-6,y-4);cx.lineTo(x,y+4);cx.lineTo(x+6,y-4);cx.fill();cx.stroke();cx.fillStyle='#000';cx.textAlign='center';cx.fillText(t,x,y-10,w-8);cx.textAlign='left'}
+/* 画面の上に描く：ふきだし・倒れた仲間の矢印（画面の外でも中でも） */
+function allyDrawTop(){if(!G||!G.netAv)return;const now=Date.now();
+  for(const k in G.netAv){const a=G.netAv[k],x=a.x-cam.x,y=a.y-cam.y,on=x>=0&&y>=0&&x<=W&&y<=H,talk=a.sayT&&now-a.sayT<3000,down=a.ddWas;
+    if(!talk&&!down)continue;
+    if(on){if(talk)bubble(x,y-46,a.sayTxt,a.col);if(down&&a.ddWas!==2){const pu=.6+Math.sin(G.t*.2)*.4;cx.strokeStyle='rgba(255,40,40,'+pu+')';cx.lineWidth=3;cx.beginPath();cx.arc(x,y,30,0,TAU);cx.stroke();hudText(G.mode==='coop'?'✖ 倒れた（助けて！）':'✖ 倒れた',x,y+48,'#ff4040',13,'center')}continue}
+    const ang=Math.atan2(y-H/2,x-W/2),ex=clamp(W/2+Math.cos(ang)*(W/2-44),34,W-34),ey=clamp(H/2+Math.sin(ang)*(H/2-44),40,H-30),col=down?'#ff3030':a.col,sz=down?1.8:1.4;
+    cx.save();cx.translate(ex,ey);cx.rotate(ang);cx.fillStyle=col;cx.strokeStyle='#000';cx.lineWidth=2;cx.beginPath();cx.moveTo(14*sz,0);cx.lineTo(-9*sz,-9*sz);cx.lineTo(-9*sz,9*sz);cx.closePath();cx.fill();cx.stroke();cx.restore();
+    const lab=(a.name||'仲間')+(down?(a.ddWas===2?' 脱落':' 倒れた！'):'');hudText(lab,ex,ey+24,col,12,'center');if(talk)bubble(ex,ey-14,a.sayTxt,a.col)}
+  if(G.mySay&&now<G.mySay.u){const P=G.p;bubble(P.x-cam.x,P.y-cam.y-46,G.mySay.t,'#ffe060')}
+  if(G.allyBan){const b=G.allyBan;cx.globalAlpha=Math.min(1,b.t/30);hudText('⚠ '+b.txt,W/2,150,'#ff5050',22,'center');cx.globalAlpha=1}}
+/* 戦闘中のチャット：Enterキー、または「💬」ボタン。よく使う言葉はワンタッチ */
+const QSAY=['助けて！','ナイス！','こっちに来て','ボスがいるよ','ありがとう','がんばろう'];
+function chatOpen(){if(!G||!netInGame()||$('ovChat'))return;const o=document.createElement('div');o.id='ovChat';o.className='ov on';o.style.cssText='position:fixed;z-index:95;background:rgba(0,0,0,.35)';
+  o.innerHTML=`<div class="box" style="max-width:440px;width:92%;background:#fffbe8;color:#222;padding:12px;border:4px solid #222;border-radius:10px"><b>💬 チャット（味方の画面に3秒ふきだしが出る）</b>
+  <div class="row" style="flex-wrap:wrap;gap:4px;margin:6px 0">${QSAY.map(q=>`<button class="btn" data-q="${q}" style="min-height:34px">${q}</button>`).join('')}</div>
+  <div class="row" style="gap:4px"><input id="chatIn" maxlength="40" placeholder="ひとこと（40文字まで）" style="font:inherit;font-size:16px;flex:1;padding:6px"><button class="btn g" id="chatOk">送る</button><button class="btn" id="chatNo">とじる</button></div></div>`;
+  document.body.appendChild(o);const inp=$('chatIn'),close=()=>o.remove(),send=t=>{t=(t||'').trim();if(t)chatSend(t);close()};
+  o.addEventListener('click',e=>{e.stopPropagation();const q=e.target.closest('[data-q]');if(q)send(q.dataset.q);else if(e.target.id==='chatOk')send(inp.value);else if(e.target.id==='chatNo'||e.target===o)close()});
+  inp.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')send(inp.value);if(e.key==='Escape')close()});setTimeout(()=>inp.focus(),30)}
+function chatSend(t){t=netStr(t,40);netSay(t);if(G)G.mySay={t,u:Date.now()+3000}}
+addEventListener('keydown',e=>{if(e.key==='Enter'&&G&&G.state==='play'&&netInGame()&&!$('ovChat')&&!(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName))){e.preventDefault();chatOpen()}});
+function chatBtnUpd(){let b=$('chatB');const on=!!(G&&netInGame()&&cv.style.display==='block'&&G.state==='play');
+  if(!b){if(!on)return;b=document.createElement('button');b.id='chatB';b.className='btn';b.textContent='💬';b.title='チャット（Enter）';b.style.cssText='position:fixed;z-index:30;min-height:40px;min-width:46px;font-size:20px;padding:2px 6px;opacity:.85';
+    b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();chatOpen()});document.body.appendChild(b)}
+  b.style.display=on?'block':'none';if(on){const r=cv.getBoundingClientRect(),k=r.width/W;b.style.left=(r.left+(isMob()?W/2+170:W/2+160)*k)+'px';b.style.top=(r.top+(isMob()?52:40)*k)+'px'}}
+
 
 // ================= ホーム画面 =================
 let tab='play',filt='all',selU=null,craftSlot='head',craftR=0,mergeK='w',mergeR=0,gk='w',dexT='m',skSel=null,sellMode=false,sellSel=new Set();
@@ -5200,7 +5341,8 @@ function renderHome(){dbgGift();swSync();if(save.gPend&&!NET.room)gfCancel();
   renderRes();drawHero();
   const tabs=[['play','出撃'],['net','オンライン'],['dgn','ダンジョン'],['vs','対戦・協力'],['event','イベント'+(evtNow().ev&&!evtDone()?'!':'')],['daily','デイリー'],['gacha','ガチャ'],['char','キャラ'],['equip','装備'],['ench','エンチャント'],['charm','チャーム'],['key','宝物庫'],['craft','作成'],['trade','交換'],['pet','ペット'],['shop','ショップ'],['tree','ツリー'],['skill','スキル'],['list','武器防具一覧'],['dex','図鑑'],['ach','実績'],['rew','報酬'],['mini','ミニゲーム'],['story','物語'],['acc','アカウント']];if(save.cleared)tabs.push(['cheat','チート']);
   $('nav').innerHTML=navHTML(tabs,t=>(t[0]==='tree'&&save.pts)||(t[0]==='rew'&&rewReady())||(t[0]==='ach'&&achReady())||(t[0]==='daily'&&dailyReady())||(t[0]==='key'&&save.keys>0));
-  $('hm').innerHTML=tabHelp(tab)+(tab==='acc'?'':backupWarn())+({opt:hOpt,play:hPlay,net:hNet,gacha:hGacha,char:hChar,equip:()=>invHome()+hEquip()+xsetHTML(),craft:()=>hCraft()+xsetHTML(),pet:hPet2,shop:hShop,tree:hTree,skill:hSkill2,dex:hDex,rew:hRew,story:hStory,cheat:hCheat,dgn:()=>dgnReqHTML()+hDgn(),vs:hVs,event:()=>evReqHTML()+hEvent(),daily:hDaily,ench:()=>hEnch()+bookMatHTML(),charm:hCharm,key:hKey,trade:hTrade,list:hList,ach:hAch,mini:hMini,acc:hAcc}[tab]||hPlay)();
+  $('hm').innerHTML=tabHelp(tab)+(tab==='acc'?'':bwOnce())+({opt:hOpt,play:hPlay,net:hNet,gacha:hGacha,char:hChar,equip:()=>invHome()+hEquip()+xsetHTML(),craft:()=>hCraft()+xsetHTML(),pet:hPet2,shop:hShop,tree:hTree,skill:hSkill2,dex:hDex,rew:hRew,story:hStory,cheat:hCheat,dgn:()=>dgnReqHTML()+hDgn(),vs:hVs,event:()=>evReqHTML()+hEvent(),daily:hDaily,ench:()=>hEnch()+bookMatHTML(),charm:hCharm,key:hKey,trade:hTrade,list:hList,ach:hAch,mini:hMini,acc:hAcc}[tab]||hPlay)();
+  homeAnchor();
 }
 function statList(){const s=baseStats(),w=getItem(save.eqW);return[['キャラ',charById(save.char).name],['武器攻撃力',w?fmt(weapDmg(w)*s.atk*s.dmg*s.wpm):'-'],['最大HP',fmt(s.hp)],['攻撃力倍率','x'+s.atk.toFixed(2)],['攻撃速度','x'+s.aspd.toFixed(2)],['移動速度',s.spd.toFixed(2)],['会心率',Math.round(s.crit*100)+'%'],['会心ダメージ','x'+s.critd.toFixed(2)],['防御',fmt(s.def)],['回復/秒',s.regen.toFixed(1)],['回避',Math.round(s.dodge*100)+'%'],['経験値','x'+s.xp.toFixed(2)],['コイン','x'+s.coin.toFixed(2)],['復活',s.revive+'回']]}
 const stageBG0=['linear-gradient(#62b552,#2a6a20)','linear-gradient(#e08a3a,#5a1a0a)','linear-gradient(#7aa0d8,#2a1840)','linear-gradient(#fff0c0,#8a70c0)','linear-gradient(#5a5a6a,#300808)'];
@@ -5212,7 +5354,7 @@ function hPlay(){
     st.push(`<div class="stg${lock?' lock':''}" style="background:${stageBG(i)}"><h3>${i+1}：${STAGEN[i]}</h3><img src="${lock?silOf(stageBoss(i)).toDataURL():stageBoss(i).toDataURL()}" alt=""><div>最高 WAVE ${save.best[i]}${save.clear[i]?' ★':''}</div><div class="reqv">${lock?'':reqTag(stReqLv(i))}</div><div style="font-size:11px">敵の強さ ×${fmt(HPM[i])}</div><button class="btn ${lock?'':'g'}" data-a="start" data-v="${i}" ${lock?'disabled':''}>${lock?'ロック中':'出撃！'}</button></div>`)}
   const cl=save.clear.filter(Boolean).length;
   const pg=`<div class="row" style="margin:8px 0;justify-content:center">${Array.from({length:10},(_,k)=>`<button class="btn${stPage===k?' g':''}" style="min-height:34px;padding:2px 10px" data-a="stpage" data-v="${k}" ${k>0&&!save.clear[k*10-1]&&stPage!==k?'disabled':''}>${k*10+1}〜${k*10+10}</button>`).join('')}</div>`;
-  const endless=save.cleared?`<div class="sec"><h2>無限モード：${THN[5]}</h2><p class="help">終わりのないウェーブに挑戦。10ウェーブごとにエリアが変わる。最高記録：WAVE ${save.endless}</p><button class="btn r" data-a="start" data-v="${NST}">無限モードに挑む</button></div>`:'';
+  const endless=save.cleared?`<div class="sec"><h2>無限モード：${THN[5]}</h2><p class="help">終わりのないウェーブに挑戦。10ウェーブごとにエリアが変わる。最高記録：WAVE ${save.endless}</p><button class="btn r" data-a="start" data-v="${NST}">無限モードに挑む</button></div>`+shiHTML():'';
   const ev=evtNow();
   return`${ckptHome()}<div class="sec"><h2>難易度</h2>${diffHTML()}</div>${ev.ev&&!evtDone()?`<div class="sec" style="background:linear-gradient(90deg,#ffe0ff,#e0f0ff)"><h2>★ イベント開催中：${ev.ev.n}</h2><p class="help">${ev.ev.d}（残り ${Math.ceil(ev.left/60000)}分）</p><button class="btn r" data-a="tab" data-v="event">イベントへ</button></div>`:''}
   <div class="sec"><h2>ステージ選択（${cl} / 100 クリア）</h2>${myLvHTML()}<p class="help">ステージ6からは「裏世界」。ステージが進むほど敵のHP・攻撃・数が大きく増える。10ウェーブごとに敵がさらに強くなる（ふつうはHP×1.5・攻撃×1.3・防御×1.5。あなたが弱いと低め、とても強いと高めになる）。</p>${pg}<div class="stage">${st.join('')}</div></div>${endless}
@@ -5260,7 +5402,7 @@ function doCGacha(n){if(![1,10,100,1000].includes(n))return;const cost=cgCost(n)
   showResult('キャラガチャ結果',res.map((x,i)=>`<div class="ch r${x.c.r}" style="animation-delay:${i*90}ms"><img src="${charIcon(x.c)}" alt=""><div>${x.c.name}</div>${rtag(x.c.r)} ${x.dup?'<span class="lv">Lv+1</span>':'<b style="color:#e0306a">NEW</b>'}</div>`).join(''),n);renderHome()}
 function card(it,sel,mark){const d=itemDef(it);return`<div class="card r${it.r}${sel?' sel':''}" data-a="sel" data-v="${it.u}">${isEquipped(it)?'<span class="eqm">装備中</span>':''}${favTag(it)}${it.rk?`<span class="eqm" style="background:${RKC[it.rk]};left:auto;right:3px;top:auto;bottom:3px">${RKN[it.rk]}</span>`:''}${mark?'<span class="eqm" style="background:#2a8a40;left:auto;right:3px">✓売却</span>':''}<img src="${itemIcon(it)}" alt=""><b>${d.name}</b>${rtag(it.r)} <span class="lv">Lv${it.lv}</span>${it.r!==8?`<span class="qg" style="color:${qCol(qGrade(it.q))}">${qGrade(it.q)}</span>`:''}${it.en&&it.en.length?'<span class="enm">✦'+it.en.length+'</span>':''}</div>`}
 const upCost=it=>{const k=Math.min(RK(it.r),13);return Math.floor(30*it.lv*(k+1)*(1+it.lv*.1)*(k>=5?3*Math.pow(1.8,k-5):1))};
-const sellVal=it=>Math.floor(15*Math.pow(3,Math.min(RK(it.r),13))*(1+it.lv*.2)*(it.q||1));
+const sellVal=it=>Math.floor(15*Math.pow(3,Math.min(RK(it.r),13))*(1+it.lv*.2)*(it.qn?Math.min(1,it.q||1):(it.q||1)));/* v6.9.2：個体値を引き直した品は、売値に個体値を使わない（引き直し→売却でコインが増える裏技を防ぐ） */
 function hChar(){
   const cur=charById(save.char);
   const cs=CHARS.slice().sort((a,b)=>RK(a.r)-RK(b.r)).map(c=>{const lv=save.chars[c.id];return`<div class="ch r${c.r}${lv?'':' lock'}${save.char===c.id?' on':''}"><img src="${charIcon(c)}" alt=""><div><b style="font-weight:normal;font-size:14px">${lv?c.name:'？？？'}</b></div>${rtag(c.r)}${lv?` <span class="lv">Lv${lv}</span>`:''}
@@ -5282,7 +5424,7 @@ function hEquip(){
     st+='<br>'+rkTag(sel)+'（強さ×'+rkM(sel)+'。D→C→B→A→S、コインで上がる）';if(sel.k==='e'&&EQUIPS[sel.id].xs!==undefined)st+=`<br><b style="color:${XSETS[EQUIPS[sel.id].xs].col}">EX ${XSETS[EQUIPS[sel.id].xs].n}シリーズ（セット効果対象）</b>`;if(sel.k==='w'&&WEAPONS[sel.id].xs!==undefined)st+=`<br><b style="color:${XSETS[WEAPONS[sel.id].xs].col}">EX ${XSETS[WEAPONS[sel.id].xs].n}シリーズ（セット効果対象）</b>`;
     if(sel.r!==8)st+=`<br>個体差：<b style="color:${qCol(qGrade(sel.q))}">${qGrade(sel.q)}ランク（×${(sel.q||1).toFixed(2)}）</b>`;
     if(sel.en&&sel.en.length)st+='<br>エンチャント：'+sel.en.map(id=>'<span class="ench">'+ENCH[id].n+'（'+enchText(ENCH[id])+'）</span>').join(' ');
-    det=`<div class="det"><img src="${itemIcon(sel)}" alt=""><div style="flex:1"><h3 style="margin:0">${d.name} <small>${rtag(sel.r)} ${RAR[sel.r].name}・Lv${sel.lv}${sel.k==='e'?'・'+d.sn:''}</small></h3><p class="help">${st}</p><div class="row"><button class="btn gr" data-a="equip" ${eq?'disabled':''}>${eq?'装備中':'装備する'}</button><button class="btn g" data-a="up" ${save.coins<upCost(sel)||sel.lv>=50?'disabled':''}>強化 Lv${sel.lv+1}（${fmt(upCost(sel))}）</button><button class="btn r" data-a="sell" ${eq||sel.fav?'disabled':''}>売却（+${fmt(sellVal(sel))}）</button><button class="btn" data-a="fav" data-v="${sel.u}">${sel.fav?'♥お気に入り（売れない）':'♡お気に入りにする'}</button>${sel.r!==8?`<button class="btn g" data-a="rkup" data-v="${sel.u}" ${(sel.rk||0)>=4||save.coins<rkCost(sel)?'disabled':''}>${(sel.rk||0)>=4?'ランクS（最大）':'ランク'+RKN[(sel.rk||0)+1]+'へ（'+fmt(rkCost(sel))+'）'}</button>`:''}</div></div></div>`}
+    det=`<div class="det"><img src="${itemIcon(sel)}" alt=""><div style="flex:1"><h3 style="margin:0">${d.name} <small>${rtag(sel.r)} ${RAR[sel.r].name}・Lv${sel.lv}${sel.k==='e'?'・'+d.sn:''}</small></h3><p class="help">${st}</p><div class="row"><button class="btn gr" data-a="equip" ${eq?'disabled':''}>${eq?'装備中':'装備する'}</button><button class="btn g" data-a="up" ${save.coins<upCost(sel)||sel.lv>=50?'disabled':''}>強化 Lv${sel.lv+1}（${fmt(upCost(sel))}）</button><button class="btn r" data-a="sell" ${eq||sel.fav?'disabled':''}>売却（+${fmt(sellVal(sel))}）</button><button class="btn" data-a="fav" data-v="${sel.u}">${sel.fav?'♥お気に入り（売れない）':'♡お気に入りにする'}</button>${sel.r!==8?`<button class="btn g" data-a="qrr" data-v="${sel.u}">個体値を引き直す（${fmt(qCost(sel))}コイン・今 ${qGrade(sel.q)}）</button>`:''}</div></div></div>`}
   const sc=setCounts();
   const setB=`<div class="det" style="background:linear-gradient(90deg,#fffbe0,#eef8ff);display:block"><h3 style="margin:0 0 4px" class="t15">ZR（ゼニス）セット効果</h3><p class="help">セット装備はすべてZR。同じシリーズの武器・防具を2・4・6個そろえると効果が出る。</p><div class="kv" style="grid-template-columns:repeat(auto-fill,minmax(270px,1fr))">${SETS.map((s,i)=>`<div style="display:block;${sc[i]?'':'opacity:.5'}"><b style="color:${shade(s.col,.7)}">${s.n}（${sc[i]}/6）</b><br>${s.b.map((t,j)=>`<span style="${sc[i]>=(j+1)*2?'color:#c07a00':''}">【${(j+1)*2}】${t}</span>`).join('<br>')}</div>`).join('')}</div></div>`;
   const fl=[['all','すべて'],['w','武器']].concat(SLOTS.map(s=>[s.k,s.n]));
@@ -5435,6 +5577,16 @@ function showAd(){adOn=true;const o=$('ovAd');o.classList.add('on');const ad=pic
 function closeAd(give){clearInterval(adTm);adOn=false;$('ovAd').classList.remove('on');if(give){const r=adReward();save.adT=Date.now();save.coins+=r;persist();sfx('coin');toast('広告報酬 +'+fmt(r)+'コイン');renderHome()}}
 
 // ---- クリック処理 ----
+/* v6.9.2：ボタンを押して画面が書きかわったとき、押したボタンが同じ場所に残るようにする（上に注意書きなどが増えて、
+   次に同じ場所を押すと別のボタン（ガチャなど）を押してしまうのを防ぐ） */
+let homeAnc=null,bwTab=null,bwVal='';
+/* 注意書きは、タブを切りかえたときだけ出したり消したりする（押している最中に急に出て、ボタンがずれるのを防ぐ） */
+function bwOnce(){if(bwTab!==tab){bwTab=tab;bwVal=backupWarn()}return bwVal}
+document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closest('#hm [data-a]');homeAnc=el?{a:el.dataset.a,v:el.dataset.v,y:el.getBoundingClientRect().top,t:Date.now()}:null},true);
+function homeAnchor(){const A=homeAnc;if(!A||Date.now()-A.t>1500)return;homeAnc=null;const sel=`#hm [data-a="${A.a}"]`+(A.v!==undefined?`[data-v="${CSS.escape(A.v)}"]`:'');const el=document.querySelector(sel);if(!el)return;
+  const d=el.getBoundingClientRect().top-A.y;if(Math.abs(d)<2)return;let sc=$('hm');while(sc&&sc!==document.body&&!(sc.scrollHeight>sc.clientHeight+2&&/auto|scroll/.test(getComputedStyle(sc).overflowY)))sc=sc.parentElement;
+  if(!sc||sc===document.body)sc=document.scrollingElement;sc.scrollTop+=d;const d2=el.getBoundingClientRect().top-A.y;
+  if(Math.abs(d2)>8){/* スクロールで合わせられないとき（ページが短いなど）は、少しのあいだ押せないようにして押しまちがいを防ぐ */const hm=$('hm');hm.style.pointerEvents='none';setTimeout(()=>hm.style.pointerEvents='',700)}}
 document.addEventListener('click',e=>{
   audioInit();
   if(e.target.closest('[data-a=tmode]')){save.mode=isMob()?'pc':'mobile';persist();updMode();checkRot();return}
@@ -5484,7 +5636,7 @@ document.addEventListener('click',e=>{
     case'equip':if(it){if(it.k==='w')save.eqW=it.u;else save.eq[EQUIPS[it.id].slot]=it.u;toast(itemDef(it).name+' を装備した')}break;
     case'up':if(it&&save.coins>=upCost(it)&&it.lv<50){save.coins-=upCost(it);it.lv++;if(checkEvo(it)){toast('★進化！「'+wDef(it).name+'」になった！');sfx('evolve')}else toast('強化成功！ Lv'+it.lv)}break;
     case'fav':{const o=getItem(+v);if(o){o.fav=!o.fav;persist()}break}
-    case'rkup':rkUp(getItem(+v));return;
+    case'rkup':rkUp(getItem(+v));return;case'qrr':qReroll(getItem(+v));return;
     case'xmake':xMake(v);return;
     case'bkmat':bookToMat(v);return;
     case'gup':gUpBuy(v);return;
@@ -5540,12 +5692,12 @@ function loop(now){acc+=Math.min(100,now-last);last=now;
   while(acc>=1000/60){tick();acc-=1000/60}
   if(titleOn)drawTitle();
   else if(G&&cv.style.display==='block'){cx.imageSmoothingEnabled=false;draw()}
-  updTouch();wskipUpd();
+  updTouch();wskipUpd();chatBtnUpd();
   requestAnimationFrame(loop)}
 function updMode(){const b=$('tmode');if(b)b.textContent='操作モード：'+(isMob()?'モバイル（タッチ）':'PC（キーボード）')+'　［切替］';$('tpress').textContent=isMob()?'タップでスタート':'クリック または スペースキーでスタート'}
 function boot(d){if(d&&d.save)save=migrate(d.save);updMode();checkRot();requestAnimationFrame(loop)}
 hot?.ready?hot.ready(boot):boot(hot?.data);
-window.__T={v69:{adaptE,rareP,rareCharmP,XSPOOL,stReqLv,NAVG,xEquip:xEquipT,pause,netSurrender,netPrep,frAdd,frList,myPid,frReq,frInvite,netRecLoad,repOpen,netDie,lobbyX,frWatch,isFriend,NETG,netGmClean,coopSync},navTo,get G(){return G},get save(){return save},loginGo,v5:{net:()=>NET,netGo:id=>netStartGame(id,netSi),netLoop,vsScores,miniTap,MG:()=>MG,openKey,makeCharm,dgnFloor,vsFinish,evtNow,miniStart,miniEnd,miniClose,openInv,closeInv,accSwitch,giveRew,ensureDaily,shopDay,progSi,v56:()=>({TRN,trTick,achVal,ACH2,ACH,GACHA,ENLV,CH_NORM,CH_RARE,CH_SP,CH_SP_N,WSPEX,ESPEX,WEX2,basicDone,treeOk,TREE,spCheck,evtLv,doGacha,migrate,defSave,makeSpexCharm,v5Bonus,showTut,EQUIPS,RAR,SUBS3,adLeft,showAd,closeAd,orbLv,ensureDaily,miniStart,MG:()=>MG,miniEnd,miniStep,chCoin,dbgGift,BPATS,bossPats,defScale,THMn:()=>THM.length,chLv,chLvM,chMergeCost,v5Bonus2:()=>v5Bonus(),SKORD,skOpenN,skOpen,gbOdds,GACHA2:()=>GACHA,CH_RARE2:()=>CH_RARE,TRN2:()=>TRN,migrate,rareP,rareRoll,tpApply,kbMap,SWEP2:()=>SWEP,SWPM,chUpCost,CH_TMAX,CH_SPT,rollCharmTier,useSW,adaptHits,adaptDmg,effW,eScale,defScale,ckpt:()=>CKPT,waveSkip,wskipOk,wskipRef,wskipUpd,coinStageM,SONGS2:()=>SONGS,songTrack,battleBGM,AU2:()=>AU,die,nextWave,isBossWave,tenB,tenCalc,DIFF,DIFFS,pStr,skF,BPATS3,bossPat3,debOn,evoReq,evoOk,recScore,wskChoice,wskUp,XW0,XE0,xsetCounts,rkUp,rkM,rkCost,gLv,gOdds,doPGacha,snackBuy,snackFeed,PETS2:()=>PETS,MONS0,MONS2:()=>MONS,pickVar,myLv,stReqLv,dgReqLv,gdRun,HOME_TOUR,BATTLE_TOUR,gdBattle,bookToMat,ckptLoad,openLevel,choose,rollChoices,TREE2:()=>TREE,SKILLS2:()=>SKILLS,SK2:()=>SK,v68Dmg,xMake,hOpt,stageClear,ckptGo})},startRun,update,draw,choose,keys,hurt,goHome,leaveTitle,renderHome,tick,useSW,storyClose,closeAd,recalc,addItem,checkEvo,wDef,DATA:{MONS,MDESC,PETS,SUBS2,MAINS,SKILLS,WEAPONS}};
+window.__T={v692:{migrate,wskipRec,wskipOk,wskipFast,qReroll,qCost,sellVal,BATTLE_TOUR,gdRect,SHI,shiData,shiStart,EVT,allyUpd,allyDrawTop,chatOpen,chatSend,kill,isMob,spawnEnemy:(...a)=>spawnEnemy(...a)},v69:{adaptE,rareP,rareCharmP,XSPOOL,stReqLv,NAVG,xEquip:xEquipT,pause,netSurrender,netPrep,frAdd,frList,myPid,frReq,frInvite,netRecLoad,repOpen,netDie,lobbyX,frWatch,isFriend,NETG,netGmClean,coopSync},navTo,get G(){return G},get save(){return save},loginGo,v5:{net:()=>NET,netGo:id=>netStartGame(id,netSi),netLoop,vsScores,miniTap,MG:()=>MG,openKey,makeCharm,dgnFloor,vsFinish,evtNow,miniStart,miniEnd,miniClose,openInv,closeInv,accSwitch,giveRew,ensureDaily,shopDay,progSi,v56:()=>({TRN,trTick,achVal,ACH2,ACH,GACHA,ENLV,CH_NORM,CH_RARE,CH_SP,CH_SP_N,WSPEX,ESPEX,WEX2,basicDone,treeOk,TREE,spCheck,evtLv,doGacha,migrate,defSave,makeSpexCharm,v5Bonus,showTut,EQUIPS,RAR,SUBS3,adLeft,showAd,closeAd,orbLv,ensureDaily,miniStart,MG:()=>MG,miniEnd,miniStep,chCoin,dbgGift,BPATS,bossPats,defScale,THMn:()=>THM.length,chLv,chLvM,chMergeCost,v5Bonus2:()=>v5Bonus(),SKORD,skOpenN,skOpen,gbOdds,GACHA2:()=>GACHA,CH_RARE2:()=>CH_RARE,TRN2:()=>TRN,migrate,rareP,rareRoll,tpApply,kbMap,SWEP2:()=>SWEP,SWPM,chUpCost,CH_TMAX,CH_SPT,rollCharmTier,useSW,adaptHits,adaptDmg,effW,eScale,defScale,ckpt:()=>CKPT,waveSkip,wskipOk,wskipRef,wskipUpd,coinStageM,SONGS2:()=>SONGS,songTrack,battleBGM,AU2:()=>AU,die,nextWave,isBossWave,tenB,tenCalc,DIFF,DIFFS,pStr,skF,BPATS3,bossPat3,debOn,evoReq,evoOk,recScore,wskChoice,wskUp,XW0,XE0,xsetCounts,rkUp,rkM,rkCost,gLv,gOdds,doPGacha,snackBuy,snackFeed,PETS2:()=>PETS,MONS0,MONS2:()=>MONS,pickVar,myLv,stReqLv,dgReqLv,gdRun,HOME_TOUR,BATTLE_TOUR,gdBattle,bookToMat,ckptLoad,openLevel,choose,rollChoices,TREE2:()=>TREE,SKILLS2:()=>SKILLS,SK2:()=>SK,v68Dmg,xMake,hOpt,stageClear,ckptGo})},startRun,update,draw,choose,keys,hurt,goHome,leaveTitle,renderHome,tick,useSW,storyClose,closeAd,recalc,addItem,checkEvo,wDef,DATA:{MONS,MDESC,PETS,SUBS2,MAINS,SKILLS,WEAPONS}};
 KV.boot();// claude.ai ならクラウド保存を読みこむ
 // 戦闘中も30秒ごとにデイリーの進み具合を保存（アプリを閉じても消えないように）
 setInterval(()=>{if(G&&G.state==='play'){dqLive();persist()}},30000);
@@ -5569,6 +5721,8 @@ function optHTML(){const v=save.vis,o=(k,x,l)=>`<button class="btn${v[k]===x?' g
   <div class="sec"><h2>操作ボタンの位置（スマホ）</h2><p class="help">「位置を変える」を押すと、回避・回復薬・一時停止・全画面・ホットバー・持ち物・ウェーブのスキップのボタンを、ぜんぶ指で動かせる。</p><div class="row"><button class="btn g" data-a="tpedit">位置を変える</button><button class="btn" data-a="tpreset">元に戻す</button></div></div>
   <div class="sec"><h2>見やすさ（敵が見えにくいとき）</h2>
   <div class="row" style="flex-wrap:wrap">スキル・攻撃の見た目の濃さ：${o('fx',1,'ふつう')}${o('fx',.6,'うすめ')}${o('fx',.35,'かなりうすい')}${o('fx',.15,'ほぼ見えない')}</div>
+  <div class="row" style="flex-wrap:wrap">オンラインの味方の濃さ：${o('ally',1,'ふつう')}${o('ally',.7,'うすめ')}${o('ally',.45,'かなりうすい')}（スキル・攻撃の濃さとは別）</div>
+  <div class="row" style="flex-wrap:wrap">オンラインの味方の攻撃の濃さ：${o('afx',1,'ふつう')}${o('afx',.6,'うすめ')}${o('afx',.3,'かなりうすい')}${o('afx',0,'見せない')}</div>
   <div class="row" style="flex-wrap:wrap">経験値オーブの濃さ：${o('orb',1,'ふつう')}${o('orb',.5,'うすめ')}${o('orb',.25,'かなりうすい')}</div>
   <div class="row" style="flex-wrap:wrap">コイン・魔石の濃さ：${o('coin',1,'ふつう')}${o('coin',.5,'うすめ')}${o('coin',.25,'かなりうすい')}</div>
   <div class="row" style="flex-wrap:wrap">敵の見た目の大きさ：${o('esz',.7,'小さく')}${o('esz',.85,'少し小さく')}${o('esz',1,'ふつう')}${o('esz',1.2,'少し大きく')}${o('esz',1.4,'大きく')}（当たり判定は同じ）</div>
